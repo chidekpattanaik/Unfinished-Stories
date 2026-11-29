@@ -6,6 +6,8 @@ import { API } from './api.js';
 let currentUser = null;
 let authConfig = { googleEnabled: false, googleClientId: null };
 let gsiScriptPromise = null;
+let gsiInitializedClientId = null;
+let syncRenderSeq = 0;
 let pendingGoogleLink = null;
 
 function isDarkThemeActive() {
@@ -95,7 +97,10 @@ async function handleGoogleCredentialResponse(response) {
   }
 }
 
+let themeChangeListenerBound = false;
+
 async function syncGoogleAuthButton(mode = 'login') {
+  const renderSeq = ++syncRenderSeq;
   const host = document.getElementById('googleGsiButtonHost');
   const fallbackBtn = document.getElementById('googleAuthFallbackBtn');
   const labelEl = document.getElementById('googleAuthBtnLabel');
@@ -114,6 +119,7 @@ async function syncGoogleAuthButton(mode = 'login') {
   }
 
   const loaded = await loadGoogleIdentityScript();
+  if (renderSeq !== syncRenderSeq) return;
   if (!loaded || !window.google?.accounts?.id || !host) {
     if (host) host.style.display = 'none';
     if (fallbackBtn) fallbackBtn.style.display = 'inline-flex';
@@ -121,25 +127,34 @@ async function syncGoogleAuthButton(mode = 'login') {
   }
 
   try {
-    window.google.accounts.id.initialize({
-      client_id: authConfig.googleClientId,
-      callback: handleGoogleCredentialResponse,
-      cancel_on_tap_outside: true
-    });
+    if (gsiInitializedClientId !== authConfig.googleClientId) {
+      window.google.accounts.id.initialize({
+        client_id: authConfig.googleClientId,
+        callback: handleGoogleCredentialResponse,
+        cancel_on_tap_outside: true
+      });
+      gsiInitializedClientId = authConfig.googleClientId;
+    }
+
+    host.style.display = 'flex';
+    const measuredWidth = host.clientWidth || host.parentElement?.clientWidth || 360;
+    const buttonWidth = Math.min(400, Math.max(220, Math.floor(measuredWidth)));
+
     host.innerHTML = '';
-    const buttonWidth = Math.min(360, Math.max(240, host.clientWidth || 340));
     window.google.accounts.id.renderButton(host, {
       type: 'standard',
       theme: isDarkThemeActive() ? 'filled_black' : 'outline',
       size: 'large',
       text: mode === 'register' ? 'signup_with' : 'continue_with',
-      shape: 'rectangular',
+      shape: 'pill',
       width: buttonWidth
     });
-    host.style.display = 'flex';
     if (fallbackBtn) fallbackBtn.style.display = 'none';
   } catch {
-    if (host) host.style.display = 'none';
+    if (host) {
+      host.style.display = 'none';
+      host.innerHTML = '';
+    }
     if (fallbackBtn) fallbackBtn.style.display = 'inline-flex';
   }
 }
@@ -152,6 +167,15 @@ export async function initAuth() {
   currentUser = me;
   authConfig = config || { googleEnabled: false, googleClientId: null };
   renderAuthNavbar();
+
+  if (!themeChangeListenerBound) {
+    themeChangeListenerBound = true;
+    window.addEventListener('theme:change', () => {
+      const modal = document.getElementById('authModal');
+      if (!modal || modal.dataset.mode === 'link') return;
+      syncGoogleAuthButton(modal.dataset.mode === 'register' ? 'register' : 'login');
+    });
+  }
 
   // Setup event listeners for auth modal forms
   const authModal = document.getElementById('authModal');

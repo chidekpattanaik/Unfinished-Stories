@@ -854,19 +854,40 @@
   width: 100%;
   display: flex;
   justify-content: center;
-  min-height: 42px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color-scheme: light;
+}
+
+.google-gsi-host iframe,
+[data-theme="dark"] .google-gsi-host,
+[data-theme="dark"] .google-gsi-host iframe {
+  color-scheme: light;
+  background: transparent !important;
+  border: none !important;
+  display: block;
+  margin: 0 auto !important;
+  max-width: 100% !important;
+}
+
+.google-gsi-host iframe {
+  border-radius: var(--radius-full);
 }
 
 .btn-google-auth {
   width: 100%;
   min-height: 44px;
-  padding: 0.65rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1px solid #dadce0;
-  background-color: #ffffff;
-  color: #1f1f1f;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -874,13 +895,13 @@
   gap: 0.65rem;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-google-auth:hover:not(:disabled) {
-  background-color: #f8f9fa;
-  border-color: #c6cacf;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  background-color: var(--bg-surface-elevated);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-google-auth:disabled {
@@ -889,14 +910,14 @@
 }
 
 [data-theme="dark"] .btn-google-auth {
-  background-color: #131314;
-  border-color: #444746;
-  color: #e3e3e3;
+  background-color: var(--bg-surface-elevated);
+  border-color: var(--border-color);
+  color: var(--text-primary);
 }
 
 [data-theme="dark"] .btn-google-auth:hover:not(:disabled) {
-  background-color: #1f2022;
-  border-color: #5f6368;
+  background-color: var(--bg-subtle);
+  border-color: var(--accent-border);
 }
 
 .btn-danger {

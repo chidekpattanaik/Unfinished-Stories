@@ -500,6 +500,109 @@ async function runTests() {
       'index.html authModal contains Google Sign-In controls, divider, and linking form'
     );
 
+    const modalsCss = fs.readFileSync(path.resolve(__dirname, '../public/css/modals.css'), 'utf8');
+    check(
+      modalsCss.includes('.google-gsi-host') &&
+      modalsCss.includes('color-scheme: light') &&
+      modalsCss.includes('background: transparent'),
+      'modals.css prevents white iframe canvas around GIS button in dark theme'
+    );
+
+    const authHtmlPath = path.resolve(__dirname, '../public/index.html');
+    const authJsUrl = pathToFileURL(path.resolve(__dirname, '../public/js/auth.js')).href;
+    const themeJsUrl = pathToFileURL(path.resolve(__dirname, '../public/js/theme.js')).href;
+    const gsiThemeScript = `
+      import assert from 'node:assert/strict';
+      import fs from 'node:fs';
+      import { JSDOM } from 'jsdom';
+
+      const html = fs.readFileSync(${JSON.stringify(authHtmlPath)}, 'utf8');
+      const dom = new JSDOM(html, { url: 'http://localhost:5000/' });
+      globalThis.window = dom.window;
+      globalThis.document = dom.window.document;
+      globalThis.localStorage = dom.window.localStorage;
+      globalThis.CustomEvent = dom.window.CustomEvent;
+      globalThis.HTMLElement = dom.window.HTMLElement;
+
+      const renderCalls = [];
+      let initializeCount = 0;
+
+      globalThis.fetch = async (url) => {
+        if (String(url).endsWith('/api/auth/config')) {
+          return {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({ success: true, googleEnabled: true, googleClientId: 'test-client-id.apps.googleusercontent.com' })
+          };
+        }
+        return { ok: false, status: 404, text: async () => '{}' };
+      };
+
+      dom.window.google = {
+        accounts: {
+          id: {
+            initialize() { initializeCount++; },
+            renderButton(host, opts) {
+              renderCalls.push(opts);
+              host.innerHTML = '';
+              const iframe = dom.window.document.createElement('iframe');
+              iframe.setAttribute('data-theme-opt', opts.theme);
+              host.appendChild(iframe);
+            },
+            prompt() {}
+          }
+        }
+      };
+
+      const { applyTheme } = await import(${JSON.stringify(themeJsUrl)});
+      const { initAuth, openAuthModal } = await import(${JSON.stringify(authJsUrl)});
+
+      applyTheme('light');
+      await initAuth();
+      openAuthModal('login');
+      await new Promise(r => setTimeout(r, 20));
+
+      const host = dom.window.document.getElementById('googleGsiButtonHost');
+      const fallback = dom.window.document.getElementById('googleAuthFallbackBtn');
+      assert.equal(renderCalls.length, 1);
+      assert.equal(renderCalls[0].theme, 'outline');
+      assert.equal(renderCalls[0].shape, 'pill');
+      assert.equal(host.querySelectorAll('iframe').length, 1);
+      assert.equal(fallback.style.display, 'none');
+
+      // Switch to dark theme live without reload -> re-renders single filled_black button
+      applyTheme('dark');
+      await new Promise(r => setTimeout(r, 20));
+      assert.equal(renderCalls.length, 2);
+      assert.equal(renderCalls[1].theme, 'filled_black');
+      assert.equal(renderCalls[1].shape, 'pill');
+      assert.equal(host.querySelectorAll('iframe').length, 1, 'No duplicate GIS buttons on theme change');
+      assert.equal(initializeCount, 1, 'GIS initialize called only once across theme changes');
+
+      // Switch to register mode in dark theme -> retains filled_black with signup_with
+      openAuthModal('register');
+      await new Promise(r => setTimeout(r, 20));
+      assert.equal(renderCalls.length, 3);
+      assert.equal(renderCalls[2].theme, 'filled_black');
+      assert.equal(renderCalls[2].text, 'signup_with');
+      assert.equal(host.querySelectorAll('iframe').length, 1);
+
+      // Switch back to light theme -> re-renders single outline button
+      applyTheme('light');
+      await new Promise(r => setTimeout(r, 20));
+      assert.equal(renderCalls.length, 4);
+      assert.equal(renderCalls[3].theme, 'outline');
+      assert.equal(renderCalls[3].text, 'signup_with');
+      assert.equal(host.querySelectorAll('iframe').length, 1);
+      assert.equal(initializeCount, 1);
+      console.log('GSI_THEME_OK');
+    `;
+    const gsiThemeOutput = execFileSync(process.execPath, ['--input-type=module', '-e', gsiThemeScript], {
+      cwd: path.resolve(__dirname, '..'),
+      encoding: 'utf8'
+    });
+    check(gsiThemeOutput.includes('GSI_THEME_OK'), 'GIS button uses outline/filled_black, pill shape, no duplicates, and live theme switching');
+
     console.log(`\nAll ${passed} Instagram & Google Auth tests passed!`);
   } finally {
     server.close();
