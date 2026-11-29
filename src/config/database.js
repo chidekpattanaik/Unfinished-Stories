@@ -1,4 +1,3 @@
-const sqlite3 = require('sqlite3').verbose();
 const { Pool, types } = require('pg');
 const path = require('path');
 const { resolveDatabaseSelection, buildPgPoolConfig } = require('./pgConfig');
@@ -159,6 +158,7 @@ if (isPostgres) {
     }
   };
 } else {
+  const sqlite3 = require('sqlite3').verbose();
   const dbPath = path.resolve(process.env.DB_PATH || './database.sqlite');
   sqliteDb = new sqlite3.Database(dbPath, (err) => {
     if (err) {
