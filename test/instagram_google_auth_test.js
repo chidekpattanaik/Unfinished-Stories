@@ -504,8 +504,9 @@ async function runTests() {
     check(
       modalsCss.includes('.google-gsi-host') &&
       modalsCss.includes('color-scheme: light') &&
-      modalsCss.includes('background: transparent'),
-      'modals.css prevents white iframe canvas around GIS button in dark theme'
+      modalsCss.includes('background: transparent') &&
+      modalsCss.includes('max-width: none'),
+      'modals.css prevents white iframe canvas around GIS button and avoids clipping GIS iframe margin'
     );
 
     const authHtmlPath = path.resolve(__dirname, '../public/index.html');

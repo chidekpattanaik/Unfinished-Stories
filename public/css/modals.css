@@ -855,7 +855,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0;
   margin: 0;
   border: none;
@@ -863,19 +863,19 @@
   color-scheme: light;
 }
 
+.google-gsi-host > div,
 .google-gsi-host iframe,
 [data-theme="dark"] .google-gsi-host,
+[data-theme="dark"] .google-gsi-host > div,
 [data-theme="dark"] .google-gsi-host iframe {
   color-scheme: light;
   background: transparent !important;
   border: none !important;
-  display: block;
-  margin: 0 auto !important;
-  max-width: 100% !important;
 }
 
 .google-gsi-host iframe {
-  border-radius: var(--radius-full);
+  display: block;
+  max-width: none !important;
 }
 
 .btn-google-auth {
