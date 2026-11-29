@@ -280,6 +280,17 @@ export function updateCurrentUserSession(user, newToken = null) {
   renderAuthNavbar();
 }
 
+export function clearAuthenticatedSession(message = null, toastType = 'success') {
+  localStorage.removeItem('token');
+  currentUser = null;
+  pendingGoogleLink = null;
+  renderAuthNavbar();
+  if (message) {
+    showToast(message, toastType);
+  }
+  window.dispatchEvent(new CustomEvent('auth:change', { detail: { user: null } }));
+}
+
 export function openAuthModal(mode = 'login') {
   const modal = document.getElementById('authModal');
   if (!modal) return;
@@ -366,11 +377,7 @@ export function renderAuthNavbar() {
 
     document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      localStorage.removeItem('token');
-      currentUser = null;
-      renderAuthNavbar();
-      showToast('You have signed out.', 'success');
-      window.dispatchEvent(new CustomEvent('auth:change', { detail: { user: null } }));
+      clearAuthenticatedSession('You have signed out.', 'success');
     });
 
     document.getElementById('userMenuBtn')?.addEventListener('click', () => {

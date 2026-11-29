@@ -173,8 +173,55 @@ const getDiscoverWriters = async (req, res) => {
   }
 };
 
+/**
+ * Permanently delete the currently authenticated user's account and associated records.
+ */
+const deleteAccount = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const requestedTargetId = req.body?.userId ?? req.body?.targetUserId;
+    if (requestedTargetId !== undefined && Number(requestedTargetId) !== Number(userId)) {
+      return res.status(403).json({
+        success: false,
+        message: 'You can only delete your own account.'
+      });
+    }
+
+    const confirmation = typeof req.body?.confirmation === 'string'
+      ? req.body.confirmation.trim()
+      : '';
+
+    if (confirmation !== 'DELETE') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please type DELETE to confirm permanent account deletion.'
+      });
+    }
+
+    const deleted = await User.deleteAccount(userId);
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        message: 'Account not found.'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Your account has been permanently deleted.'
+    });
+  } catch (err) {
+    console.error('Error deleting user account:', err);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error deleting account. Please try again.'
+    });
+  }
+};
+
 module.exports = {
   getPublicProfile,
   updateProfile,
+  deleteAccount,
   getDiscoverWriters
 };

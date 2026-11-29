@@ -823,6 +823,49 @@
     </div>
   </div>
 
+  <!-- Delete Account Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteAccountModal" role="dialog" aria-modal="true" aria-labelledby="deleteAccountModalTitle">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="deleteAccountModalTitle" style="font-size: 1.45rem;">Delete Account</h3>
+        <button type="button" class="modal-close-btn" id="closeDeleteAccountModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="deleteAccountForm">
+        <div class="modal-body">
+          <div class="delete-account-warning">
+            <strong>This action is permanent and cannot be undone.</strong>
+            <p>
+              Deleting <span id="deleteAccountUsernameLabel" style="font-weight: 600;">your account</span> will permanently remove your writer profile, companion connections, short stories, poetry, couplets, unfinished tales, and continuations.
+            </p>
+          </div>
+
+          <div id="deleteAccountError" class="delete-account-error" style="display: none;" role="alert"></div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="deleteAccountConfirmInput">
+              Type <strong style="font-family: var(--font-mono);">DELETE</strong> to confirm permanent deletion
+            </label>
+            <input
+              type="text"
+              class="form-input"
+              id="deleteAccountConfirmInput"
+              placeholder="Type DELETE"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            >
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm modal-close-btn" id="cancelDeleteAccountBtn">Cancel</button>
+          <button type="submit" class="btn btn-danger btn-sm" id="confirmDeleteAccountBtn" disabled>
+            Permanently Delete Account
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 

@@ -263,6 +263,66 @@
   color: var(--text-muted);
 }
 
+.profile-danger-zone {
+  margin-top: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.profile-danger-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.profile-danger-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #b42318;
+}
+
+.profile-danger-text {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.btn-danger-outline {
+  background-color: transparent;
+  color: #b42318;
+  border-color: rgba(180, 35, 24, 0.38);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background-color: rgba(180, 35, 24, 0.08);
+  border-color: #b42318;
+  color: #912018;
+}
+
+:root[data-theme='dark'] .profile-danger-title,
+:root[data-theme='dark'] .btn-danger-outline {
+  color: #f28b82;
+}
+
+:root[data-theme='dark'] .btn-danger-outline {
+  border-color: rgba(242, 139, 130, 0.42);
+}
+
+:root[data-theme='dark'] .btn-danger-outline:hover:not(:disabled) {
+  background-color: rgba(242, 139, 130, 0.14);
+  border-color: #f28b82;
+  color: #f6aba4;
+}
+
 @media (max-width: 640px) {
   .profile-edit-row {
     grid-template-columns: 1fr;

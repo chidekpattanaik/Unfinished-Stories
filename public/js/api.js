@@ -222,6 +222,17 @@ export const API = {
     return this.updateProfile({ bio });
   },
 
+  async deleteAccount(confirmation) {
+    return mutateJson(`${API_BASE}/users/profile`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader()
+      },
+      body: JSON.stringify({ confirmation })
+    });
+  },
+
   // Friendships
   async getFriends() {
     const data = await requestJson(`${API_BASE}/friends`, {

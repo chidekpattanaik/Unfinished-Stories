@@ -9,7 +9,7 @@
  */
 
 import { API } from './api.js';
-import { getCurrentUser, openAuthModal, showToast, updateCurrentUserSession } from './auth.js';
+import { getCurrentUser, openAuthModal, showToast, updateCurrentUserSession, clearAuthenticatedSession } from './auth.js';
 import {
   escapeHtml,
   formatDate,
@@ -25,6 +25,133 @@ import { openWritingStudio, executeManuscriptDeletion } from './editor.js';
 let currentProfile = null;
 let currentFriendship = null;
 let activeTab = 'all';
+let deleteAccountModalInitialized = false;
+let isDeletingAccount = false;
+
+function openDeleteAccountModal(profile) {
+  const modal = document.getElementById('deleteAccountModal');
+  const confirmInput = document.getElementById('deleteAccountConfirmInput');
+  const confirmBtn = document.getElementById('confirmDeleteAccountBtn');
+  const cancelBtn = document.getElementById('cancelDeleteAccountBtn');
+  const errorEl = document.getElementById('deleteAccountError');
+  const usernameLabel = document.getElementById('deleteAccountUsernameLabel');
+  if (!modal) return;
+
+  isDeletingAccount = false;
+  if (usernameLabel) {
+    usernameLabel.textContent = profile?.username ? `@${profile.username}` : 'your account';
+  }
+  if (confirmInput) confirmInput.value = '';
+  if (confirmBtn) {
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Permanently Delete Account';
+  }
+  if (cancelBtn) cancelBtn.disabled = false;
+  if (errorEl) {
+    errorEl.textContent = '';
+    errorEl.style.display = 'none';
+  }
+
+  bindDeleteAccountModalEvents();
+  modal.classList.add('open');
+  confirmInput?.focus();
+}
+
+function closeDeleteAccountModal() {
+  if (isDeletingAccount) return;
+  const modal = document.getElementById('deleteAccountModal');
+  modal?.classList.remove('open');
+}
+
+function bindDeleteAccountModalEvents() {
+  if (deleteAccountModalInitialized) return;
+  const modal = document.getElementById('deleteAccountModal');
+  const form = document.getElementById('deleteAccountForm');
+  const confirmInput = document.getElementById('deleteAccountConfirmInput');
+  const confirmBtn = document.getElementById('confirmDeleteAccountBtn');
+  const cancelBtn = document.getElementById('cancelDeleteAccountBtn');
+  const closeBtn = document.getElementById('closeDeleteAccountModalBtn');
+  const errorEl = document.getElementById('deleteAccountError');
+  if (!modal || !form || !confirmInput || !confirmBtn) return;
+
+  deleteAccountModalInitialized = true;
+
+  confirmInput.addEventListener('input', () => {
+    if (isDeletingAccount) return;
+    confirmBtn.disabled = confirmInput.value.trim() !== 'DELETE';
+    if (errorEl) {
+      errorEl.style.display = 'none';
+    }
+  });
+
+  cancelBtn?.addEventListener('click', closeDeleteAccountModal);
+  closeBtn?.addEventListener('click', closeDeleteAccountModal);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isDeletingAccount) return;
+
+    const confirmation = confirmInput.value.trim();
+    if (confirmation !== 'DELETE') {
+      if (errorEl) {
+        errorEl.textContent = 'Please type DELETE exactly to confirm permanent account deletion.';
+        errorEl.style.display = 'block';
+      }
+      confirmInput.focus();
+      return;
+    }
+
+    isDeletingAccount = true;
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Deleting Account…';
+    if (cancelBtn) cancelBtn.disabled = true;
+    if (closeBtn) closeBtn.disabled = true;
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.style.display = 'none';
+    }
+
+    try {
+      const res = await API.deleteAccount('DELETE');
+      if (res && res.success) {
+        isDeletingAccount = false;
+        modal.classList.remove('open');
+        currentProfile = null;
+        currentFriendship = null;
+        confirmInput.value = '';
+        clearAuthenticatedSession('Your account has been permanently deleted.', 'success');
+        navigateTo('home');
+        return;
+      }
+
+      if (res && res.status === 401) {
+        isDeletingAccount = false;
+        modal.classList.remove('open');
+        currentProfile = null;
+        currentFriendship = null;
+        clearAuthenticatedSession('Your session has expired. Please sign in again.', 'error');
+        navigateTo('home');
+        return;
+      }
+
+      if (errorEl) {
+        errorEl.textContent = res?.message || 'Could not delete your account. Please try again.';
+        errorEl.style.display = 'block';
+      }
+    } catch {
+      if (errorEl) {
+        errorEl.textContent = 'Network or server error while deleting your account. Please try again.';
+        errorEl.style.display = 'block';
+      }
+    } finally {
+      isDeletingAccount = false;
+      if (cancelBtn) cancelBtn.disabled = false;
+      if (closeBtn) closeBtn.disabled = false;
+      confirmBtn.textContent = 'Permanently Delete Account';
+      confirmBtn.disabled = confirmInput.value.trim() !== 'DELETE';
+    }
+  });
+}
 
 /**
  * Main entry point: Loads and renders a writer's personal study page
@@ -186,6 +313,13 @@ function renderProfileView(profile, friendship, friends = [], requests = { recei
             <div style="display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap;">
               <button type="button" class="btn btn-outline btn-sm" id="cancelBioBtn">Cancel</button>
               <button type="button" class="btn btn-primary btn-sm" id="saveBioBtn">Save Profile ✦</button>
+            </div>
+            <div class="profile-danger-zone">
+              <div class="profile-danger-copy">
+                <span class="profile-danger-title">Account Management</span>
+                <p class="profile-danger-text">Permanently delete your account, profile, and published works.</p>
+              </div>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="openDeleteAccountBtn">Delete Account</button>
             </div>
           </div>
         ` : ''}
@@ -1039,6 +1173,10 @@ function bindProfileEvents(profile, isSelf, friends, requests) {
         saveBtn.disabled = false;
         saveBtn.textContent = 'Save Profile ✦';
       }
+    });
+
+    document.getElementById('openDeleteAccountBtn')?.addEventListener('click', () => {
+      openDeleteAccountModal(profile);
     });
   }
 }

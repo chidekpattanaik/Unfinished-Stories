@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { runQuery, getRow, getAllRows } = require('../config/database');
+const { runQuery, getRow, getAllRows, withTransaction } = require('../config/database');
 const { parsePositiveIntId } = require('../utils/validation');
 
 function sanitizeGoogleUsernameBase(name, email) {
@@ -187,6 +187,57 @@ class User {
    */
   static async updateBio(id, bio) {
     return this.updateProfile(id, { bio });
+  }
+
+  /**
+   * Permanently delete a user and all dependent records inside an atomic transaction.
+   */
+  static async deleteAccount(id) {
+    const userId = parsePositiveIntId(id);
+    if (userId === null) {
+      return null;
+    }
+
+    return withTransaction(async (tx) => {
+      const existing = await tx.getRow(
+        `SELECT id, username FROM users WHERE id = ?`,
+        [userId]
+      );
+      if (!existing) {
+        return null;
+      }
+
+      await tx.runQuery(
+        `DELETE FROM friendships WHERE requester_id = ? OR addressee_id = ?`,
+        [userId, userId]
+      );
+      await tx.runQuery(
+        `DELETE FROM endings WHERE user_id = ?`,
+        [userId]
+      );
+      await tx.runQuery(
+        `DELETE FROM endings WHERE story_id IN (SELECT id FROM stories WHERE user_id = ?)`,
+        [userId]
+      );
+      await tx.runQuery(
+        `DELETE FROM stories WHERE user_id = ?`,
+        [userId]
+      );
+      await tx.runQuery(
+        `DELETE FROM writings WHERE user_id = ?`,
+        [userId]
+      );
+
+      const deletedUser = await tx.runQuery(
+        `DELETE FROM users WHERE id = ?`,
+        [userId]
+      );
+      if (!deletedUser || deletedUser.changes === 0) {
+        return null;
+      }
+
+      return { id: existing.id, username: existing.username };
+    });
   }
 
   /**

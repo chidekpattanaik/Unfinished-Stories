@@ -1,4 +1,6 @@
 const jwt = require('jsonwebtoken');
+const { getRow } = require('../config/database');
+const { parsePositiveIntId } = require('../utils/validation');
 require('dotenv').config();
 
 const isProduction = process.env.NODE_ENV === 'production';
@@ -8,7 +10,7 @@ if (isProduction && !JWT_SECRET) {
   throw new Error('JWT_SECRET environment variable is required when NODE_ENV=production.');
 }
 
-const authenticate = (req, res, next) => {
+const authenticate = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -20,14 +22,48 @@ const authenticate = (req, res, next) => {
 
   const token = authHeader.split(' ')[1];
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded; // Contains id, username, email
-    next();
+    decoded = jwt.verify(token, JWT_SECRET);
   } catch (err) {
     return res.status(401).json({
       success: false,
       message: 'Invalid or expired token.'
+    });
+  }
+
+  const userId = parsePositiveIntId(decoded?.id);
+  if (userId === null) {
+    return res.status(401).json({
+      success: false,
+      message: 'Invalid or expired token.'
+    });
+  }
+
+  try {
+    const activeUser = await getRow(
+      `SELECT id, username, email FROM users WHERE id = ?`,
+      [userId]
+    );
+
+    if (!activeUser) {
+      return res.status(401).json({
+        success: false,
+        message: 'Session invalid or account no longer exists.'
+      });
+    }
+
+    req.user = {
+      id: activeUser.id,
+      username: activeUser.username,
+      email: activeUser.email
+    };
+    return next();
+  } catch (err) {
+    console.error('Error verifying authenticated user:', err);
+    return res.status(500).json({
+      success: false,
+      message: 'Authentication verification failed.'
     });
   }
 };

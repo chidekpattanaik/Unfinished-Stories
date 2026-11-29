@@ -3,8 +3,9 @@ const router = express.Router();
 const userController = require('../controllers/userController');
 const { authenticate } = require('../middleware/authMiddleware');
 
-// Update logged in user profile (bio)
+// Update or delete logged in user profile
 router.put('/profile', authenticate, userController.updateProfile);
+router.delete('/profile', authenticate, userController.deleteAccount);
 
 // List discoverable writers
 router.get('/', userController.getDiscoverWriters);
