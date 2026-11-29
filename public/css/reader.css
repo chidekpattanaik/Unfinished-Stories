@@ -1,0 +1,1489 @@
+/* ==========================================================================
+   Digital Book Reader Stylesheet
+   Warm Paper, Digital Folio Aesthetics & Modern Literary Reading
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Reader Top Toolbar & Container
+   -------------------------------------------------------------------------- */
+
+.reader-viewport {
+  width: 100%;
+  max-width: 980px;
+  margin: var(--space-4) auto var(--space-16);
+  padding: 0 var(--space-4);
+  position: relative;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Reader Navigation & Preferences Bar */
+.reader-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+}
+
+.reader-shelf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  transition: all var(--transition-fast);
+}
+
+.reader-shelf-link:hover {
+  color: var(--accent);
+  background-color: var(--accent-subtle);
+}
+
+.reader-controls-cluster {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Individual Toolbar Control Pill */
+.reader-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
+}
+
+.reader-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-focus);
+}
+
+.reader-btn.active {
+  background-color: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.reader-select {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+  max-width: 100%;
+  transition: border-color var(--transition-fast);
+}
+
+.reader-select:focus {
+  border-color: var(--border-focus);
+}
+
+.reader-divider-vert {
+  width: 1px;
+  height: 18px;
+  background-color: var(--border-color);
+  margin: 0 0.15rem;
+}
+
+/* --------------------------------------------------------------------------
+   Reading Controls Dark Theme Variants (Night Mode)
+   -------------------------------------------------------------------------- */
+
+.book-theme-dark .reader-top-bar,
+:root[data-theme='dark'] .reader-top-bar {
+  background-color: #1B1715;
+  border-color: #352E28;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.book-theme-dark .reader-shelf-link,
+:root[data-theme='dark'] .reader-shelf-link {
+  color: #B2A599;
+}
+
+.book-theme-dark .reader-shelf-link:hover,
+:root[data-theme='dark'] .reader-shelf-link:hover {
+  color: #DE7E56;
+  background-color: rgba(222, 126, 86, 0.15);
+}
+
+.book-theme-dark .reader-btn,
+:root[data-theme='dark'] .reader-btn {
+  background-color: #26211E;
+  color: #ECE5DC;
+  border-color: #352E28;
+}
+
+.book-theme-dark .reader-btn:hover,
+:root[data-theme='dark'] .reader-btn:hover {
+  background-color: #302A25;
+  color: #FFFFFF;
+  border-color: #DE7E56;
+}
+
+.book-theme-dark .reader-btn.active,
+:root[data-theme='dark'] .reader-btn.active {
+  background-color: #DE7E56;
+  color: #FFFFFF;
+  border-color: #DE7E56;
+}
+
+.book-theme-dark .reader-select,
+:root[data-theme='dark'] .reader-select {
+  background-color: #26211E;
+  color: #ECE5DC;
+  border-color: #352E28;
+}
+
+.book-theme-dark .reader-select:hover,
+:root[data-theme='dark'] .reader-select:hover {
+  border-color: #DE7E56;
+}
+
+.book-theme-dark .reader-select:focus,
+:root[data-theme='dark'] .reader-select:focus {
+  border-color: #DE7E56;
+  box-shadow: 0 0 0 2px rgba(222, 126, 86, 0.25);
+}
+
+.book-theme-dark .reader-select option,
+:root[data-theme='dark'] .reader-select option {
+  background-color: #26211E;
+  color: #ECE5DC;
+}
+
+.book-theme-dark .reader-divider-vert,
+:root[data-theme='dark'] .reader-divider-vert {
+  background-color: #352E28;
+}
+
+/* --------------------------------------------------------------------------
+   2. Book Spread & Page Container
+   -------------------------------------------------------------------------- */
+
+.book-reader {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  perspective: 1400px;
+  transition: max-width var(--transition-normal);
+}
+
+/* Width / Density presets */
+.book-reader.density-compact {
+  max-width: 620px;
+}
+.book-reader.density-standard {
+  max-width: 760px;
+}
+.book-reader.density-wide {
+  max-width: 900px;
+}
+
+/* Side navigation arrows for desktop reading stand */
+.book-turn-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 70px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: var(--radius-md);
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-fast);
+  opacity: 0.85;
+}
+
+.book-turn-arrow:hover:not(:disabled) {
+  opacity: 1;
+  color: var(--accent);
+  background-color: var(--bg-surface-elevated);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.book-turn-arrow:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.book-turn-arrow.prev-arrow {
+  left: -58px;
+}
+
+.book-turn-arrow.next-arrow {
+  right: -58px;
+}
+
+/* Dark Mode Side Navigation Arrows */
+.book-theme-dark .book-turn-arrow,
+:root[data-theme='dark'] .book-turn-arrow {
+  background-color: #1B1715;
+  border-color: #352E28;
+  color: #ECE5DC;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.book-theme-dark .book-turn-arrow:hover:not(:disabled),
+:root[data-theme='dark'] .book-turn-arrow:hover:not(:disabled) {
+  background-color: #26211E;
+  border-color: #DE7E56;
+  color: #DE7E56;
+}
+
+/* --------------------------------------------------------------------------
+   3. The Physical Book Page (Light: Warm Paper / Dark: Night Charcoal)
+   -------------------------------------------------------------------------- */
+
+.book-page {
+  position: relative;
+  width: 100%;
+  min-height: var(--book-page-height, 660px);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.75rem, 4vw, 3rem) clamp(1.75rem, 5vw, 4.25rem);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: background-color var(--transition-normal), color var(--transition-normal), box-shadow var(--transition-normal);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+/* Light Mode: Warm Paper Page (Preserved strictly unchanged) */
+.book-theme-light .book-page {
+  background-color: #FAF6EF;
+  background-image: 
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.6) 0%, transparent 80%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.04) 0px, transparent 18px);
+  color: #2B241E;
+  border: 1px solid #E6DCD1;
+  box-shadow: 
+    0 16px 36px rgba(43, 36, 30, 0.09),
+    0 2px 6px rgba(43, 36, 30, 0.05),
+    inset 0 0 50px rgba(224, 210, 190, 0.25);
+}
+
+/* Dark Mode: Night Charcoal Page (Distinct from surrounding #12100E, avoid pure black) */
+.book-theme-dark .book-page,
+:root[data-theme='dark'] .book-page {
+  background-color: #1F1C19;
+  background-image: 
+    radial-gradient(ellipse at 50% 0%, rgba(55, 48, 43, 0.45) 0%, transparent 80%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.3) 0px, transparent 18px);
+  color: #ECE5DC;
+  border: 1px solid #38312B;
+  box-shadow: 
+    0 20px 48px rgba(0, 0, 0, 0.65),
+    0 4px 14px rgba(0, 0, 0, 0.45),
+    inset 0 0 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Inner book spine gutter shadow */
+.book-spine-gutter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 24px;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.05), transparent);
+}
+
+.book-theme-dark .book-spine-gutter,
+:root[data-theme='dark'] .book-spine-gutter {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.45), transparent);
+}
+
+/* Silk Bookmark Ribbon */
+.book-ribbon {
+  position: absolute;
+  top: 0;
+  right: 32px;
+  width: 14px;
+  height: 42px;
+  background: var(--accent);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.book-theme-dark .book-ribbon,
+:root[data-theme='dark'] .book-ribbon {
+  background: #DE7E56;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+  opacity: 0.95;
+}
+
+/* --------------------------------------------------------------------------
+   4. Realistic Curved Book Page-Curl Overlay & Measurement Probe
+   -------------------------------------------------------------------------- */
+
+.book-curl-top-leaf,
+.book-underlay-old,
+.book-page-outgoing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.book-underlay-old {
+  z-index: 2;
+}
+
+.book-curl-top-leaf {
+  z-index: 4;
+  will-change: clip-path;
+}
+
+.book-curl-svg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.book-page-outgoing {
+  z-index: 5;
+  transform-origin: left center;
+}
+
+/* Hidden layout measurement clone inside .book-page */
+.book-measure-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  visibility: hidden;
+  pointer-events: none;
+  height: auto !important;
+  min-height: 0 !important;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-curl-top-leaf,
+  .book-curl-svg-overlay,
+  .book-underlay-old,
+  .book-page-outgoing {
+    display: none !important;
+  }
+
+  .book-page.anim-incoming-next,
+  .book-page.anim-incoming-prev {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Literary Typography & Font Families
+   Default: Times New Roman as requested!
+   -------------------------------------------------------------------------- */
+
+/* Default Times New Roman */
+.book-font-times {
+  font-family: 'Times New Roman', Times, 'Songti SC', 'SimSun', serif;
+}
+
+/* Alternative serifs */
+.book-font-georgia {
+  font-family: Georgia, 'Charter', 'Cambria', serif;
+}
+.book-font-garamond {
+  font-family: 'EB Garamond', Garamond, 'Baskerville', 'Minion Pro', serif;
+}
+.book-font-palatino {
+  font-family: 'Palatino', 'Palatino Linotype', 'Book Antiqua', serif;
+}
+
+/* Font Size Scales */
+.book-size-sm .book-page-body {
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+.book-size-md .book-page-body {
+  font-size: 1.2rem;
+  line-height: 1.85;
+}
+.book-size-lg .book-page-body {
+  font-size: 1.35rem;
+  line-height: 1.95;
+}
+.book-size-xl .book-page-body {
+  font-size: 1.55rem;
+  line-height: 2.05;
+}
+
+/* --------------------------------------------------------------------------
+   6. Page Header, Running Header & Footer
+   -------------------------------------------------------------------------- */
+
+/* Running Header for Pages 2+ */
+.book-running-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid rgba(150, 137, 124, 0.2);
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+.book-theme-dark .book-running-header,
+:root[data-theme='dark'] .book-running-header {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  opacity: 0.9;
+}
+
+.book-running-title {
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60%;
+}
+
+.book-theme-dark .book-running-title,
+:root[data-theme='dark'] .book-running-title {
+  color: #ECE5DC;
+}
+
+.book-running-author {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+.book-theme-dark .book-running-author,
+:root[data-theme='dark'] .book-running-author {
+  color: #B2A599;
+}
+
+/* Opening Page Header (Page 1) */
+.book-cover-header {
+  text-align: center;
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid rgba(150, 137, 124, 0.2);
+}
+
+.book-theme-dark .book-cover-header,
+:root[data-theme='dark'] .book-cover-header {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.book-genre-badge {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: var(--space-3);
+  padding: 0.25rem 0.8rem;
+  border-radius: var(--radius-full);
+}
+
+.book-theme-light .book-genre-badge {
+  background-color: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.book-theme-dark .book-genre-badge,
+:root[data-theme='dark'] .book-genre-badge {
+  background-color: rgba(222, 126, 86, 0.18);
+  color: #DE7E56;
+  border: 1px solid rgba(222, 126, 86, 0.35);
+}
+
+.book-theme-light .book-genre-badge.badge-unfinished {
+  background-color: var(--badge-unfinished);
+  color: var(--badge-unfinished-text);
+  border: none;
+}
+
+.book-theme-dark .book-genre-badge.badge-unfinished,
+:root[data-theme='dark'] .book-genre-badge.badge-unfinished {
+  background-color: #2E1F11;
+  color: #F5AF67;
+  border: 1px solid #5C3A2B;
+}
+
+.book-title {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: var(--space-4);
+  letter-spacing: -0.01em;
+  color: inherit;
+  overflow-wrap: break-word;
+}
+
+.book-theme-dark .book-title,
+:root[data-theme='dark'] .book-title {
+  color: #F8F4EF !important;
+}
+
+.book-author-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.book-author-label {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.book-theme-dark .book-author-label,
+:root[data-theme='dark'] .book-author-label {
+  color: #B2A599;
+}
+
+.book-author-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-full);
+  transition: background-color var(--transition-fast);
+  color: inherit;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.book-author-btn:hover {
+  background-color: rgba(150, 137, 124, 0.15);
+  color: var(--accent);
+}
+
+.book-theme-dark .book-author-btn,
+:root[data-theme='dark'] .book-author-btn {
+  color: #ECE5DC;
+}
+
+.book-theme-dark .book-author-btn:hover,
+:root[data-theme='dark'] .book-author-btn:hover {
+  background-color: rgba(222, 126, 86, 0.15);
+  color: #DE7E56;
+}
+
+.book-author-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.book-theme-dark .book-author-avatar,
+:root[data-theme='dark'] .book-author-avatar {
+  background: #DE7E56;
+  color: #FFFFFF;
+}
+
+.book-meta-details {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.book-theme-dark .book-meta-details,
+:root[data-theme='dark'] .book-meta-details {
+  color: #B2A599;
+  opacity: 1;
+}
+
+.book-continuation-count {
+  font-weight: 600;
+}
+
+.book-theme-light .book-continuation-count {
+  color: #8E4B0E;
+}
+
+.book-theme-dark .book-continuation-count,
+:root[data-theme='dark'] .book-continuation-count {
+  color: #F5AF67;
+}
+
+.book-fleuron {
+  display: block;
+  text-align: center;
+  margin: var(--space-3) auto 0;
+  font-size: 1.1rem;
+  letter-spacing: 0.3em;
+  opacity: 0.45;
+}
+
+.book-theme-dark .book-fleuron,
+:root[data-theme='dark'] .book-fleuron {
+  color: #DE7E56;
+  opacity: 0.8;
+}
+
+/* --------------------------------------------------------------------------
+   7. Page Body: Stories vs Poetry
+   -------------------------------------------------------------------------- */
+
+.book-page-body {
+  flex-grow: 1;
+  position: relative;
+}
+
+/* Stories Typography: Classical book paragraph formatting */
+.story-page-content p {
+  margin-bottom: 1.15em;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  color: inherit;
+}
+
+.story-page-content p:last-child {
+  margin-bottom: 0;
+}
+
+.story-page-content .story-section-heading {
+  font-family: inherit;
+  font-size: 1.08em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  margin: 0.35em 0 0.65em;
+  text-align: left;
+}
+
+.book-theme-dark .story-page-content .story-section-heading,
+:root[data-theme='dark'] .story-page-content .story-section-heading {
+  color: #DE7E56;
+}
+
+.book-theme-dark .story-page-content p,
+:root[data-theme='dark'] .story-page-content p {
+  color: #ECE5DC;
+}
+
+/* Classical opening drop cap on Page 1 */
+.story-page-content.page-first p:first-of-type::first-letter {
+  font-size: 3.4em;
+  float: left;
+  line-height: 0.75;
+  margin-right: 0.18em;
+  margin-top: 0.1em;
+  font-family: inherit;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.book-theme-dark .story-page-content.page-first p:first-of-type::first-letter,
+:root[data-theme='dark'] .story-page-content.page-first p:first-of-type::first-letter {
+  color: #DE7E56;
+}
+
+/* --------------------------------------------------------------------------
+   8. Poetry Specific Layout (Breathing room & line-breaks preserved)
+   -------------------------------------------------------------------------- */
+
+.poetry-page-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-4) 0;
+}
+
+.poem-stanza {
+  margin-bottom: var(--space-8);
+  white-space: pre-wrap;
+  line-height: 2.15;
+  font-style: italic;
+  font-size: 1.15em;
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--space-6);
+  border-left: 2px solid rgba(184, 93, 56, 0.4);
+  color: inherit;
+}
+
+.book-theme-dark .poem-stanza,
+:root[data-theme='dark'] .poem-stanza {
+  border-left-color: rgba(222, 126, 86, 0.5);
+  color: #ECE5DC;
+}
+
+.poem-stanza:last-child {
+  margin-bottom: 0;
+}
+
+/* Closing Colophon on Final Page */
+.book-colophon {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px dashed rgba(150, 137, 124, 0.3);
+  text-align: center;
+}
+
+.book-theme-dark .book-colophon,
+:root[data-theme='dark'] .book-colophon {
+  border-top-color: rgba(255, 255, 255, 0.15);
+}
+
+.book-colophon-fin {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.2rem;
+  letter-spacing: 0.2em;
+  margin-bottom: var(--space-4);
+  opacity: 0.65;
+}
+
+.book-theme-dark .book-colophon-fin,
+:root[data-theme='dark'] .book-colophon-fin {
+  color: #DE7E56;
+  opacity: 0.85;
+}
+
+.book-author-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: 540px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  background-color: rgba(150, 137, 124, 0.08);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+.book-theme-dark .book-author-card,
+:root[data-theme='dark'] .book-author-card {
+  background-color: #26211E;
+  border: 1px solid #352E28;
+  color: #ECE5DC;
+}
+
+.book-theme-dark .book-author-card div,
+:root[data-theme='dark'] .book-author-card div {
+  color: #ECE5DC;
+}
+
+.book-theme-dark .book-author-card .btn-outline,
+:root[data-theme='dark'] .book-author-card .btn-outline {
+  background-color: #1B1715;
+  border-color: #352E28;
+  color: #ECE5DC;
+}
+
+.book-theme-dark .book-author-card .btn-outline:hover,
+:root[data-theme='dark'] .book-author-card .btn-outline:hover {
+  background-color: #302A25;
+  border-color: #DE7E56;
+  color: #DE7E56;
+}
+
+/* --------------------------------------------------------------------------
+   9. Book Footer & Progress Indicator
+   -------------------------------------------------------------------------- */
+
+.book-page-footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.book-progress-track {
+  width: 100%;
+  height: 3px;
+  background-color: rgba(150, 137, 124, 0.2);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.book-theme-dark .book-progress-track,
+:root[data-theme='dark'] .book-progress-track {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.book-progress-bar {
+  height: 100%;
+  background-color: var(--accent);
+  transition: width 240ms ease;
+}
+
+.book-theme-dark .book-progress-bar,
+:root[data-theme='dark'] .book-progress-bar {
+  background-color: #DE7E56;
+}
+
+.book-page-number {
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+.book-theme-dark .book-page-number,
+:root[data-theme='dark'] .book-page-number {
+  color: #B2A599;
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   10. Bottom Navigation Bar
+   -------------------------------------------------------------------------- */
+
+.reader-bottom-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-6);
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.book-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.6rem 1.4rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.book-theme-dark .book-nav-btn,
+:root[data-theme='dark'] .book-nav-btn {
+  background-color: #1B1715;
+  border-color: #352E28;
+  color: #ECE5DC;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.book-theme-dark .book-nav-btn:hover:not(:disabled),
+:root[data-theme='dark'] .book-nav-btn:hover:not(:disabled) {
+  background-color: #26211E;
+  border-color: #DE7E56;
+  color: #DE7E56;
+}
+
+.book-nav-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: var(--bg-surface-elevated);
+  transform: translateY(-1px);
+}
+
+.book-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.reader-progress-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.reader-nav-hint {
+  width: 100%;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   11. Mobile & Touch Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 820px) {
+  .book-turn-arrow {
+    display: none; /* Hide floating side arrows on tablets/phones to avoid collision */
+  }
+
+  .reader-viewport {
+    padding: 0 var(--space-2);
+  }
+
+  .book-page {
+    padding: clamp(1.25rem, 4vw, 2.25rem) clamp(1rem, 4vw, 1.75rem);
+    min-height: var(--book-page-height, 480px);
+  }
+
+  .reader-top-bar {
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .reader-controls {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .story-page-content p {
+    text-align: left; /* Better readability on narrow screens */
+  }
+
+  .book-author-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .reader-divider-vert {
+    display: none;
+  }
+
+  .reader-icon-btn,
+  .reader-select {
+    min-height: 36px;
+  }
+
+  .book-ribbon {
+    padding: var(--space-2) var(--space-3);
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .book-nav-controls {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .book-nav-btn {
+    min-height: 40px;
+    flex: 1 1 120px;
+    justify-content: center;
+  }
+
+  .stopping-text {
+    white-space: normal;
+    text-align: center;
+    letter-spacing: 0.06em;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Unfinished Stories Experience & Continuations (Possible Futures)
+   -------------------------------------------------------------------------- */
+
+/* Stopping marker on final page */
+.unfinished-stopping-marker {
+  margin: var(--space-8) 0 var(--space-6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.stopping-rule {
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-color);
+  opacity: 0.7;
+}
+
+.stopping-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  padding: 0 var(--space-3);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* "What happens next?" Callout */
+.continuation-callout {
+  margin: var(--space-6) 0 var(--space-8);
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  background-color: var(--accent-subtle);
+  border: 1px dashed var(--accent-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.book-theme-dark .continuation-callout,
+:root[data-theme='dark'] .continuation-callout {
+  background-color: rgba(222, 126, 86, 0.08);
+  border-color: rgba(222, 126, 86, 0.35);
+}
+
+.continuation-question {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 3.5vw, 1.85rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.book-theme-dark .continuation-question,
+:root[data-theme='dark'] .continuation-question {
+  color: #F8F4EF;
+}
+
+.continuation-prompt {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin: 0 auto var(--space-5);
+  line-height: 1.6;
+}
+
+.book-theme-dark .continuation-prompt,
+:root[data-theme='dark'] .continuation-prompt {
+  color: #B2A599;
+}
+
+.continuation-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.05rem;
+  padding: 0.75rem 2rem;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.continuation-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* In-Page Continuation Writing Box */
+.continuation-editor-card {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  margin: var(--space-8) 0;
+  box-shadow: var(--shadow-md);
+  animation: fadeIn 250ms ease-out;
+}
+
+.book-theme-dark .continuation-editor-card,
+:root[data-theme='dark'] .continuation-editor-card {
+  background-color: #1B1715;
+  border-color: #5C3A2B;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+}
+
+.continuation-editor-title {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.book-theme-dark .continuation-editor-title,
+:root[data-theme='dark'] .continuation-editor-title {
+  color: #ECE5DC;
+}
+
+.continuation-editor-subtitle {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-5);
+}
+
+.book-theme-dark .continuation-editor-subtitle,
+:root[data-theme='dark'] .continuation-editor-subtitle {
+  color: #B2A599;
+}
+
+.continuation-textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: var(--space-4);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.75;
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  box-sizing: border-box;
+}
+
+.continuation-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+}
+
+.book-theme-dark .continuation-textarea,
+:root[data-theme='dark'] .continuation-textarea {
+  background-color: #26211E;
+  color: #ECE5DC;
+  border-color: #352E28;
+}
+
+.book-theme-dark .continuation-textarea:focus,
+:root[data-theme='dark'] .continuation-textarea:focus {
+  border-color: #DE7E56;
+  box-shadow: 0 0 0 3px rgba(222, 126, 86, 0.25);
+}
+
+.continuation-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  flex-wrap: wrap;
+}
+
+/* Continuations Stream (Possible Futures) Section */
+.continuations-section {
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-color);
+}
+
+.book-theme-dark .continuations-section,
+:root[data-theme='dark'] .continuations-section {
+  border-top-color: #352E28;
+}
+
+.continuations-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.continuations-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.book-theme-dark .continuations-heading,
+:root[data-theme='dark'] .continuations-heading {
+  color: #F8F4EF;
+}
+
+.continuations-subheading {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.book-theme-dark .continuations-subheading,
+:root[data-theme='dark'] .continuations-subheading {
+  color: #B2A599;
+}
+
+/* Individual Possible Future Card */
+.continuation-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  transition: all var(--transition-fast);
+}
+
+.continuation-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-focus);
+}
+
+.book-theme-dark .continuation-card,
+:root[data-theme='dark'] .continuation-card {
+  background-color: #1B1715;
+  border-color: #352E28;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.book-theme-dark .continuation-card:hover,
+:root[data-theme='dark'] .continuation-card:hover {
+  border-color: #DE7E56;
+}
+
+.continuation-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.book-theme-dark .continuation-card-header,
+:root[data-theme='dark'] .continuation-card-header {
+  border-bottom-color: #26211C;
+}
+
+/* Attribution Bar: Original writer: @Sarah -> Continued by: @Maya */
+.continuation-attribution-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+
+.attr-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.attr-tag {
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.book-theme-dark .attr-tag,
+:root[data-theme='dark'] .attr-tag {
+  color: #82766B;
+}
+
+.attr-divider-arrow {
+  color: var(--accent);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.book-theme-dark .attr-divider-arrow,
+:root[data-theme='dark'] .attr-divider-arrow {
+  color: #DE7E56;
+}
+
+.continuation-attribution-bar .author-pill {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: var(--radius-full);
+}
+
+.book-theme-dark .continuation-attribution-bar .author-pill,
+:root[data-theme='dark'] .continuation-attribution-bar .author-pill {
+  background-color: #26211E;
+  border: 1px solid #352E28;
+  color: #ECE5DC;
+}
+
+.book-theme-dark .continuation-attribution-bar .author-pill:hover,
+:root[data-theme='dark'] .continuation-attribution-bar .author-pill:hover {
+  border-color: #DE7E56;
+  color: #DE7E56;
+}
+
+.author-pill-continued {
+  background-color: var(--accent-subtle);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+
+.book-theme-dark .author-pill-continued,
+:root[data-theme='dark'] .author-pill-continued {
+  background-color: rgba(222, 126, 86, 0.15);
+  border-color: rgba(222, 126, 86, 0.4);
+  color: #DE7E56;
+}
+
+.continuation-badge-pill {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.book-theme-dark .continuation-badge-pill,
+:root[data-theme='dark'] .continuation-badge-pill {
+  background-color: #26211E;
+  color: #B2A599;
+  border-color: #352E28;
+}
+
+.continuation-body-text {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 1.15rem;
+  line-height: 1.85;
+  color: var(--text-primary);
+  white-space: pre-line;
+  margin-bottom: var(--space-4);
+  overflow-wrap: break-word;
+}
+
+.book-theme-dark .continuation-body-text,
+:root[data-theme='dark'] .continuation-body-text {
+  color: #ECE5DC;
+}
+
+.continuation-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.book-theme-dark .continuation-footer-bar,
+:root[data-theme='dark'] .continuation-footer-bar {
+  border-top-color: #26211C;
+  color: #82766B;
+}
+
+.book-theme-dark .continuation-footer-bar .btn-outline,
+:root[data-theme='dark'] .continuation-footer-bar .btn-outline {
+  background-color: #26211E;
+  border-color: #352E28;
+  color: #ECE5DC;
+}
+
+.book-theme-dark .continuation-footer-bar .btn-outline:hover,
+:root[data-theme='dark'] .continuation-footer-bar .btn-outline:hover {
+  background-color: #302A25;
+  border-color: #DE7E56;
+  color: #DE7E56;
+}
+
+/* Stopping marker on final page */
+.book-theme-dark .stopping-rule,
+:root[data-theme='dark'] .stopping-rule {
+  background-color: #352E28;
+  opacity: 1;
+}
+
+.book-theme-dark .stopping-text,
+:root[data-theme='dark'] .stopping-text {
+  color: #DE7E56;
+}
+
+/* Empty states inside reading view */
+.book-theme-dark .empty-state,
+:root[data-theme='dark'] #readingView .empty-state {
+  background-color: #1B1715 !important;
+  border-color: #352E28 !important;
+  color: #ECE5DC;
+}
+
+.book-theme-dark .empty-state h3,
+.book-theme-dark .empty-state h4,
+:root[data-theme='dark'] #readingView .empty-state h3,
+:root[data-theme='dark'] #readingView .empty-state h4 {
+  color: #ECE5DC !important;
+}
+
+.book-theme-dark .empty-state p,
+:root[data-theme='dark'] #readingView .empty-state p {
+  color: #B2A599 !important;
+}
+

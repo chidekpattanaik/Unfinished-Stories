@@ -1,0 +1,258 @@
+/* ==========================================================================
+   Reusable Card Components: Short Story, Poetry, Unfinished Stories, Writers
+   ========================================================================== */
+
+/* Base Writing Card */
+.writing-card {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  transition: all var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+}
+
+.writing-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-md);
+}
+
+/* Card Header */
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+  gap: var(--space-2);
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin-bottom: var(--space-3);
+  transition: color var(--transition-fast);
+  cursor: pointer;
+  overflow-wrap: break-word;
+}
+
+.card-title:hover {
+  color: var(--accent);
+}
+
+.card-excerpt {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  margin-bottom: var(--space-6);
+  flex-grow: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Card Footer */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  margin-top: auto;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* --- Specific Card Variations --- */
+
+/* 1. Poetry Card */
+.card-poetry {
+  background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-elevated) 100%);
+  border-left: 3px solid var(--badge-poem-text);
+}
+
+.card-poetry .card-excerpt {
+  font-family: var(--font-serif);
+  font-style: italic;
+  white-space: pre-line;
+  line-height: 1.7;
+  padding-left: var(--space-3);
+  border-left: 2px dashed var(--border-color);
+}
+
+/* 1b. Couplet Card (Paired two-line verse unit) */
+.card-couplet {
+  background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-elevated) 100%);
+  border-left: 3px solid var(--badge-couplet-text);
+  cursor: pointer;
+}
+
+.card-couplet:hover {
+  border-color: var(--badge-couplet-text);
+}
+
+.couplet-title-optional {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-2);
+  overflow-wrap: break-word;
+}
+
+.couplet-stanza {
+  position: relative;
+  margin: var(--space-1) 0 var(--space-5);
+  padding: var(--space-4) var(--space-4) var(--space-4) 1rem;
+  background-color: var(--bg-surface-elevated);
+  border-left: 2px solid var(--badge-couplet-text);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex-grow: 1;
+}
+
+.couplet-line {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.couplet-line-first {
+  font-weight: 500;
+}
+
+.couplet-line-second {
+  font-style: italic;
+  color: var(--text-secondary);
+  padding-left: 0.75rem;
+}
+
+@media (max-width: 420px) {
+  .couplet-stanza {
+    padding: var(--space-3) var(--space-3) var(--space-3) 0.8rem;
+  }
+
+  .couplet-line {
+    font-size: 1rem;
+  }
+
+  .couplet-line-second {
+    padding-left: 0.45rem;
+  }
+}
+
+/* 2. Unfinished Story Card */
+.card-unfinished {
+  background-color: var(--bg-surface);
+  border-left: 3px solid var(--accent);
+  position: relative;
+}
+
+.endings-count-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  background-color: var(--badge-unfinished);
+  color: var(--badge-unfinished-text);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* 3. Writer Discovery Card */
+.writer-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+}
+
+.writer-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.writer-card-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--accent) 0%, #E0A080 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: var(--space-3);
+  box-shadow: 0 4px 10px rgba(184, 93, 56, 0.2);
+}
+
+.writer-card-name {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+  margin-bottom: var(--space-1);
+  overflow-wrap: break-word;
+}
+
+.writer-card-name:hover {
+  color: var(--accent);
+}
+
+.writer-card-bio {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: var(--space-4);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.writer-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}

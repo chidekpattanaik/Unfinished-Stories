@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Design Tokens & CSS Variables: Light & Dark Themes
+   Identity: Cozy, Literary Digital Writing Corner
+   ========================================================================== */
+
+:root {
+  /* Fonts */
+  --font-serif: 'Newsreader', 'Lora', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Space Mono', 'Courier Prime', monospace;
+
+  /* Typography Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.875rem;
+  --text-5xl: 3.5rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layout */
+  --container-max: 1200px;
+  --navbar-height: 72px;
+}
+
+/* ☀️ Light Theme (Warm Paper / Bookish Linen) */
+:root[data-theme='light'],
+:root {
+  --bg-canvas: #FAF7F2;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F6EFE6;
+  --bg-subtle: #EFE7DB;
+  --bg-glass: rgba(250, 247, 242, 0.85);
+
+  --border-color: #E8DFD3;
+  --border-subtle: #F0E8DD;
+  --border-focus: #B85D38;
+
+  --text-primary: #2B241E;
+  --text-secondary: #6B5F54;
+  --text-muted: #96897C;
+  --text-inverse: #FAF7F2;
+
+  --accent: #B85D38;
+  --accent-hover: #9E4A28;
+  --accent-subtle: #F8EDE7;
+  --accent-border: #E8BAA6;
+
+  --badge-story: #E8F0E7;
+  --badge-story-text: #2D5A2B;
+  --badge-poem: #F5EAEF;
+  --badge-poem-text: #70284D;
+  --badge-couplet: #EAF0F6;
+  --badge-couplet-text: #2C4A6E;
+  --badge-unfinished: #FFF0E0;
+  --badge-unfinished-text: #8E4B0E;
+
+  --shadow-sm: 0 1px 3px rgba(43, 36, 30, 0.05);
+  --shadow-md: 0 4px 14px rgba(43, 36, 30, 0.08);
+  --shadow-lg: 0 10px 30px rgba(43, 36, 30, 0.12);
+  --shadow-inner: inset 0 2px 4px rgba(43, 36, 30, 0.04);
+
+  /* Book Leaf specific tokens (Light) */
+  --bg-book-page: #FAF6EF;
+  --book-page-border: #E6DCD1;
+  --book-page-text: #2B241E;
+  --book-running-border: rgba(150, 137, 124, 0.2);
+  --book-author-card-bg: #F6EFE6;
+
+  color-scheme: light;
+}
+
+/* 🌙 Dark Theme (Candlelit Night Reading / Warm Charcoal) */
+:root[data-theme='dark'] {
+  /* Surrounding background canvas is distinctly darker than the reading page */
+  --bg-canvas: #12100E;
+  --bg-surface: #1B1715;
+  --bg-surface-elevated: #26211E;
+  --bg-subtle: #302A25;
+  --bg-glass: rgba(18, 16, 14, 0.88);
+
+  --border-color: #352E28;
+  --border-subtle: #26211C;
+  --border-focus: #DE7E56;
+
+  /* Comfortable soft cream/off-white rather than harsh white */
+  --text-primary: #ECE5DC;
+  --text-secondary: #B2A599;
+  --text-muted: #82766B;
+  --text-inverse: #12100E;
+
+  --accent: #DE7E56;
+  --accent-hover: #E9916B;
+  --accent-subtle: #362118;
+  --accent-border: #5C3A2B;
+
+  --badge-story: #172418;
+  --badge-story-text: #8DC38C;
+  --badge-poem: #2B1B26;
+  --badge-poem-text: #DE8EB7;
+  --badge-couplet: #192430;
+  --badge-couplet-text: #92BBE0;
+  --badge-unfinished: #2E1F11;
+  --badge-unfinished-text: #F5AF67;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 4px 18px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.7);
+  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+
+  /* Book Leaf specific tokens (Dark - Warm Charcoal Leaf, distinctly lighter than canvas) */
+  --bg-book-page: #221E1A;
+  --book-page-border: #3A322C;
+  --book-page-text: #ECE5DC;
+  --book-running-border: rgba(178, 165, 153, 0.2);
+  --book-author-card-bg: #26211E;
+
+  color-scheme: dark;
+}

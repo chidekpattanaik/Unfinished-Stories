@@ -1,0 +1,822 @@
+/**
+ * Main Application Orchestrator
+ */
+import { API } from './api.js';
+import { initTheme } from './theme.js';
+import { initAuth, getCurrentUser, openAuthModal, showToast } from './auth.js';
+import {
+  renderShortStoryCard,
+  renderPoetryCard,
+  renderCoupletCard,
+  renderUnfinishedCard,
+  renderWriterCard,
+  renderProfileModalContent,
+  renderDedicatedStoryCard,
+  renderDedicatedPoemCard,
+  renderDedicatedCoupletCard,
+  renderSkeletonCards,
+  renderEmptyState,
+  renderErrorState,
+  parseCoupletLines,
+  formatDate
+} from './components.js';
+import { registerRoute, initRouter, switchView, navigateTo } from './router.js';
+import { openBookReader, openUnfinishedStoryReader } from './reader.js';
+import { openWriterProfilePage } from './profile.js';
+import { initWritingStudio, openWritingStudio, executeManuscriptDeletion } from './editor.js';
+
+// Cache for search/filtering
+let cachedStories = [];
+let cachedPoems = [];
+let cachedCouplets = [];
+let cachedUnfinished = [];
+let homeLoadedOnce = false;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  // 1. Initialize Theme & Auth
+  initTheme();
+  await initAuth();
+
+  // 2. Setup Modals, Writing Studio, & Event Listeners
+  setupModals();
+  initWritingStudio();
+  setupGlobalActions();
+
+  // 3. Register Client Routes (Three Primary Writing Areas: Prose, Poetry, Unfinished)
+  registerRoute('home', () => {
+    switchView('homeView');
+    loadHomeFeed();
+  });
+
+  registerRoute('prose', () => {
+    switchView('storiesView');
+    loadStoriesPage();
+  });
+
+  registerRoute('stories', () => {
+    switchView('storiesView');
+    loadStoriesPage();
+  });
+
+  registerRoute('poetry', () => {
+    switchView('poetryView');
+    loadPoetryPage();
+  });
+
+  registerRoute('couplets', () => {
+    switchView('coupletsView');
+    loadCoupletsPage();
+  });
+
+  registerRoute('unfinished', () => {
+    switchView('unfinishedView');
+    loadUnfinishedPage();
+  });
+
+  registerRoute('reading', (id) => {
+    switchView('readingView');
+    openBookReader(id);
+  });
+
+  registerRoute('story', (id) => {
+    switchView('readingView');
+    openUnfinishedStoryReader(id);
+  });
+
+  registerRoute('discover', async () => {
+    switchView('homeView');
+    await loadHomeFeed();
+    setTimeout(() => scrollToSection('writersSection'), 60);
+  });
+
+  registerRoute('writer', (username) => {
+    switchView('profileView');
+    openWriterProfilePage(username);
+  });
+
+  registerRoute('profile', (username) => {
+    switchView('profileView');
+    openWriterProfilePage(username);
+  });
+
+  registerRoute('login', () => {
+    const homeView = document.getElementById('homeView');
+    if (homeView?.classList.contains('active') && !homeLoadedOnce) {
+      loadHomeFeed();
+    }
+    openAuthModal('login');
+  });
+
+  registerRoute('register', () => {
+    const homeView = document.getElementById('homeView');
+    if (homeView?.classList.contains('active') && !homeLoadedOnce) {
+      loadHomeFeed();
+    }
+    openAuthModal('register');
+  });
+
+  // 4. Initialize Router
+  initRouter();
+});
+
+// ==========================================================================
+// 1. Home / Discover Feed
+// ==========================================================================
+async function loadHomeFeed() {
+  const shortStoriesList = document.getElementById('shortStoriesList');
+  const poetryList = document.getElementById('poetryList');
+  const coupletsList = document.getElementById('coupletsList');
+  const unfinishedList = document.getElementById('unfinishedStoriesList');
+  const writersList = document.getElementById('writersList');
+
+  homeLoadedOnce = true;
+
+  if (shortStoriesList) shortStoriesList.innerHTML = renderSkeletonCards(3);
+  if (poetryList) poetryList.innerHTML = renderSkeletonCards(3);
+  if (coupletsList) coupletsList.innerHTML = renderSkeletonCards(3);
+  if (unfinishedList) unfinishedList.innerHTML = renderSkeletonCards(3);
+  if (writersList) writersList.innerHTML = renderSkeletonCards(3);
+
+  try {
+    const discoverData = await API.getDiscover();
+
+    const shortStories = discoverData.recent_short_stories || [];
+    const poetry = discoverData.recent_poetry || [];
+    const couplets = discoverData.recent_couplets || [];
+    const unfinished = discoverData.unfinished_stories || [];
+    const writers = discoverData.writers || [];
+
+    // Render Short Stories Summary
+    if (shortStoriesList) {
+      if (shortStories.length > 0) {
+        shortStoriesList.innerHTML = shortStories.map(s => renderShortStoryCard(s)).join('');
+      } else {
+        shortStoriesList.innerHTML = renderEmptyState({
+          icon: '📖',
+          title: 'No prose stories yet',
+          message: 'The shelves are clear. Be the first to publish a prose tale!',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="short_story">Write Prose</button>'
+        });
+      }
+    }
+
+    // Render Poetry Summary
+    if (poetryList) {
+      if (poetry.length > 0) {
+        poetryList.innerHTML = poetry.map(p => renderPoetryCard(p)).join('');
+      } else {
+        poetryList.innerHTML = renderEmptyState({
+          icon: '🪶',
+          title: 'The alcove is quiet',
+          message: 'No poems published yet. Share your verse!',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="poetry">Write Poetry</button>'
+        });
+      }
+    }
+
+    // Render Couplets Summary
+    if (coupletsList) {
+      if (couplets.length > 0) {
+        coupletsList.innerHTML = couplets.map(c => renderCoupletCard(c)).join('');
+      } else {
+        coupletsList.innerHTML = renderEmptyState({
+          icon: '✨',
+          title: 'No couplets yet',
+          message: 'Two paired lines hold an entire quiet truth. Pen the first couplet!',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="couplet">✨ Pen a Couplet</button>'
+        });
+      }
+    }
+
+    // Render Unfinished Stories Summary
+    if (unfinishedList) {
+      if (unfinished.length > 0) {
+        unfinishedList.innerHTML = unfinished.map(u => renderUnfinishedCard(u)).join('');
+      } else {
+        unfinishedList.innerHTML = renderEmptyState({
+          icon: '⏳',
+          title: 'No unfinished tales waiting',
+          message: 'Begin an open story and invite fellow writers to write the ending.',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="unfinished">+ Start an Unfinished Tale</button>'
+        });
+      }
+    }
+
+    // Render Writers
+    if (writersList) {
+      if (writers.length > 0) {
+        writersList.innerHTML = writers.map(w => renderWriterCard(w)).join('');
+      } else {
+        writersList.innerHTML = renderEmptyState({
+          icon: '🧭',
+          title: 'No writers discovered yet',
+          message: 'Be the first writer to join our literary community!',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-register">Join Community</button>'
+        });
+      }
+    }
+
+    // Update Pulse Counter
+    const totalStoriesCount = document.getElementById('pulseStoriesCount');
+    const totalWritersCount = document.getElementById('pulseWritersCount');
+    if (totalStoriesCount) totalStoriesCount.textContent = (shortStories.length + unfinished.length + poetry.length + couplets.length).toString();
+    if (totalWritersCount) totalWritersCount.textContent = writers.length.toString();
+  } catch (err) {
+    console.error('Error loading discover content:', err);
+    const homeShelves = [
+      { el: shortStoriesList, title: 'Could not load prose stories' },
+      { el: poetryList, title: 'Could not load poetry' },
+      { el: coupletsList, title: 'Could not load couplets' },
+      { el: unfinishedList, title: 'Could not load unfinished stories' },
+      { el: writersList, title: 'Could not load community writers' }
+    ];
+    homeShelves.forEach(({ el, title }, idx) => {
+      if (el) {
+        el.innerHTML = renderErrorState({
+          title,
+          message: 'We could not reach the literary library. Please try again.',
+          retryBtnId: `retryHomeBtn-${idx}`
+        });
+        const btn = el.querySelector(`#retryHomeBtn-${idx}`);
+        if (btn) btn.dataset.action = 'retry-home';
+      }
+    });
+  }
+}
+
+// ==========================================================================
+// 2. Dedicated Stories Page
+// ==========================================================================
+async function loadStoriesPage() {
+  const grid = document.getElementById('allStoriesGrid');
+  const counter = document.getElementById('storiesResultsCounter');
+  const searchInput = document.getElementById('storySearchInput');
+
+  if (!grid) return;
+
+  // Show loading skeleton
+  grid.innerHTML = renderSkeletonCards(6);
+  if (counter) counter.textContent = 'Gathering stories...';
+
+  try {
+    cachedStories = await API.getWritings('short_story');
+
+    const renderList = (storiesToRender) => {
+      if (!storiesToRender || storiesToRender.length === 0) {
+        grid.innerHTML = renderEmptyState({
+          icon: '📖',
+          title: 'No stories found',
+          message: searchInput?.value ? 'No stories match your search query.' : 'No short stories on the shelf yet. Be the first to share one!',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteStoryBtn" data-action="open-write" data-type="short_story">✍️ Write a Story</button>'
+        });
+        if (counter) counter.textContent = 'Showing 0 stories';
+      } else {
+        grid.innerHTML = storiesToRender.map(s => renderDedicatedStoryCard(s)).join('');
+        if (counter) counter.textContent = `Showing ${storiesToRender.length} ${storiesToRender.length === 1 ? 'short story' : 'short stories'}`;
+      }
+    };
+
+    renderList(cachedStories);
+
+    // Setup live search filter
+    if (searchInput) {
+      searchInput.oninput = (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        const filtered = cachedStories.filter(s =>
+          s.title.toLowerCase().includes(query) ||
+          s.author_username.toLowerCase().includes(query) ||
+          s.content.toLowerCase().includes(query)
+        );
+        renderList(filtered);
+      };
+    }
+
+  } catch (err) {
+    console.error('Error loading stories:', err);
+    grid.innerHTML = renderErrorState({
+      title: 'Could not load short stories',
+      message: 'The library shelf is currently unreachable. Please try again.',
+      retryBtnId: 'retryStoriesBtn'
+    });
+    document.getElementById('retryStoriesBtn')?.addEventListener('click', loadStoriesPage);
+  }
+}
+
+// ==========================================================================
+// 3. Dedicated Poetry Page
+// ==========================================================================
+async function loadPoetryPage() {
+  const grid = document.getElementById('allPoetryGrid');
+  const counter = document.getElementById('poetryResultsCounter');
+  const searchInput = document.getElementById('poetrySearchInput');
+
+  if (!grid) return;
+
+  // Show loading skeleton
+  grid.innerHTML = renderSkeletonCards(6);
+  if (counter) counter.textContent = 'Listening for poems...';
+
+  try {
+    cachedPoems = await API.getWritings('poetry');
+
+    const renderList = (poemsToRender) => {
+      if (!poemsToRender || poemsToRender.length === 0) {
+        grid.innerHTML = renderEmptyState({
+          icon: '🪶',
+          title: 'No verses found',
+          message: searchInput?.value ? 'No poems match your search query.' : 'The alcove is quiet. Compose the very first poem!',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWritePoemBtn" data-action="open-write" data-type="poetry">✦ Write Poetry</button>'
+        });
+        if (counter) counter.textContent = 'Showing 0 poems';
+      } else {
+        grid.innerHTML = poemsToRender.map(p => renderDedicatedPoemCard(p)).join('');
+        if (counter) counter.textContent = `Showing ${poemsToRender.length} ${poemsToRender.length === 1 ? 'poem' : 'poems'}`;
+      }
+    };
+
+    renderList(cachedPoems);
+
+    // Setup live search filter
+    if (searchInput) {
+      searchInput.oninput = (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        const filtered = cachedPoems.filter(p =>
+          p.title.toLowerCase().includes(query) ||
+          p.author_username.toLowerCase().includes(query) ||
+          p.content.toLowerCase().includes(query)
+        );
+        renderList(filtered);
+      };
+    }
+
+  } catch (err) {
+    console.error('Error loading poetry:', err);
+    grid.innerHTML = renderErrorState({
+      title: 'Could not load poetry',
+      message: 'The poetry alcove is currently unreachable. Please try again.',
+      retryBtnId: 'retryPoetryBtn'
+    });
+    document.getElementById('retryPoetryBtn')?.addEventListener('click', loadPoetryPage);
+  }
+}
+
+// ==========================================================================
+// 3a-2. Dedicated Couplets Page
+// ==========================================================================
+async function loadCoupletsPage() {
+  const grid = document.getElementById('allCoupletsGrid');
+  const counter = document.getElementById('coupletsResultsCounter');
+  const searchInput = document.getElementById('coupletSearchInput');
+
+  if (!grid) return;
+
+  grid.innerHTML = renderSkeletonCards(6);
+  if (counter) counter.textContent = 'Gathering couplets...';
+
+  try {
+    cachedCouplets = await API.getWritings('couplet');
+
+    const renderList = (coupletsToRender) => {
+      if (!coupletsToRender || coupletsToRender.length === 0) {
+        grid.innerHTML = renderEmptyState({
+          icon: '✨',
+          title: 'No couplets found',
+          message: searchInput?.value ? 'No couplets match your search query.' : 'No couplets published yet. Pair two poetic lines to begin!',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteCoupletBtn" data-action="open-write" data-type="couplet">✨ Pen a Couplet</button>'
+        });
+        if (counter) counter.textContent = 'Showing 0 couplets';
+      } else {
+        grid.innerHTML = coupletsToRender.map(c => renderDedicatedCoupletCard(c)).join('');
+        if (counter) counter.textContent = `Showing ${coupletsToRender.length} ${coupletsToRender.length === 1 ? 'couplet' : 'couplets'}`;
+      }
+    };
+
+    renderList(cachedCouplets);
+
+    if (searchInput) {
+      searchInput.oninput = (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        const filtered = cachedCouplets.filter(c =>
+          (c.title || '').toLowerCase().includes(query) ||
+          c.author_username.toLowerCase().includes(query) ||
+          c.content.toLowerCase().includes(query)
+        );
+        renderList(filtered);
+      };
+    }
+  } catch (err) {
+    console.error('Error loading couplets:', err);
+    if (counter) counter.textContent = 'Couplets unavailable';
+    grid.innerHTML = renderErrorState({
+      title: 'Could not load couplets',
+      message: 'The couplets collection is currently unreachable. Please try again.',
+      retryBtnId: 'retryCoupletsBtn'
+    });
+    document.getElementById('retryCoupletsBtn')?.addEventListener('click', loadCoupletsPage);
+  }
+}
+
+/**
+ * Open a lightweight Couplet Folio modal without invoking the long-form book reader
+ */
+export async function openCoupletFolio(id) {
+  const modal = document.getElementById('readerModal');
+  const titleEl = document.getElementById('readerTitle');
+  const bodyEl = document.getElementById('readerBody');
+  const footerEl = document.getElementById('readerFooter');
+  if (!modal || !titleEl || !bodyEl || !footerEl) return;
+
+  titleEl.textContent = 'Couplet Folio';
+  bodyEl.innerHTML = `
+    <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); font-family: var(--font-serif); font-style: italic;">
+      Opening couplet…
+    </div>
+  `;
+  footerEl.innerHTML = `<button type="button" class="btn btn-secondary btn-sm" id="coupletFolioCloseBtn">Close</button>`;
+  document.getElementById('coupletFolioCloseBtn')?.addEventListener('click', () => modal.classList.remove('open'));
+  modal.classList.add('open');
+
+  try {
+    const writing = await API.getWritingById(id);
+    if (!writing || writing.type !== 'couplet') {
+      bodyEl.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">✨</span>
+          <h3>Couplet Not Found</h3>
+          <p>This couplet may have been removed by its author.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const [line1, line2] = parseCoupletLines(writing.content);
+    const hasTitle = Boolean(writing.title && writing.title.trim());
+    const dateFormatted = formatDate(writing.created_at);
+    const currentUser = getCurrentUser();
+    const isOwner = Boolean(currentUser && (currentUser.id === writing.user_id || currentUser.username === writing.author_username));
+
+    titleEl.textContent = hasTitle ? writing.title : 'Couplet Folio';
+
+    bodyEl.innerHTML = `
+      <div class="couplet-folio-view">
+        <div class="couplet-folio-ornament">❦</div>
+        <div style="margin-bottom: 1rem;">
+          <span class="badge badge-couplet">✨ Two-Line Couplet</span>
+        </div>
+        ${hasTitle ? `<h2 class="couplet-folio-title">${escapeHtml(writing.title)}</h2>` : ''}
+        <div class="couplet-folio-lines">
+          <div class="couplet-folio-line couplet-folio-line-first">${escapeHtml(line1)}</div>
+          <div class="couplet-folio-line couplet-folio-line-second">${escapeHtml(line2)}</div>
+        </div>
+        <div class="couplet-folio-meta">
+          <button type="button" class="author-pill" data-writer="${escapeHtml(writing.author_username)}" title="View writer's profile">
+            <span class="author-avatar">${writing.author_username.charAt(0).toUpperCase()}</span>
+            <span>@${escapeHtml(writing.author_username)}</span>
+          </button>
+          <span>•</span>
+          <span>${dateFormatted}</span>
+        </div>
+      </div>
+    `;
+
+    footerEl.innerHTML = `
+      <button type="button" class="btn btn-outline btn-sm" id="coupletFolioCopyBtn">📋 Copy</button>
+      ${isOwner ? `
+        <button type="button" class="btn btn-outline btn-sm" id="coupletFolioEditBtn">✏️ Edit</button>
+        <button type="button" class="btn btn-outline btn-sm" id="coupletFolioDeleteBtn" style="color: #c0392b; border-color: rgba(192,57,43,0.3);">🗑️ Delete</button>
+      ` : ''}
+      <button type="button" class="btn btn-secondary btn-sm" id="coupletFolioCloseBtn">Close</button>
+    `;
+
+    document.getElementById('coupletFolioCloseBtn')?.addEventListener('click', () => modal.classList.remove('open'));
+
+    document.getElementById('coupletFolioCopyBtn')?.addEventListener('click', async () => {
+      const copyText = hasTitle ? `${writing.title}\n\n${line1}\n${line2}` : `${line1}\n${line2}`;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(copyText);
+          showToast('Couplet copied to clipboard.', 'success');
+        } else {
+          showToast('Clipboard copy unavailable in this browser.', 'info');
+        }
+      } catch (err) {
+        showToast('Could not copy to clipboard.', 'error');
+      }
+    });
+
+    if (isOwner) {
+      document.getElementById('coupletFolioEditBtn')?.addEventListener('click', () => {
+        modal.classList.remove('open');
+        openWritingStudio({
+          mode: 'edit',
+          type: 'couplet',
+          manuscript: { ...writing, kind: 'writing' },
+          onSuccess: () => {
+            if (homeLoadedOnce) loadHomeFeed();
+            if (document.getElementById('coupletsView')?.classList.contains('active')) loadCoupletsPage();
+            if (document.getElementById('profileView')?.classList.contains('active')) openWriterProfilePage(writing.author_username);
+          }
+        });
+      });
+
+      document.getElementById('coupletFolioDeleteBtn')?.addEventListener('click', () => {
+        executeManuscriptDeletion(writing.id, 'writing', 'couplet', () => {
+          modal.classList.remove('open');
+          if (homeLoadedOnce) loadHomeFeed();
+          if (document.getElementById('coupletsView')?.classList.contains('active')) loadCoupletsPage();
+          if (document.getElementById('profileView')?.classList.contains('active')) openWriterProfilePage(writing.author_username);
+        });
+      });
+    }
+  } catch (err) {
+    console.error('Error loading couplet folio:', err);
+    bodyEl.innerHTML = renderErrorState({
+      title: 'Could not open couplet',
+      message: 'Please try again in a moment.',
+      retryBtnId: 'retryCoupletFolioBtn'
+    });
+    document.getElementById('retryCoupletFolioBtn')?.addEventListener('click', () => openCoupletFolio(id));
+  }
+}
+
+// ==========================================================================
+// 3b. Dedicated Unfinished Stories Page (Special Story Experience)
+// ==========================================================================
+async function loadUnfinishedPage() {
+  const grid = document.getElementById('allUnfinishedGrid');
+  const counter = document.getElementById('unfinishedResultsCounter');
+  const searchInput = document.getElementById('unfinishedSearchInput');
+
+  if (!grid) return;
+
+  grid.innerHTML = renderSkeletonCards(6);
+  if (counter) counter.textContent = 'Gathering unfinished stories...';
+
+  try {
+    cachedUnfinished = await API.getStories();
+
+    const renderList = (storiesToRender) => {
+      if (!storiesToRender || storiesToRender.length === 0) {
+        grid.innerHTML = renderEmptyState({
+          icon: '⏳',
+          title: 'No unfinished stories found',
+          message: searchInput?.value ? 'No unfinished stories match your search query.' : 'No stories waiting for endings yet. Pick up the quill and begin an open tale!',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteUnfinishedBtn" data-action="open-write" data-type="unfinished">+ Start an Unfinished Tale</button>'
+        });
+        if (counter) counter.textContent = 'Showing 0 unfinished stories';
+      } else {
+        grid.innerHTML = storiesToRender.map(u => renderUnfinishedCard(u)).join('');
+        if (counter) counter.textContent = `Showing ${storiesToRender.length} ${storiesToRender.length === 1 ? 'unfinished story' : 'unfinished stories'}`;
+      }
+    };
+
+    renderList(cachedUnfinished);
+
+    if (searchInput) {
+      searchInput.oninput = (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        const filtered = cachedUnfinished.filter(u =>
+          u.title.toLowerCase().includes(query) ||
+          u.author_username.toLowerCase().includes(query) ||
+          u.content.toLowerCase().includes(query)
+        );
+        renderList(filtered);
+      };
+    }
+
+  } catch (err) {
+    console.error('Error loading unfinished stories:', err);
+    grid.innerHTML = renderErrorState({
+      title: 'Could not load unfinished stories',
+      message: 'The shelf of unfinished tales is currently unreachable. Please try again.',
+      retryBtnId: 'retryUnfinishedBtn'
+    });
+    document.getElementById('retryUnfinishedBtn')?.addEventListener('click', loadUnfinishedPage);
+  }
+}
+
+// ==========================================================================
+// 4. Dedicated Reading Page View
+// ==========================================================================
+async function openReadingPage(id) {
+  return openBookReader(id);
+}
+
+// ==========================================================================
+// 5. Global Actions & Modals
+// ==========================================================================
+function setupGlobalActions() {
+  document.addEventListener('click', async (e) => {
+    // 1. Author Pill / Profile Click
+    const writerBtn = e.target.closest('[data-writer]');
+    if (writerBtn) {
+      e.preventDefault();
+      document.getElementById('readerModal')?.classList.remove('open');
+      document.getElementById('profileModal')?.classList.remove('open');
+      const username = writerBtn.dataset.writer;
+      openWriterProfile(username);
+      return;
+    }
+
+    // 2. Open Couplet Folio (Lightweight modal presentation)
+    const openCoupletBtn = e.target.closest('[data-action="open-couplet"]');
+    if (openCoupletBtn) {
+      e.preventDefault();
+      const id = openCoupletBtn.dataset.id;
+      if (id) openCoupletFolio(id);
+      return;
+    }
+
+    // 2b. Read Short Story / Poem Click -> opens reading page
+    const readWritingBtn = e.target.closest('[data-action="read-writing"]');
+    if (readWritingBtn) {
+      e.preventDefault();
+      const id = readWritingBtn.dataset.id;
+      navigateTo(`reading/${id}`);
+      return;
+    }
+
+    // 3. Read Unfinished Story Click -> opens digital book reader
+    const readStoryBtn = e.target.closest('[data-action="read-story"]');
+    if (readStoryBtn) {
+      e.preventDefault();
+      const id = readStoryBtn.dataset.id;
+      navigateTo(`story/${id}`);
+      return;
+    }
+
+    // 3b. Card-level click fallback (clicking on card background/excerpt)
+    const cardEl = e.target.closest('.writing-card, .story-card-dedicated, .poem-card-dedicated, .couplet-card-dedicated');
+    if (cardEl && !e.target.closest('button, a, input, textarea, [data-writer]')) {
+      const id = cardEl.dataset.id;
+      const kind = cardEl.dataset.kind;
+      if (id) {
+        e.preventDefault();
+        if (kind === 'couplet' || cardEl.classList.contains('card-couplet') || cardEl.classList.contains('couplet-card-dedicated')) {
+          openCoupletFolio(id);
+        } else if (kind === 'story' || cardEl.classList.contains('card-unfinished')) {
+          navigateTo(`story/${id}`);
+        } else {
+          navigateTo(`reading/${id}`);
+        }
+        return;
+      }
+    }
+
+    // 4. Start Writing Hero / Nav Buttons
+    if (e.target.closest('#startWritingHeroBtn') || e.target.closest('#navWriteBtn')) {
+      e.preventDefault();
+      openWriteModal();
+      return;
+    }
+
+    // 4b. Dedicated Page Write Buttons
+    if (e.target.closest('#storiesWriteBtn')) {
+      e.preventDefault();
+      openWriteModal('short_story');
+      return;
+    }
+    if (e.target.closest('#poetryWriteBtn')) {
+      e.preventDefault();
+      openWriteModal('poetry');
+      return;
+    }
+    if (e.target.closest('#coupletsWriteBtn')) {
+      e.preventDefault();
+      openWriteModal('couplet');
+      return;
+    }
+    if (e.target.closest('#unfinishedWriteBtn')) {
+      e.preventDefault();
+      openWriteModal('unfinished');
+      return;
+    }
+
+    // 4c. Quick Start Unfinished Tale Button
+    if (e.target.closest('#newUnfinishedQuickBtn')) {
+      e.preventDefault();
+      openWriteModal('unfinished');
+      return;
+    }
+
+    // 4c-2. Delegated Write / Register / Home Retry Triggers
+    const openWriteBtn = e.target.closest('[data-action="open-write"]');
+    if (openWriteBtn) {
+      e.preventDefault();
+      openWriteModal(openWriteBtn.dataset.type || 'short_story');
+      return;
+    }
+
+    if (e.target.closest('[data-action="open-register"]')) {
+      e.preventDefault();
+      openAuthModal('register');
+      return;
+    }
+
+    if (e.target.closest('[data-action="retry-home"]')) {
+      e.preventDefault();
+      loadHomeFeed();
+      return;
+    }
+
+    // 4d. Explore Hero Button
+    if (e.target.closest('#exploreHeroBtn')) {
+      e.preventDefault();
+      navigateTo('stories');
+      return;
+    }
+
+    // 4e. Brand Logo Link
+    if (e.target.closest('#brandLink')) {
+      e.preventDefault();
+      navigateTo('home');
+      return;
+    }
+
+    // 5. Mobile Menu Toggle
+    const mobileMenuBtn = e.target.closest('#mobileMenuBtn');
+    if (mobileMenuBtn) {
+      const navLinks = document.getElementById('navLinks');
+      if (navLinks) {
+        const isOpen = navLinks.classList.toggle('open');
+        mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+      return;
+    }
+
+    // 6. Any Hash Link Click (Close Mobile Menu & Navigate via Router)
+    const hashLink = e.target.closest('a[href^="#"]');
+    if (hashLink) {
+      const href = hashLink.getAttribute('href');
+      // Ignore bare '#' placeholder links (such as authSwitchLink which has its own handler)
+      if (href && href.startsWith('#') && href.length > 1) {
+        e.preventDefault();
+        const navLinks = document.getElementById('navLinks');
+        if (navLinks) navLinks.classList.remove('open');
+        document.getElementById('mobileMenuBtn')?.setAttribute('aria-expanded', 'false');
+        navigateTo(href.slice(1));
+        return;
+      }
+    }
+  });
+}
+
+function scrollToSection(sectionId) {
+  const el = document.getElementById(sectionId);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// Open Story Reader (For Unfinished Tales & Endings)
+async function openStoryReader(id) {
+  navigateTo(`story/${id}`);
+}
+
+// Writer Profile Navigation
+async function openWriterProfile(username) {
+  navigateTo(`writer/${encodeURIComponent(username)}`);
+}
+
+// Write Modal (Open with preselected writing type)
+export function openWriteModal(preselectedType = 'short_story') {
+  openWritingStudio({ mode: 'create', type: preselectedType });
+}
+
+// Expose openWriteModal and openWritingStudio globally for inline onclicks
+window.openWriteModal = openWriteModal;
+window.openWritingStudio = openWritingStudio;
+
+function setupModals() {
+  // Close buttons on all modals
+  document.querySelectorAll('.modal-close-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    });
+  });
+
+  // Click on backdrop to close
+  document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        backdrop.classList.remove('open');
+      }
+    });
+  });
+
+  // Escape key closes any open modal
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}

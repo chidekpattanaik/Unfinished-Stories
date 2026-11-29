@@ -1,0 +1,27 @@
+const express = require('express');
+const router = express.Router();
+const storyController = require('../controllers/storyController');
+const endingController = require('../controllers/endingController');
+const { authenticate } = require('../middleware/authMiddleware');
+
+// Public routes: Read stories
+router.get('/', storyController.getAllStories);
+router.get('/:id', storyController.getStoryById);
+
+// Protected routes: Create, update, and delete a story
+router.post('/', authenticate, storyController.createStory);
+router.put('/:id', authenticate, storyController.updateStory);
+router.delete('/:id', authenticate, storyController.deleteStory);
+
+// Story endings sub-routes:
+// Submit an ending to a specific story (protected)
+router.post('/:storyId/endings', authenticate, endingController.submitEnding);
+
+// Retrieve all endings belonging to a story (public)
+router.get('/:storyId/endings', endingController.getStoryEndings);
+
+// Update or delete an ending via story sub-route (protected)
+router.put('/:storyId/endings/:endingId', authenticate, endingController.updateEnding);
+router.delete('/:storyId/endings/:endingId', authenticate, endingController.deleteEnding);
+
+module.exports = router;
