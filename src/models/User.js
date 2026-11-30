@@ -212,6 +212,22 @@ class User {
         [userId, userId]
       );
       await tx.runQuery(
+        `DELETE FROM content_likes WHERE user_id = ?`,
+        [userId]
+      );
+      await tx.runQuery(
+        `DELETE FROM content_likes WHERE content_type = 'writing' AND content_id IN (SELECT id FROM writings WHERE user_id = ?)`,
+        [userId]
+      );
+      await tx.runQuery(
+        `DELETE FROM content_likes WHERE content_type = 'story' AND content_id IN (SELECT id FROM stories WHERE user_id = ?)`,
+        [userId]
+      );
+      await tx.runQuery(
+        `DELETE FROM content_likes WHERE content_type = 'ending' AND content_id IN (SELECT id FROM endings WHERE user_id = ? OR story_id IN (SELECT id FROM stories WHERE user_id = ?))`,
+        [userId, userId]
+      );
+      await tx.runQuery(
         `DELETE FROM ending_likes WHERE user_id = ?`,
         [userId]
       );

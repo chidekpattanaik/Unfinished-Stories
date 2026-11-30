@@ -19,7 +19,7 @@ process.env.JWT_SECRET = 'likes_share_test_secret_2026';
 process.env.NODE_ENV = 'test';
 
 const app = require('../src/app');
-const { initializeDatabase } = require('../src/config/database');
+const { initializeDatabase, closeDatabase } = require('../src/config/database');
 
 const BASE = 'http://localhost:5099';
 let passed = 0, failed = 0, total = 0;
@@ -328,6 +328,7 @@ async function runTests() {
     process.exitCode = 1;
   } finally {
     server.close();
+    await closeDatabase().catch(() => {});
     if (fs.existsSync(TEST_DB)) fs.unlinkSync(TEST_DB);
     console.log('Test database cleaned up.\n');
   }

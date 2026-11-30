@@ -1,4 +1,5 @@
-const { runQuery, getRow, getAllRows } = require('../config/database');
+const { runQuery, getRow, getAllRows, withTransaction } = require('../config/database');
+const Like = require('./Like');
 
 class Writing {
   /**
@@ -25,9 +26,9 @@ class Writing {
   }
 
   /**
-   * Find a writing by its primary ID
+   * Find a writing by its primary ID with aggregate like stats
    */
-  static async findById(id) {
+  static async findById(id, viewerUserId = null) {
     const writing = await getRow(
       `SELECT 
          w.id,
@@ -44,7 +45,13 @@ class Writing {
       [id]
     );
 
-    return writing || null;
+    if (!writing) return null;
+    const stats = await Like.getStats('writing', writing.id, viewerUserId);
+    return {
+      ...writing,
+      likes_count: stats.likes_count,
+      liked_by_me: stats.liked_by_me
+    };
   }
 
   /**
@@ -215,11 +222,17 @@ class Writing {
   }
 
   /**
-   * Delete a writing
+   * Delete a writing and its likes
    */
   static async delete(id) {
-    const result = await runQuery(`DELETE FROM writings WHERE id = ?`, [id]);
-    return result.changes > 0;
+    return withTransaction(async (tx) => {
+      await tx.runQuery(
+        `DELETE FROM content_likes WHERE content_type = 'writing' AND content_id = ?`,
+        [id]
+      );
+      const result = await tx.runQuery(`DELETE FROM writings WHERE id = ?`, [id]);
+      return result.changes > 0;
+    });
   }
 }
 

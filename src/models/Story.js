@@ -1,4 +1,5 @@
-const { runQuery, getRow, getAllRows } = require('../config/database');
+const { runQuery, getRow, getAllRows, withTransaction } = require('../config/database');
+const Like = require('./Like');
 
 class Story {
   /**
@@ -37,9 +38,9 @@ class Story {
   }
 
   /**
-   * Find a single story by ID with author details
+   * Find a single story by ID with author details and aggregate like stats
    */
-  static async findById(id) {
+  static async findById(id, viewerUserId = null) {
     const story = await getRow(`
       SELECT 
         s.id,
@@ -56,7 +57,13 @@ class Story {
       GROUP BY s.id, u.username
     `, [id]);
 
-    return story || null;
+    if (!story) return null;
+    const stats = await Like.getStats('story', story.id, viewerUserId);
+    return {
+      ...story,
+      likes_count: stats.likes_count,
+      liked_by_me: stats.liked_by_me
+    };
   }
 
   /**
@@ -162,11 +169,21 @@ class Story {
   }
 
   /**
-   * Delete an unfinished story (also deletes associated endings via ON DELETE CASCADE)
+   * Delete an unfinished story (also deletes associated endings and content_likes)
    */
   static async delete(id) {
-    const result = await runQuery(`DELETE FROM stories WHERE id = ?`, [id]);
-    return result.changes > 0;
+    return withTransaction(async (tx) => {
+      await tx.runQuery(
+        `DELETE FROM content_likes WHERE content_type = 'ending' AND content_id IN (SELECT id FROM endings WHERE story_id = ?)`,
+        [id]
+      );
+      await tx.runQuery(
+        `DELETE FROM content_likes WHERE content_type = 'story' AND content_id = ?`,
+        [id]
+      );
+      const result = await tx.runQuery(`DELETE FROM stories WHERE id = ?`, [id]);
+      return result.changes > 0;
+    });
   }
 }
 

@@ -1,5 +1,6 @@
-const { runQuery, getRow, getAllRows, withTransaction, isPostgres } = require('../config/database');
+const { runQuery, getRow, getAllRows, withTransaction } = require('../config/database');
 const { parsePositiveIntId } = require('../utils/validation');
+const Like = require('./Like');
 
 function normalizeViewerId(viewerUserId) {
   return parsePositiveIntId(viewerUserId) || -1;
@@ -42,12 +43,12 @@ class Ending {
         e.created_at,
         u.username AS author_username,
         s.title AS story_title,
-        COUNT(el.id) AS likes_count,
-        COALESCE(MAX(CASE WHEN el.user_id = ? THEN 1 ELSE 0 END), 0) AS liked_by_me
+        COUNT(cl.id) AS likes_count,
+        COALESCE(MAX(CASE WHEN cl.user_id = ? THEN 1 ELSE 0 END), 0) AS liked_by_me
       FROM endings e
       JOIN users u ON e.user_id = u.id
       JOIN stories s ON e.story_id = s.id
-      LEFT JOIN ending_likes el ON el.ending_id = e.id
+      LEFT JOIN content_likes cl ON cl.content_type = 'ending' AND cl.content_id = e.id
       WHERE e.id = ?
       GROUP BY e.id, e.content, e.story_id, e.user_id, e.created_at, u.username, s.title
     `, [viewerId, id]);
@@ -69,11 +70,11 @@ class Ending {
         e.user_id,
         e.created_at,
         u.username AS author_username,
-        COUNT(el.id) AS likes_count,
-        COALESCE(MAX(CASE WHEN el.user_id = ? THEN 1 ELSE 0 END), 0) AS liked_by_me
+        COUNT(cl.id) AS likes_count,
+        COALESCE(MAX(CASE WHEN cl.user_id = ? THEN 1 ELSE 0 END), 0) AS liked_by_me
       FROM endings e
       JOIN users u ON e.user_id = u.id
-      LEFT JOIN ending_likes el ON el.ending_id = e.id
+      LEFT JOIN content_likes cl ON cl.content_type = 'ending' AND cl.content_id = e.id
       WHERE e.story_id = ?
       GROUP BY e.id, e.content, e.story_id, e.user_id, e.created_at, u.username
       ORDER BY e.created_at ASC
@@ -108,63 +109,14 @@ class Ending {
    * Idempotently record a like on an ending by an authenticated user.
    */
   static async likeEnding(endingId, userId) {
-    return withTransaction(async (tx) => {
-      const existing = await tx.getRow(`SELECT id FROM endings WHERE id = ?`, [endingId]);
-      if (!existing) {
-        return null;
-      }
-
-      if (isPostgres) {
-        await tx.runQuery(
-          `INSERT INTO ending_likes (ending_id, user_id) VALUES (?, ?) ON CONFLICT (ending_id, user_id) DO NOTHING`,
-          [endingId, userId]
-        );
-      } else {
-        await tx.runQuery(
-          `INSERT OR IGNORE INTO ending_likes (ending_id, user_id) VALUES (?, ?)`,
-          [endingId, userId]
-        );
-      }
-
-      const countRow = await tx.getRow(
-        `SELECT COUNT(*) AS count FROM ending_likes WHERE ending_id = ?`,
-        [endingId]
-      );
-
-      return {
-        ending_id: Number(endingId),
-        likes_count: Number(countRow?.count) || 0,
-        liked_by_me: true
-      };
-    });
+    return Like.like('ending', endingId, userId);
   }
 
   /**
    * Idempotently remove a user's like from an ending.
    */
   static async unlikeEnding(endingId, userId) {
-    return withTransaction(async (tx) => {
-      const existing = await tx.getRow(`SELECT id FROM endings WHERE id = ?`, [endingId]);
-      if (!existing) {
-        return null;
-      }
-
-      await tx.runQuery(
-        `DELETE FROM ending_likes WHERE ending_id = ? AND user_id = ?`,
-        [endingId, userId]
-      );
-
-      const countRow = await tx.getRow(
-        `SELECT COUNT(*) AS count FROM ending_likes WHERE ending_id = ?`,
-        [endingId]
-      );
-
-      return {
-        ending_id: Number(endingId),
-        likes_count: Number(countRow?.count) || 0,
-        liked_by_me: false
-      };
-    });
+    return Like.unlike('ending', endingId, userId);
   }
 
   /**
@@ -178,11 +130,17 @@ class Ending {
   }
 
   /**
-   * Delete an ending
+   * Delete an ending and its likes
    */
   static async delete(id) {
-    const result = await runQuery(`DELETE FROM endings WHERE id = ?`, [id]);
-    return result.changes > 0;
+    return withTransaction(async (tx) => {
+      await tx.runQuery(
+        `DELETE FROM content_likes WHERE content_type = 'ending' AND content_id = ?`,
+        [id]
+      );
+      const result = await tx.runQuery(`DELETE FROM endings WHERE id = ?`, [id]);
+      return result.changes > 0;
+    });
   }
 }
 

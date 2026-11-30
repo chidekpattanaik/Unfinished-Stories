@@ -81,7 +81,7 @@ export const API = {
   async getWritingById(id) {
     const data = await requestJson(
       `${API_BASE}/writings/${encodeURIComponent(id)}`,
-      { cache: 'no-store' },
+      { cache: 'no-store', headers: { ...getAuthHeader() } },
       { allowNotFound: true }
     );
     return data ? (data.writing || null) : null;
@@ -127,7 +127,7 @@ export const API = {
   async getStoryById(id) {
     const data = await requestJson(
       `${API_BASE}/stories/${encodeURIComponent(id)}`,
-      { cache: 'no-store' },
+      { cache: 'no-store', headers: { ...getAuthHeader() } },
       { allowNotFound: true }
     );
     return data ? (data.story || null) : null;
@@ -203,8 +203,11 @@ export const API = {
     });
   },
 
-  async likeEnding(endingId) {
-    return mutateJson(`${API_BASE}/endings/${encodeURIComponent(endingId)}/like`, {
+  async likeContent(contentType, id) {
+    const routeMap = { writing: 'writings', story: 'stories', ending: 'endings' };
+    const resource = routeMap[contentType];
+    if (!resource) throw new Error(`Unsupported content type: ${contentType}`);
+    return mutateJson(`${API_BASE}/${resource}/${encodeURIComponent(id)}/like`, {
       method: 'POST',
       headers: {
         ...getAuthHeader()
@@ -212,13 +215,24 @@ export const API = {
     });
   },
 
-  async unlikeEnding(endingId) {
-    return mutateJson(`${API_BASE}/endings/${encodeURIComponent(endingId)}/like`, {
+  async unlikeContent(contentType, id) {
+    const routeMap = { writing: 'writings', story: 'stories', ending: 'endings' };
+    const resource = routeMap[contentType];
+    if (!resource) throw new Error(`Unsupported content type: ${contentType}`);
+    return mutateJson(`${API_BASE}/${resource}/${encodeURIComponent(id)}/like`, {
       method: 'DELETE',
       headers: {
         ...getAuthHeader()
       }
     });
+  },
+
+  async likeEnding(endingId) {
+    return this.likeContent('ending', endingId);
+  },
+
+  async unlikeEnding(endingId) {
+    return this.unlikeContent('ending', endingId);
   },
 
   // Writers & Profiles

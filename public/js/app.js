@@ -24,6 +24,7 @@ import { registerRoute, initRouter, switchView, navigateTo } from './router.js';
 import { openBookReader, openUnfinishedStoryReader } from './reader.js';
 import { openWriterProfilePage } from './profile.js';
 import { initWritingStudio, openWritingStudio, executeManuscriptDeletion } from './editor.js';
+import { handleLikeToggle } from './likes.js';
 
 // Cache for search/filtering
 let cachedStories = [];
@@ -479,7 +480,24 @@ export async function openCoupletFolio(id) {
       </div>
     `;
 
+    const coupletLikesCount = Number(writing.likes_count) || 0;
+    const coupletLiked = Boolean(writing.liked_by_me);
+
     footerEl.innerHTML = `
+      <button
+        type="button"
+        class="btn-like-continuation${coupletLiked ? ' liked' : ''}"
+        id="coupletFolioLikeBtn"
+        data-content-type="writing"
+        data-id="${writing.id}"
+        data-liked="${coupletLiked ? '1' : '0'}"
+        aria-pressed="${coupletLiked ? 'true' : 'false'}"
+        title="${coupletLiked ? 'Unlike this couplet' : 'Like this couplet'}"
+        aria-label="${coupletLiked ? 'Unlike' : 'Like'} couplet"
+      >
+        <span class="like-heart" aria-hidden="true">${coupletLiked ? '♥' : '♡'}</span>
+        <span class="like-count">${coupletLikesCount}</span>
+      </button>
       <button type="button" class="btn btn-outline btn-sm" id="coupletFolioCopyBtn">📋 Copy</button>
       <button type="button" class="btn btn-outline btn-sm" id="coupletFolioShareBtn">🔗 Share</button>
       ${isOwner ? `
@@ -488,6 +506,10 @@ export async function openCoupletFolio(id) {
       ` : ''}
       <button type="button" class="btn btn-secondary btn-sm" id="coupletFolioCloseBtn">Close</button>
     `;
+
+    document.getElementById('coupletFolioLikeBtn')?.addEventListener('click', (e) => {
+      handleLikeToggle(e.currentTarget);
+    });
 
     document.getElementById('coupletFolioCloseBtn')?.addEventListener('click', () => modal.classList.remove('open'));
 

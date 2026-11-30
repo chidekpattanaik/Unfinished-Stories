@@ -19,6 +19,7 @@ import { getCurrentUser, openAuthModal, showToast } from './auth.js';
 import { openWritingStudio, executeManuscriptDeletion } from './editor.js';
 import { navigateTo } from './router.js';
 import { applyTheme } from './theme.js';
+import { handleLikeToggle } from './likes.js';
 
 // -----------------------------------------------------------------------------
 // Reader State & User Preferences
@@ -1017,6 +1018,11 @@ function renderBookInterface() {
     (readerState.story && (currentUser.id === readerState.story.user_id || currentUser.username === readerState.story.author_username))
   );
 
+  const workTarget = isUnfinished ? readerState.story : writing;
+  const workContentType = isUnfinished ? 'story' : 'writing';
+  const workLikesCount = Number(workTarget?.likes_count) || 0;
+  const workLiked = Boolean(workTarget?.liked_by_me);
+
   // Build the complete digital book viewport HTML
   container.innerHTML = `
     <div class="reader-viewport book-theme-${readerState.settings.theme}" id="readerViewport">
@@ -1061,6 +1067,22 @@ function renderBookInterface() {
           <!-- Optional Page-Turn Sound (OFF by default) -->
           <button id="readerSoundToggle" class="reader-btn" title="Toggle page-turn sound (Sound is OFF by default)">
             ${readerState.settings.soundEnabled ? '🔊 Sound On' : '🔇 Sound Off'}
+          </button>
+
+          <!-- Like Work Button -->
+          <button
+            id="readerLikeWorkBtn"
+            class="btn-like-continuation reader-like-btn${workLiked ? ' liked' : ''}"
+            data-action="like-work"
+            data-content-type="${workContentType}"
+            data-id="${workTarget?.id || ''}"
+            data-liked="${workLiked ? '1' : '0'}"
+            aria-pressed="${workLiked ? 'true' : 'false'}"
+            title="${workLiked ? 'Unlike this piece' : 'Like this piece'}"
+            aria-label="${workLiked ? 'Unlike' : 'Like'} this piece"
+          >
+            <span class="like-heart" aria-hidden="true">${workLiked ? '♥' : '♡'}</span>
+            <span class="like-count" id="readerLikeCount">${workLikesCount}</span>
           </button>
 
           <!-- Share Work Button -->
@@ -1426,68 +1448,6 @@ function copyToClipboard(text, toastMsg) {
   }
 }
 
-/**
- * Handle liking/unliking a continuation with per-button in-flight lock.
- */
-async function handleLikeEnding(btn) {
-  if (btn.dataset.inFlight === '1') return;
-  const endingId = btn.dataset.id;
-  const currentUser = getCurrentUser();
-  if (!currentUser) {
-    showToast('Sign in to like continuations.', 'info');
-    openAuthModal('login');
-    return;
-  }
-
-  const wasLiked = btn.dataset.liked === '1';
-  btn.dataset.inFlight = '1';
-
-  // Optimistic update
-  const heartEl = btn.querySelector('.like-heart');
-  const countEl = btn.querySelector('.like-count');
-  const prevCount = parseInt(countEl?.textContent || '0', 10);
-  if (heartEl) heartEl.textContent = wasLiked ? '♡' : '♥';
-  if (countEl) countEl.textContent = wasLiked ? Math.max(0, prevCount - 1) : prevCount + 1;
-  btn.classList.toggle('liked', !wasLiked);
-  btn.dataset.liked = wasLiked ? '0' : '1';
-
-  // Trigger heart pop animation
-  if (!wasLiked) {
-    btn.classList.add('heart-pop');
-    setTimeout(() => btn.classList.remove('heart-pop'), 400);
-  }
-
-  try {
-    const result = wasLiked
-      ? await API.unlikeEnding(endingId)
-      : await API.likeEnding(endingId);
-
-    if (result && result.success) {
-      // Sync with server truth
-      if (countEl) countEl.textContent = result.likes_count;
-      btn.dataset.liked = result.liked_by_me ? '1' : '0';
-      if (heartEl) heartEl.textContent = result.liked_by_me ? '♥' : '♡';
-      btn.classList.toggle('liked', Boolean(result.liked_by_me));
-    } else {
-      // Revert on failure
-      if (heartEl) heartEl.textContent = wasLiked ? '♥' : '♡';
-      if (countEl) countEl.textContent = prevCount;
-      btn.dataset.liked = wasLiked ? '1' : '0';
-      btn.classList.toggle('liked', wasLiked);
-      showToast(result?.message || 'Could not update like. Please try again.', 'error');
-    }
-  } catch (err) {
-    // Revert on network error
-    if (heartEl) heartEl.textContent = wasLiked ? '♥' : '♡';
-    if (countEl) countEl.textContent = prevCount;
-    btn.dataset.liked = wasLiked ? '1' : '0';
-    btn.classList.toggle('liked', wasLiked);
-    showToast('Could not update like. Please try again.', 'error');
-  } finally {
-    btn.dataset.inFlight = '0';
-  }
-}
-
 function renderContinuationsSection() {
   const container = document.getElementById('continuationsSectionContainer');
   if (!container || !readerState.isUnfinished) return;
@@ -1554,8 +1514,10 @@ function renderContinuationsSection() {
               <button
                 class="btn-like-continuation${likedByMe ? ' liked' : ''}"
                 data-action="like-ending"
+                data-content-type="ending"
                 data-id="${ending.id}"
                 data-liked="${likedByMe ? '1' : '0'}"
+                aria-pressed="${likedByMe ? 'true' : 'false'}"
                 title="${likedByMe ? 'Unlike this continuation' : 'Like this continuation'}"
                 aria-label="${likedByMe ? 'Unlike' : 'Like'} continuation"
               >
@@ -1615,7 +1577,15 @@ function renderContinuationsSection() {
 
   // Attach Like listeners
   container.querySelectorAll('[data-action="like-ending"]').forEach(btn => {
-    btn.addEventListener('click', () => handleLikeEnding(btn));
+    btn.addEventListener('click', () => handleLikeToggle(btn, {
+      onSuccess: (res) => {
+        const target = readerState.endings.find(e => String(e.id) === String(btn.dataset.id));
+        if (target) {
+          target.likes_count = res.likes_count;
+          target.liked_by_me = res.liked_by_me;
+        }
+      }
+    }));
   });
 
   // Attach Share-ending listeners
@@ -2329,6 +2299,23 @@ function bindReaderEvents() {
     });
   }
 
+  // Like Work Button (Short Story, Poem, or Original Unfinished Story)
+  document.getElementById('readerLikeWorkBtn')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    handleLikeToggle(btn, {
+      onSuccess: (res) => {
+        if (readerState.isUnfinished && readerState.story) {
+          readerState.story.likes_count = res.likes_count;
+          readerState.story.liked_by_me = res.liked_by_me;
+        }
+        if (readerState.writing) {
+          readerState.writing.likes_count = res.likes_count;
+          readerState.writing.liked_by_me = res.liked_by_me;
+        }
+      }
+    });
+  });
+
   // Share Work Button
   document.getElementById('readerShareWorkBtn')?.addEventListener('click', async () => {
     const isUnfinished = readerState.isUnfinished;
@@ -2336,8 +2323,8 @@ function bindReaderEvents() {
     const title = isUnfinished ? readerState.story?.title : readerState.writing?.title;
     const shareUrl = id
       ? (isUnfinished
-          ? `${window.location.origin}/share/story/${encodeURIComponent(id)}`
-          : `${window.location.origin}/share/writing/${encodeURIComponent(id)}`)
+        ? `${window.location.origin}/share/story/${encodeURIComponent(id)}`
+        : `${window.location.origin}/share/writing/${encodeURIComponent(id)}`)
       : window.location.href;
     shareContent({
       title: title || 'A literary work on The Hearth & Folio',

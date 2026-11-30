@@ -8,10 +8,12 @@ const { authenticate, optionalAuthenticate } = require('../middleware/authMiddle
 router.get('/', storyController.getAllStories);
 router.get('/:id', optionalAuthenticate, storyController.getStoryById);
 
-// Protected routes: Create, update, and delete a story
+// Protected routes: Create, update, delete, and like/unlike a story
 router.post('/', authenticate, storyController.createStory);
 router.put('/:id', authenticate, storyController.updateStory);
 router.delete('/:id', authenticate, storyController.deleteStory);
+router.post('/:id/like', authenticate, storyController.likeStory);
+router.delete('/:id/like', authenticate, storyController.unlikeStory);
 
 // Story endings sub-routes:
 // Submit an ending to a specific story (protected)

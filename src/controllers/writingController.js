@@ -131,7 +131,8 @@ const getWritingById = async (req, res) => {
       });
     }
 
-    const writing = await Writing.findById(id);
+    const viewerUserId = req.user ? req.user.id : null;
+    const writing = await Writing.findById(id, viewerUserId);
     if (!writing) {
       return res.status(404).json({
         success: false,
@@ -246,7 +247,8 @@ const updateWriting = async (req, res) => {
     const userId = req.user.id;
     const { title, content, line1, line2, type } = req.body;
 
-    const writing = await Writing.findById(id);
+    const viewerUserId = req.user ? req.user.id : null;
+    const writing = await Writing.findById(id, viewerUserId);
     if (!writing) {
       return res.status(404).json({
         success: false,
@@ -344,7 +346,8 @@ const deleteWriting = async (req, res) => {
     }
     const userId = req.user.id;
 
-    const writing = await Writing.findById(id);
+    const viewerUserId = req.user ? req.user.id : null;
+    const writing = await Writing.findById(id, viewerUserId);
     if (!writing) {
       return res.status(404).json({
         success: false,
@@ -376,6 +379,9 @@ const deleteWriting = async (req, res) => {
   }
 };
 
+const { createLikeHandlers } = require('./likeController');
+const { like: likeWriting, unlike: unlikeWriting } = createLikeHandlers('writing', 'Writing');
+
 module.exports = {
   createWriting,
   getAllWritings,
@@ -384,5 +390,7 @@ module.exports = {
   getRecentPoetry,
   getRecentCouplets,
   updateWriting,
-  deleteWriting
+  deleteWriting,
+  likeWriting,
+  unlikeWriting
 };

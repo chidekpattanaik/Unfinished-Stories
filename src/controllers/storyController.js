@@ -80,7 +80,8 @@ const getStoryById = async (req, res) => {
       });
     }
 
-    const story = await Story.findById(id);
+    const viewerUserId = req.user ? req.user.id : null;
+    const story = await Story.findById(id, viewerUserId);
     if (!story) {
       return res.status(404).json({
         success: false,
@@ -89,7 +90,7 @@ const getStoryById = async (req, res) => {
     }
 
     // Also fetch the endings for convenience
-    const endings = await Ending.findByStoryId(id);
+    const endings = await Ending.findByStoryId(id, viewerUserId);
 
     return res.status(200).json({
       success: true,
@@ -216,10 +217,15 @@ const deleteStory = async (req, res) => {
   }
 };
 
+const { createLikeHandlers } = require('./likeController');
+const { like: likeStory, unlike: unlikeStory } = createLikeHandlers('story', 'Story');
+
 module.exports = {
   createStory,
   getAllStories,
   getStoryById,
   updateStory,
-  deleteStory
+  deleteStory,
+  likeStory,
+  unlikeStory
 };
