@@ -823,6 +823,27 @@
     </div>
   </div>
 
+  <!-- Pending Friend Requests Modal -->
+  <div class="modal-backdrop" id="friendRequestsModal" role="dialog" aria-modal="true" aria-labelledby="friendRequestsModalTitle">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="friendRequestsModalTitle" style="font-size: 1.45rem;">Friend Requests</h3>
+        <button type="button" class="modal-close-btn" id="closeFriendRequestsModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="friendRequestsModalBody">
+        <!-- Populated dynamically by auth.js -->
+      </div>
+      <div class="modal-footer friend-requests-modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" id="viewCompanionsProfileBtn">
+          Companions &amp; Sent Requests
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeFriendRequestsFooterBtn">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Delete Account Confirmation Modal -->
   <div class="modal-backdrop" id="deleteAccountModal" role="dialog" aria-modal="true" aria-labelledby="deleteAccountModalTitle">
     <div class="modal-dialog" style="max-width: 480px;">

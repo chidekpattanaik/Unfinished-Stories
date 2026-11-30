@@ -9,6 +9,12 @@ let gsiScriptPromise = null;
 let gsiInitializedClientId = null;
 let syncRenderSeq = 0;
 let pendingGoogleLink = null;
+let pendingFriendRequests = [];
+let friendRequestsLoading = false;
+let friendRequestsError = false;
+let friendRequestsSyncBound = false;
+let friendRequestsModalEventsBound = false;
+let refreshFriendRequestsPromise = null;
 
 function isDarkThemeActive() {
   return document.documentElement?.getAttribute('data-theme') === 'dark';
@@ -167,6 +173,27 @@ export async function initAuth() {
   currentUser = me;
   authConfig = config || { googleEnabled: false, googleClientId: null };
   renderAuthNavbar();
+
+  if (!friendRequestsSyncBound) {
+    friendRequestsSyncBound = true;
+    window.addEventListener('auth:change', (e) => {
+      if (e?.detail?.user) {
+        refreshPendingFriendRequests();
+      } else {
+        pendingFriendRequests = [];
+        friendRequestsError = false;
+        updateFriendRequestBadge();
+        document.getElementById('friendRequestsModal')?.classList.remove('open');
+      }
+    });
+    window.addEventListener('friends:change', () => {
+      refreshPendingFriendRequests();
+    });
+  }
+
+  if (currentUser) {
+    refreshPendingFriendRequests();
+  }
 
   if (!themeChangeListenerBound) {
     themeChangeListenerBound = true;
@@ -386,18 +413,296 @@ function setAuthModalMode(mode) {
   syncGoogleAuthButton(mode);
 }
 
+function updateFriendRequestBadge() {
+  const badge = document.getElementById('friendRequestsBadge');
+  const btn = document.getElementById('friendRequestsNavBtn');
+  const count = pendingFriendRequests.length;
+
+  if (badge) {
+    badge.textContent = count > 99 ? '99+' : String(count);
+    badge.style.display = count > 0 ? 'inline-flex' : 'none';
+  }
+  if (btn) {
+    btn.classList.toggle('has-pending', count > 0);
+    btn.setAttribute(
+      'aria-label',
+      count > 0
+        ? `Pending friend requests (${count})`
+        : 'Friend requests'
+    );
+    btn.setAttribute(
+      'title',
+      count > 0
+        ? `${count} pending friend ${count === 1 ? 'request' : 'requests'}`
+        : 'Friend requests'
+    );
+  }
+}
+
+function renderFriendRequestsModalBody() {
+  const body = document.getElementById('friendRequestsModalBody');
+  if (!body) return;
+
+  if (friendRequestsLoading && pendingFriendRequests.length === 0) {
+    body.innerHTML = `
+      <div class="friend-requests-empty">
+        <span class="friend-requests-empty-icon">🕊️</span>
+        <h4>Checking your circle…</h4>
+        <p>Gathering incoming companion invitations.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (friendRequestsError && pendingFriendRequests.length === 0) {
+    body.innerHTML = `
+      <div class="friend-requests-empty">
+        <span class="friend-requests-empty-icon">🕯️</span>
+        <h4>Could not load friend requests</h4>
+        <p>Your requests list is temporarily unreachable.</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="retryFriendRequestsModalBtn">↻ Try Again</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (pendingFriendRequests.length === 0) {
+    body.innerHTML = `
+      <div class="friend-requests-empty">
+        <span class="friend-requests-empty-icon">📬</span>
+        <h4>No pending friend requests</h4>
+        <p>You are all caught up. When a fellow writer sends a companion invitation, it will appear here.</p>
+        <button type="button" class="btn btn-outline btn-sm" id="discoverWritersFromRequestsBtn">Explore Writers</button>
+      </div>
+    `;
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="friend-requests-modal-list">
+      ${pendingFriendRequests.map((req) => {
+        const username = req.requester_username || 'writer';
+        const initial = username.charAt(0).toUpperCase();
+        const bioSnippet = req.requester_bio && req.requester_bio.trim()
+          ? req.requester_bio.trim()
+          : 'Companion of the Quill';
+        return `
+          <div class="friend-request-modal-item" data-request-id="${req.request_id}">
+            <button
+              type="button"
+              class="friend-request-sender-btn"
+              data-action="nav-open-requester"
+              data-username="${escapeHtml(username)}"
+              title="Open @${escapeHtml(username)}'s profile"
+            >
+              <span class="friend-request-sender-avatar">${escapeHtml(initial)}</span>
+              <span class="friend-request-sender-meta">
+                <span class="friend-request-sender-name">@${escapeHtml(username)}</span>
+                <span class="friend-request-sender-bio">${escapeHtml(bioSnippet)}</span>
+              </span>
+            </button>
+            <div class="friend-request-modal-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-action="nav-accept-request" data-id="${req.request_id}">
+                ✓ Accept
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="nav-reject-request" data-id="${req.request_id}">
+                ✕ Decline
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function bindFriendRequestsModalEvents() {
+  if (friendRequestsModalEventsBound) return;
+  const modal = document.getElementById('friendRequestsModal');
+  const body = document.getElementById('friendRequestsModalBody');
+  const viewCompanionsBtn = document.getElementById('viewCompanionsProfileBtn');
+  const closeFooterBtn = document.getElementById('closeFriendRequestsFooterBtn');
+  const closeHeaderBtn = document.getElementById('closeFriendRequestsModalBtn');
+  if (!modal || !body) return;
+
+  friendRequestsModalEventsBound = true;
+
+  const closeModal = () => modal.classList.remove('open');
+  closeHeaderBtn?.addEventListener('click', closeModal);
+  closeFooterBtn?.addEventListener('click', closeModal);
+
+  viewCompanionsBtn?.addEventListener('click', () => {
+    closeModal();
+    if (!currentUser) {
+      openAuthModal('login');
+      return;
+    }
+    window.dispatchEvent(new CustomEvent('profile:open-friends'));
+    window.location.hash = `#writer/${encodeURIComponent(currentUser.username)}`;
+  });
+
+  body.addEventListener('click', async (e) => {
+    if (e.target.closest('#retryFriendRequestsModalBtn')) {
+      await refreshPendingFriendRequests({ renderModalIfOpen: true });
+      return;
+    }
+
+    if (e.target.closest('#discoverWritersFromRequestsBtn')) {
+      closeModal();
+      window.location.hash = '#discover';
+      return;
+    }
+
+    const senderBtn = e.target.closest('[data-action="nav-open-requester"]');
+    if (senderBtn) {
+      const targetUsername = senderBtn.dataset.username;
+      closeModal();
+      if (targetUsername) {
+        window.location.hash = `#writer/${encodeURIComponent(targetUsername)}`;
+      }
+      return;
+    }
+
+    const actionBtn = e.target.closest('[data-action="nav-accept-request"], [data-action="nav-reject-request"]');
+    if (!actionBtn) return;
+
+    const requestId = actionBtn.dataset.id;
+    const isAccept = actionBtn.dataset.action === 'nav-accept-request';
+    const row = actionBtn.closest('.friend-request-modal-item');
+    const rowButtons = row ? Array.from(row.querySelectorAll('button[data-id]')) : [actionBtn];
+
+    if (actionBtn.disabled) return;
+    rowButtons.forEach((btn) => { btn.disabled = true; });
+    actionBtn.textContent = isAccept ? 'Accepting…' : 'Declining…';
+
+    try {
+      const res = isAccept
+        ? await API.acceptFriendRequest(requestId)
+        : await API.rejectFriendRequest(requestId);
+
+      if (res && res.success) {
+        pendingFriendRequests = pendingFriendRequests.filter(
+          (item) => String(item.request_id) !== String(requestId)
+        );
+        updateFriendRequestBadge();
+        renderFriendRequestsModalBody();
+        showToast(
+          isAccept ? 'Companion welcomed to your circle! ✦' : 'Friend request declined.',
+          isAccept ? 'success' : 'info'
+        );
+        window.dispatchEvent(new CustomEvent('friends:change', {
+          detail: { action: isAccept ? 'accepted' : 'rejected', requestId, source: 'navbar' }
+        }));
+      } else {
+        showToast(res?.message || 'Could not process friend request.', 'error');
+        rowButtons.forEach((btn) => { btn.disabled = false; });
+        renderFriendRequestsModalBody();
+      }
+    } catch {
+      showToast('Error communicating with server.', 'error');
+      rowButtons.forEach((btn) => { btn.disabled = false; });
+      renderFriendRequestsModalBody();
+    }
+  });
+}
+
+export async function refreshPendingFriendRequests({ renderModalIfOpen = true } = {}) {
+  const token = localStorage.getItem('token');
+  if (!currentUser || !token) {
+    pendingFriendRequests = [];
+    friendRequestsLoading = false;
+    friendRequestsError = false;
+    updateFriendRequestBadge();
+    return [];
+  }
+
+  if (refreshFriendRequestsPromise) {
+    return refreshFriendRequestsPromise;
+  }
+
+  friendRequestsLoading = true;
+  friendRequestsError = false;
+  const modal = document.getElementById('friendRequestsModal');
+  if (renderModalIfOpen && modal?.classList.contains('open')) {
+    renderFriendRequestsModalBody();
+  }
+
+  refreshFriendRequestsPromise = (async () => {
+    try {
+      const data = await API.getFriendRequests();
+      pendingFriendRequests = Array.isArray(data?.received) ? data.received : [];
+      friendRequestsError = false;
+      updateFriendRequestBadge();
+      return pendingFriendRequests;
+    } catch (err) {
+      if (err && err.status === 401) {
+        localStorage.removeItem('token');
+        pendingFriendRequests = [];
+        friendRequestsError = false;
+        updateFriendRequestBadge();
+      } else {
+        friendRequestsError = true;
+      }
+      return pendingFriendRequests;
+    } finally {
+      friendRequestsLoading = false;
+      refreshFriendRequestsPromise = null;
+      if (renderModalIfOpen && modal?.classList.contains('open')) {
+        renderFriendRequestsModalBody();
+      }
+    }
+  })();
+
+  return refreshFriendRequestsPromise;
+}
+
+export function openFriendRequestsModal() {
+  if (!currentUser) {
+    openAuthModal('login');
+    return;
+  }
+  const modal = document.getElementById('friendRequestsModal');
+  if (!modal) return;
+  bindFriendRequestsModalEvents();
+  renderFriendRequestsModalBody();
+  modal.classList.add('open');
+  refreshPendingFriendRequests({ renderModalIfOpen: true });
+}
+
 export function renderAuthNavbar() {
   const authContainer = document.getElementById('authNavContainer');
   if (!authContainer) return;
 
   if (currentUser) {
     authContainer.innerHTML = `
-      <div class="user-menu-btn" id="userMenuBtn" title="${currentUser.username}">
-        <span class="author-avatar">${currentUser.username.charAt(0).toUpperCase()}</span>
-        <span>${escapeHtml(currentUser.username)}</span>
-        <button class="btn btn-ghost btn-sm" id="logoutBtn" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;" title="Sign Out">✕</button>
+      <div class="auth-nav-cluster">
+        <button
+          type="button"
+          class="nav-requests-btn"
+          id="friendRequestsNavBtn"
+          aria-label="Friend requests"
+          title="Friend requests"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="nav-requests-badge" id="friendRequestsBadge" style="display: none;">0</span>
+        </button>
+        <div class="user-menu-btn" id="userMenuBtn" title="${escapeHtml(currentUser.username)}">
+          <span class="author-avatar">${currentUser.username.charAt(0).toUpperCase()}</span>
+          <span>${escapeHtml(currentUser.username)}</span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;" title="Sign Out">✕</button>
+        </div>
       </div>
     `;
+
+    updateFriendRequestBadge();
+
+    document.getElementById('friendRequestsNavBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openFriendRequestsModal();
+    });
 
     document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
       e.stopPropagation();

@@ -9,7 +9,7 @@
  */
 
 import { API } from './api.js';
-import { getCurrentUser, openAuthModal, showToast, updateCurrentUserSession, clearAuthenticatedSession } from './auth.js';
+import { getCurrentUser, openAuthModal, showToast, updateCurrentUserSession, clearAuthenticatedSession, refreshPendingFriendRequests } from './auth.js';
 import {
   escapeHtml,
   formatDate,
@@ -25,6 +25,7 @@ import { openWritingStudio, executeManuscriptDeletion } from './editor.js';
 let currentProfile = null;
 let currentFriendship = null;
 let activeTab = 'all';
+let pendingNextProfileTab = null;
 let deleteAccountModalInitialized = false;
 let isDeletingAccount = false;
 
@@ -174,7 +175,8 @@ export async function openWriterProfilePage(username) {
     if (!profile) throw new Error('Writer not found');
 
     currentProfile = profile;
-    activeTab = 'all';
+    activeTab = pendingNextProfileTab || 'all';
+    pendingNextProfileTab = null;
 
     const currentUser = getCurrentUser();
     let friendshipStatus = { status: 'none', is_friend: false };
@@ -1000,6 +1002,7 @@ function bindFriendshipBarEvents(profile, isSelf) {
         showToast(`You and @${profile.username} are now companions in ink!`, 'success');
         currentFriendship = { status: 'friends', is_friend: true };
         updateFriendshipBar(profile, isSelf);
+        refreshPendingFriendRequests();
       } else {
         showToast(res.message || 'Could not accept friend request.', 'error');
       }
@@ -1018,6 +1021,7 @@ function bindFriendshipBarEvents(profile, isSelf) {
         showToast('Friend request declined.', 'info');
         currentFriendship = { status: 'none', is_friend: false };
         updateFriendshipBar(profile, isSelf);
+        refreshPendingFriendRequests();
       } else {
         showToast(res.message || 'Could not decline request.', 'error');
       }
@@ -1198,6 +1202,7 @@ function bindFriendsShelfEvents(profile) {
         const res = await API.acceptFriendRequest(id);
         if (res.success) {
           showToast('Companion welcomed to your circle! ✦', 'success');
+          refreshPendingFriendRequests();
           openWriterProfilePage(profile.username);
         } else {
           showToast(res.message || 'Could not accept.', 'error');
@@ -1216,6 +1221,7 @@ function bindFriendsShelfEvents(profile) {
         const res = await API.rejectFriendRequest(id);
         if (res.success) {
           showToast('Request declined.', 'info');
+          refreshPendingFriendRequests();
           openWriterProfilePage(profile.username);
         } else {
           showToast(res.message || 'Could not decline.', 'error');
@@ -1245,6 +1251,18 @@ function bindFriendsShelfEvents(profile) {
     });
   });
 }
+
+window.addEventListener('profile:open-friends', () => {
+  pendingNextProfileTab = 'friends';
+});
+
+window.addEventListener('friends:change', (e) => {
+  if (e?.detail?.source !== 'navbar') return;
+  const profileView = document.getElementById('profileView');
+  if (profileView && profileView.classList.contains('active') && currentProfile) {
+    openWriterProfilePage(currentProfile.username);
+  }
+});
 
 // React to login/logout state changes
 window.addEventListener('auth:change', () => {

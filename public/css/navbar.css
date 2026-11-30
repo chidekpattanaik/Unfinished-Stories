@@ -136,6 +136,61 @@
 }
 
 /* Auth Area */
+.auth-nav-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nav-requests-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-requests-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: var(--bg-surface-elevated);
+}
+
+.nav-requests-btn.has-pending {
+  border-color: var(--accent-border);
+}
+
+.nav-requests-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
 .user-menu-btn {
   display: flex;
   align-items: center;
@@ -229,6 +284,11 @@
     min-height: 36px;
   }
 
+  .nav-requests-btn {
+    width: 36px;
+    height: 36px;
+  }
+
   .icon-btn {
     min-width: 36px;
   }
@@ -260,10 +320,10 @@
   }
 
   .user-menu-btn {
-    padding: 0.25rem 0.5rem 0.25rem 0.35rem;
+    padding: 0.25rem 0.45rem 0.25rem 0.3rem;
   }
 
   .user-menu-btn span {
-    max-width: 72px;
+    max-width: 64px;
   }
 }

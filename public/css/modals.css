@@ -980,7 +980,136 @@
   color: #f28b82;
 }
 
+/* 9. Pending Friend Requests Modal */
+.friend-requests-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.friend-request-modal-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.friend-request-modal-item:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.friend-request-sender-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  flex: 1;
+}
+
+.friend-request-sender-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.friend-request-sender-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.friend-request-sender-name {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-request-sender-btn:hover .friend-request-sender-name {
+  color: var(--accent);
+}
+
+.friend-request-sender-bio {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-request-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.friend-requests-empty {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.friend-requests-empty-icon {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: var(--space-2);
+}
+
+.friend-requests-empty h4 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.friend-requests-empty p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0 auto var(--space-4);
+  max-width: 340px;
+}
+
+.friend-requests-modal-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 640px) {
+  .friend-request-modal-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .friend-request-modal-actions {
+    justify-content: flex-end;
+  }
+
   .couplet-studio-group {
     padding: 0.9rem;
   }

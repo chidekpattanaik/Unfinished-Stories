@@ -243,7 +243,8 @@ export const API = {
 
   async getFriendRequests() {
     return requestJson(`${API_BASE}/friends/requests`, {
-      headers: getAuthHeader()
+      headers: getAuthHeader(),
+      cache: 'no-store'
     });
   },
 
