@@ -600,7 +600,7 @@ function renderWorkCard(item, profile, isSelf = false) {
   if (item.kind === 'short_story') {
     const readTime = estimateReadTime(item.content);
     return `
-      <article class="writing-card" data-id="${item.id}">
+      <article class="writing-card" data-id="${item.id}" data-kind="writing">
         <div class="card-header">
           <span class="badge badge-story">✦ Short Story</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
@@ -627,7 +627,7 @@ function renderWorkCard(item, profile, isSelf = false) {
 
   if (item.kind === 'poetry') {
     return `
-      <article class="writing-card card-poetry" data-id="${item.id}">
+      <article class="writing-card card-poetry" data-id="${item.id}" data-kind="poetry">
         <div class="card-header">
           <span class="badge badge-poetry">✦ Poetry</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
@@ -690,7 +690,7 @@ function renderWorkCard(item, profile, isSelf = false) {
   if (item.kind === 'unfinished') {
     const endingsCount = item.endings_count || 0;
     return `
-      <article class="writing-card" data-id="${item.id}">
+      <article class="writing-card card-unfinished" data-id="${item.id}" data-kind="story">
         <div class="card-header">
           <span class="badge badge-unfinished">⏳ Unfinished Tale</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>

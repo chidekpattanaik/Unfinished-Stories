@@ -110,6 +110,8 @@ let readerState = {
   lastLayoutWidth: 0
 };
 
+let activeReaderLoadSeq = 0;
+
 // -----------------------------------------------------------------------------
 // Web Audio Paper Turn Sound Generator (No external files, zero latency)
 // -----------------------------------------------------------------------------
@@ -796,12 +798,60 @@ function paginatePoetry(writing, settings) {
 // Reader Page Assembly & Rendering
 // -----------------------------------------------------------------------------
 
+function renderReaderLoadFailure({ container, isUnfinished = false, isNotFound = false, onRetry = null }) {
+  const backHref = isUnfinished ? '#unfinished' : '#prose';
+  const backLabel = isUnfinished ? 'Browse Unfinished Tales' : 'Return to Library';
+
+  if (isNotFound) {
+    container.innerHTML = `
+      <div class="empty-state" style="padding: 4rem 1rem; text-align: center;">
+        <span class="empty-icon" style="font-size: 2.5rem;">🥀</span>
+        <h3 style="font-family: var(--font-serif); font-size: 1.5rem; margin: 1rem 0 0.5rem;">
+          ${isUnfinished ? 'Unfinished tale could not be opened' : 'Folio could not be opened'}
+        </h3>
+        <p style="color: var(--text-secondary); max-width: 440px; margin: 0 auto 1.5rem;">
+          This manuscript may have been returned to the archive or moved to a different shelf.
+        </p>
+        <a href="${backHref}" class="btn btn-primary btn-sm">${backLabel}</a>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="error-state" style="max-width: 560px; margin: 4rem auto; text-align: center;">
+      <span class="error-icon">🕯️</span>
+      <h3>${isUnfinished ? 'Could not load unfinished tale' : 'Could not load folio'}</h3>
+      <p>The literary library is temporarily unreachable. Please try again.</p>
+      <div style="display: inline-flex; gap: 0.65rem; flex-wrap: wrap; justify-content: center;">
+        <button type="button" class="btn btn-secondary btn-sm" id="retryReaderLoadBtn">↻ Try Again</button>
+        <a href="${backHref}" class="btn btn-outline btn-sm">${backLabel}</a>
+      </div>
+    </div>
+  `;
+  document.getElementById('retryReaderLoadBtn')?.addEventListener('click', () => {
+    if (typeof onRetry === 'function') onRetry();
+  });
+}
+
+function synchronizeReaderTheme() {
+  const docTheme = document.documentElement.getAttribute('data-theme') || 'light';
+  if (docTheme === 'dark' && readerState.settings.theme !== 'dark') {
+    readerState.settings.theme = 'dark';
+    saveSettings(readerState.settings);
+  } else if (readerState.settings.theme === 'dark' && docTheme !== 'dark') {
+    applyTheme('dark');
+  }
+}
+
 /**
  * Opens a completed Short Story or Poem in the Digital Book Reader
  */
 export async function openBookReader(id) {
   const container = document.getElementById('readingPageContent');
   if (!container) return;
+
+  const loadSeq = ++activeReaderLoadSeq;
 
   container.innerHTML = `
     <div style="text-align: center; padding: 5rem 1rem;">
@@ -814,7 +864,12 @@ export async function openBookReader(id) {
 
   try {
     const writing = await API.getWritingById(id);
-    if (!writing) throw new Error('Writing not found');
+    if (loadSeq !== activeReaderLoadSeq) return;
+
+    if (!writing) {
+      renderReaderLoadFailure({ container, isUnfinished: false, isNotFound: true });
+      return;
+    }
 
     readerState.isUnfinished = false;
     readerState.story = null;
@@ -823,30 +878,20 @@ export async function openBookReader(id) {
     readerState.writing = writing;
     readerState.currentPage = 1;
 
-    // Ensure theme is synchronized between reader state and document theme
-    const docTheme = document.documentElement.getAttribute('data-theme') || 'light';
-    if (docTheme === 'dark' && readerState.settings.theme !== 'dark') {
-      readerState.settings.theme = 'dark';
-      saveSettings(readerState.settings);
-    } else if (readerState.settings.theme === 'dark' && docTheme !== 'dark') {
-      applyTheme('dark');
-    }
+    synchronizeReaderTheme();
 
     readerState.lastLayoutWidth = 0;
     renderBookInterface();
 
   } catch (err) {
+    if (loadSeq !== activeReaderLoadSeq) return;
     console.error('Error opening reading page:', err);
-    container.innerHTML = `
-      <div class="empty-state" style="padding: 4rem 1rem; text-align: center;">
-        <span class="empty-icon" style="font-size: 2.5rem;">🥀</span>
-        <h3 style="font-family: var(--font-serif); font-size: 1.5rem; margin: 1rem 0 0.5rem;">Folio could not be opened</h3>
-        <p style="color: var(--text-secondary); max-width: 440px; margin: 0 auto 1.5rem;">
-          This manuscript may have been returned to the archive or moved to a different shelf.
-        </p>
-        <a href="#prose" class="btn btn-primary btn-sm">Return to Library</a>
-      </div>
-    `;
+    renderReaderLoadFailure({
+      container,
+      isUnfinished: false,
+      isNotFound: err?.status === 404,
+      onRetry: () => openBookReader(id)
+    });
   }
 }
 
@@ -857,6 +902,8 @@ export async function openBookReader(id) {
 export async function openUnfinishedStoryReader(storyId) {
   const container = document.getElementById('readingPageContent');
   if (!container) return;
+
+  const loadSeq = ++activeReaderLoadSeq;
 
   container.innerHTML = `
     <div style="text-align: center; padding: 5rem 1rem;">
@@ -869,9 +916,15 @@ export async function openUnfinishedStoryReader(storyId) {
 
   try {
     const story = await API.getStoryById(storyId);
-    if (!story) throw new Error('Unfinished story not found');
+    if (loadSeq !== activeReaderLoadSeq) return;
+
+    if (!story) {
+      renderReaderLoadFailure({ container, isUnfinished: true, isNotFound: true });
+      return;
+    }
 
     const endings = await API.getStoryEndings(storyId);
+    if (loadSeq !== activeReaderLoadSeq) return;
 
     readerState.isUnfinished = true;
     readerState.story = story;
@@ -880,30 +933,20 @@ export async function openUnfinishedStoryReader(storyId) {
     readerState.writing = { ...story, type: 'unfinished_story' };
     readerState.currentPage = 1;
 
-    // Ensure theme is synchronized between reader state and document theme
-    const docThemeUnfinished = document.documentElement.getAttribute('data-theme') || 'light';
-    if (docThemeUnfinished === 'dark' && readerState.settings.theme !== 'dark') {
-      readerState.settings.theme = 'dark';
-      saveSettings(readerState.settings);
-    } else if (readerState.settings.theme === 'dark' && docThemeUnfinished !== 'dark') {
-      applyTheme('dark');
-    }
+    synchronizeReaderTheme();
 
     readerState.lastLayoutWidth = 0;
     renderBookInterface();
 
   } catch (err) {
+    if (loadSeq !== activeReaderLoadSeq) return;
     console.error('Error opening unfinished story:', err);
-    container.innerHTML = `
-      <div class="empty-state" style="padding: 4rem 1rem; text-align: center;">
-        <span class="empty-icon" style="font-size: 2.5rem;">🥀</span>
-        <h3 style="font-family: var(--font-serif); font-size: 1.5rem; margin: 1rem 0 0.5rem;">Unfinished tale could not be opened</h3>
-        <p style="color: var(--text-secondary); max-width: 440px; margin: 0 auto 1.5rem;">
-          This manuscript may have been returned to the archive or moved to a different shelf.
-        </p>
-        <a href="#home" class="btn btn-primary btn-sm">Return Home</a>
-      </div>
-    `;
+    renderReaderLoadFailure({
+      container,
+      isUnfinished: true,
+      isNotFound: err?.status === 404,
+      onRetry: () => openUnfinishedStoryReader(storyId)
+    });
   }
 }
 

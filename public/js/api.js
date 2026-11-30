@@ -79,7 +79,11 @@ export const API = {
   },
 
   async getWritingById(id) {
-    const data = await requestJson(`${API_BASE}/writings/${encodeURIComponent(id)}`, {}, { allowNotFound: true });
+    const data = await requestJson(
+      `${API_BASE}/writings/${encodeURIComponent(id)}`,
+      { cache: 'no-store' },
+      { allowNotFound: true }
+    );
     return data ? (data.writing || null) : null;
   },
 
@@ -121,7 +125,11 @@ export const API = {
   },
 
   async getStoryById(id) {
-    const data = await requestJson(`${API_BASE}/stories/${encodeURIComponent(id)}`, {}, { allowNotFound: true });
+    const data = await requestJson(
+      `${API_BASE}/stories/${encodeURIComponent(id)}`,
+      { cache: 'no-store' },
+      { allowNotFound: true }
+    );
     return data ? (data.story || null) : null;
   },
 
@@ -168,7 +176,9 @@ export const API = {
   },
 
   async getStoryEndings(storyId) {
-    const data = await requestJson(`${API_BASE}/stories/${encodeURIComponent(storyId)}/endings`);
+    const data = await requestJson(`${API_BASE}/stories/${encodeURIComponent(storyId)}/endings`, {
+      cache: 'no-store'
+    });
     return data.endings || [];
   },
 
