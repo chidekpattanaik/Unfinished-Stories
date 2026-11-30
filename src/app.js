@@ -11,6 +11,7 @@ const userRoutes = require('./routes/userRoutes');
 const friendRoutes = require('./routes/friendRoutes');
 const discoverRoutes = require('./routes/discoverRoutes');
 const feedRoutes = require('./routes/feedRoutes');
+const shareRoutes = require('./routes/shareRoutes');
 
 const app = express();
 
@@ -110,6 +111,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/discover', discoverRoutes);
 app.use('/api/feed', feedRoutes);
+app.use('/share', shareRoutes);
 
 // 404 Handler for undefined routes
 app.use((req, res, next) => {

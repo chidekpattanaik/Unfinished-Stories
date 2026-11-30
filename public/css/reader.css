@@ -1487,3 +1487,82 @@
   color: #B2A599 !important;
 }
 
+/* ==========================================================================
+   Continuation Like Button
+   ========================================================================== */
+
+.btn-like-continuation {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.btn-like-continuation:hover {
+  border-color: #c0392b;
+  color: #c0392b;
+  background-color: rgba(192, 57, 43, 0.06);
+}
+
+.btn-like-continuation.liked {
+  border-color: rgba(192, 57, 43, 0.5);
+  color: #c0392b;
+  background-color: rgba(192, 57, 43, 0.08);
+}
+
+.book-theme-dark .btn-like-continuation,
+:root[data-theme='dark'] .btn-like-continuation {
+  border-color: #352E28;
+  color: #82766B;
+}
+
+.book-theme-dark .btn-like-continuation:hover,
+:root[data-theme='dark'] .btn-like-continuation:hover {
+  border-color: rgba(222, 100, 80, 0.6);
+  color: #DE6450;
+  background-color: rgba(222, 100, 80, 0.1);
+}
+
+.book-theme-dark .btn-like-continuation.liked,
+:root[data-theme='dark'] .btn-like-continuation.liked {
+  border-color: rgba(222, 100, 80, 0.5);
+  color: #DE6450;
+  background-color: rgba(222, 100, 80, 0.12);
+}
+
+.like-heart {
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-block;
+  transform-origin: center;
+}
+
+@keyframes heartPop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.45); }
+  60%  { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-like-continuation.heart-pop .like-heart {
+    animation: heartPop 0.38s ease-out;
+  }
+}
+
+.like-count {
+  font-size: 0.78rem;
+  min-width: 1ch;
+  text-align: left;
+}
+

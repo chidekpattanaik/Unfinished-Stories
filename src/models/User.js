@@ -212,6 +212,14 @@ class User {
         [userId, userId]
       );
       await tx.runQuery(
+        `DELETE FROM ending_likes WHERE user_id = ?`,
+        [userId]
+      );
+      await tx.runQuery(
+        `DELETE FROM ending_likes WHERE ending_id IN (SELECT id FROM endings WHERE user_id = ? OR story_id IN (SELECT id FROM stories WHERE user_id = ?))`,
+        [userId, userId]
+      );
+      await tx.runQuery(
         `DELETE FROM endings WHERE user_id = ?`,
         [userId]
       );

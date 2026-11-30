@@ -68,7 +68,48 @@ const authenticate = async (req, res, next) => {
   }
 };
 
+/**
+ * Attach req.user when a valid Bearer token is present, without blocking guests.
+ */
+const optionalAuthenticate = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    req.user = null;
+    return next();
+  }
+
+  const token = authHeader.split(' ')[1];
+  let decoded;
+  try {
+    decoded = jwt.verify(token, JWT_SECRET);
+  } catch {
+    req.user = null;
+    return next();
+  }
+
+  const userId = parsePositiveIntId(decoded?.id);
+  if (userId === null) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const activeUser = await getRow(
+      `SELECT id, username, email FROM users WHERE id = ?`,
+      [userId]
+    );
+    req.user = activeUser
+      ? { id: activeUser.id, username: activeUser.username, email: activeUser.email }
+      : null;
+  } catch {
+    req.user = null;
+  }
+
+  return next();
+};
+
 module.exports = {
   authenticate,
+  optionalAuthenticate,
   JWT_SECRET
 };

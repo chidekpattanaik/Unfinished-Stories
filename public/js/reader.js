@@ -1399,6 +1399,95 @@ function renderBookColophon(writing) {
 // Unfinished Stories: Continuations (Possible Futures) Stream
 // -----------------------------------------------------------------------------
 
+/**
+ * Shared helper: share a URL using native share sheet on mobile if available,
+ * otherwise copy to clipboard, with a final prompt fallback.
+ */
+function shareContent({ title, text, url, copyToast = 'Link copied to clipboard!' }) {
+  if (navigator.share && typeof navigator.share === 'function') {
+    navigator.share({ title, text, url }).catch(err => {
+      if (err && err.name !== 'AbortError') {
+        // Fall back to clipboard if share fails for a non-cancel reason
+        copyToClipboard(url, copyToast);
+      }
+    });
+  } else {
+    copyToClipboard(url, copyToast);
+  }
+}
+
+function copyToClipboard(text, toastMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast(toastMsg, 'success'))
+      .catch(() => showToast('Could not copy automatically. Copy the link: ' + text, 'info'));
+  } else {
+    showToast('Copy the link: ' + text, 'info');
+  }
+}
+
+/**
+ * Handle liking/unliking a continuation with per-button in-flight lock.
+ */
+async function handleLikeEnding(btn) {
+  if (btn.dataset.inFlight === '1') return;
+  const endingId = btn.dataset.id;
+  const currentUser = getCurrentUser();
+  if (!currentUser) {
+    showToast('Sign in to like continuations.', 'info');
+    openAuthModal('login');
+    return;
+  }
+
+  const wasLiked = btn.dataset.liked === '1';
+  btn.dataset.inFlight = '1';
+
+  // Optimistic update
+  const heartEl = btn.querySelector('.like-heart');
+  const countEl = btn.querySelector('.like-count');
+  const prevCount = parseInt(countEl?.textContent || '0', 10);
+  if (heartEl) heartEl.textContent = wasLiked ? '♡' : '♥';
+  if (countEl) countEl.textContent = wasLiked ? Math.max(0, prevCount - 1) : prevCount + 1;
+  btn.classList.toggle('liked', !wasLiked);
+  btn.dataset.liked = wasLiked ? '0' : '1';
+
+  // Trigger heart pop animation
+  if (!wasLiked) {
+    btn.classList.add('heart-pop');
+    setTimeout(() => btn.classList.remove('heart-pop'), 400);
+  }
+
+  try {
+    const result = wasLiked
+      ? await API.unlikeEnding(endingId)
+      : await API.likeEnding(endingId);
+
+    if (result && result.success) {
+      // Sync with server truth
+      if (countEl) countEl.textContent = result.likes_count;
+      btn.dataset.liked = result.liked_by_me ? '1' : '0';
+      if (heartEl) heartEl.textContent = result.liked_by_me ? '♥' : '♡';
+      btn.classList.toggle('liked', Boolean(result.liked_by_me));
+    } else {
+      // Revert on failure
+      if (heartEl) heartEl.textContent = wasLiked ? '♥' : '♡';
+      if (countEl) countEl.textContent = prevCount;
+      btn.dataset.liked = wasLiked ? '1' : '0';
+      btn.classList.toggle('liked', wasLiked);
+      showToast(result?.message || 'Could not update like. Please try again.', 'error');
+    }
+  } catch (err) {
+    // Revert on network error
+    if (heartEl) heartEl.textContent = wasLiked ? '♥' : '♡';
+    if (countEl) countEl.textContent = prevCount;
+    btn.dataset.liked = wasLiked ? '1' : '0';
+    btn.classList.toggle('liked', wasLiked);
+    showToast('Could not update like. Please try again.', 'error');
+  } finally {
+    btn.dataset.inFlight = '0';
+  }
+}
+
 function renderContinuationsSection() {
   const container = document.getElementById('continuationsSectionContainer');
   if (!container || !readerState.isUnfinished) return;
@@ -1425,6 +1514,8 @@ function renderContinuationsSection() {
     continuationsHtml = endings.map((ending, idx) => {
       const isOwner = currentUser && (currentUser.id === ending.user_id || currentUser.username === ending.author_username);
       const dateFormatted = formatDate(ending.created_at);
+      const likesCount = Number(ending.likes_count) || 0;
+      const likedByMe = Boolean(ending.liked_by_me);
 
       return `
         <article class="continuation-card" data-ending-id="${ending.id}">
@@ -1459,12 +1550,30 @@ function renderContinuationsSection() {
 
           <div class="continuation-footer-bar">
             <span>Penned on ${dateFormatted}</span>
-            ${isOwner ? `
-              <div style="display: flex; gap: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <button
+                class="btn-like-continuation${likedByMe ? ' liked' : ''}"
+                data-action="like-ending"
+                data-id="${ending.id}"
+                data-liked="${likedByMe ? '1' : '0'}"
+                title="${likedByMe ? 'Unlike this continuation' : 'Like this continuation'}"
+                aria-label="${likedByMe ? 'Unlike' : 'Like'} continuation"
+              >
+                <span class="like-heart" aria-hidden="true">${likedByMe ? '♥' : '♡'}</span>
+                <span class="like-count" data-ending-likes="${ending.id}">${likesCount}</span>
+              </button>
+              <button
+                class="btn btn-outline btn-sm"
+                data-action="share-ending"
+                data-id="${ending.id}"
+                data-story-id="${story.id}"
+                title="Share this continuation"
+              >🔗 Share</button>
+              ${isOwner ? `
                 <button class="btn btn-outline btn-sm" data-action="edit-ending" data-id="${ending.id}">Edit</button>
                 <button class="btn btn-outline btn-sm" data-action="delete-ending" data-id="${ending.id}" style="color: #c0392b; border-color: rgba(192,57,43,0.3);">Delete</button>
-              </div>
-            ` : ''}
+              ` : ''}
+            </div>
           </div>
         </article>
       `;
@@ -1502,6 +1611,26 @@ function renderContinuationsSection() {
 
   container.querySelectorAll('[data-action="delete-ending"]').forEach(btn => {
     btn.addEventListener('click', () => handleDeleteEnding(btn.dataset.id));
+  });
+
+  // Attach Like listeners
+  container.querySelectorAll('[data-action="like-ending"]').forEach(btn => {
+    btn.addEventListener('click', () => handleLikeEnding(btn));
+  });
+
+  // Attach Share-ending listeners
+  container.querySelectorAll('[data-action="share-ending"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const storyId = btn.dataset.storyId;
+      const endingId = btn.dataset.id;
+      const shareUrl = `${window.location.origin}/share/story/${encodeURIComponent(storyId)}/ending/${encodeURIComponent(endingId)}`;
+      shareContent({
+        title: `Continuation of "${readerState.story?.title || 'an unfinished story'}"`,
+        text: 'Read this continuation on The Hearth & Folio',
+        url: shareUrl,
+        copyToast: 'Continuation link copied to clipboard!'
+      });
+    });
   });
 }
 
@@ -2202,16 +2331,20 @@ function bindReaderEvents() {
 
   // Share Work Button
   document.getElementById('readerShareWorkBtn')?.addEventListener('click', async () => {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        showToast('Manuscript link copied to clipboard!', 'success');
-      } catch {
-        showToast('Could not copy automatically. Please copy the link from your address bar.', 'info');
-      }
-    } else {
-      showToast('Copy link from your address bar: ' + window.location.href, 'info');
-    }
+    const isUnfinished = readerState.isUnfinished;
+    const id = isUnfinished ? readerState.story?.id : readerState.writing?.id;
+    const title = isUnfinished ? readerState.story?.title : readerState.writing?.title;
+    const shareUrl = id
+      ? (isUnfinished
+          ? `${window.location.origin}/share/story/${encodeURIComponent(id)}`
+          : `${window.location.origin}/share/writing/${encodeURIComponent(id)}`)
+      : window.location.href;
+    shareContent({
+      title: title || 'A literary work on The Hearth & Folio',
+      text: 'Read this on The Hearth & Folio — a cozy literary community',
+      url: shareUrl,
+      copyToast: 'Manuscript link copied to clipboard!'
+    });
   });
 
   // Owner Edit Manuscript Button

@@ -3,6 +3,43 @@ const Story = require('../models/Story');
 const { parsePositiveIntId } = require('../utils/validation');
 
 /**
+ * Toggle like on a continuation (idempotent POST = add, DELETE = remove)
+ */
+const likeEnding = async (req, res) => {
+  try {
+    const endingId = parsePositiveIntId(req.params.id);
+    if (!endingId) {
+      return res.status(400).json({ success: false, message: 'Invalid ending ID.' });
+    }
+    const result = await Ending.likeEnding(endingId, req.user.id);
+    if (!result) {
+      return res.status(404).json({ success: false, message: 'Ending not found.' });
+    }
+    return res.status(200).json({ success: true, ...result });
+  } catch (err) {
+    console.error('Error liking ending:', err);
+    return res.status(500).json({ success: false, message: 'Server error liking ending.', error: err.message });
+  }
+};
+
+const unlikeEnding = async (req, res) => {
+  try {
+    const endingId = parsePositiveIntId(req.params.id);
+    if (!endingId) {
+      return res.status(400).json({ success: false, message: 'Invalid ending ID.' });
+    }
+    const result = await Ending.unlikeEnding(endingId, req.user.id);
+    if (!result) {
+      return res.status(404).json({ success: false, message: 'Ending not found.' });
+    }
+    return res.status(200).json({ success: true, ...result });
+  } catch (err) {
+    console.error('Error unliking ending:', err);
+    return res.status(500).json({ success: false, message: 'Server error unliking ending.', error: err.message });
+  }
+};
+
+/**
  * Submit an ending to an unfinished story
  */
 const submitEnding = async (req, res) => {
@@ -95,7 +132,8 @@ const getStoryEndings = async (req, res) => {
       });
     }
 
-    const endings = await Ending.findByStoryId(storyId);
+    const viewerUserId = req.user ? req.user.id : null;
+    const endings = await Ending.findByStoryId(storyId, viewerUserId);
 
     return res.status(200).json({
       success: true,
@@ -129,7 +167,7 @@ const updateEnding = async (req, res) => {
     const userId = req.user.id;
     const { content } = req.body;
 
-    const ending = await Ending.findById(endingId);
+    const ending = await Ending.findById(endingId, userId);
     if (!ending) {
       return res.status(404).json({
         success: false,
@@ -152,7 +190,7 @@ const updateEnding = async (req, res) => {
       });
     }
 
-    const updated = await Ending.update(endingId, { content });
+    const updated = await Ending.update(endingId, { content }, userId);
 
     return res.status(200).json({
       success: true,
@@ -219,5 +257,7 @@ module.exports = {
   submitEnding,
   getStoryEndings,
   updateEnding,
-  deleteEnding
+  deleteEnding,
+  likeEnding,
+  unlikeEnding
 };

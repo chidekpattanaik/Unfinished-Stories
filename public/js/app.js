@@ -481,6 +481,7 @@ export async function openCoupletFolio(id) {
 
     footerEl.innerHTML = `
       <button type="button" class="btn btn-outline btn-sm" id="coupletFolioCopyBtn">📋 Copy</button>
+      <button type="button" class="btn btn-outline btn-sm" id="coupletFolioShareBtn">🔗 Share</button>
       ${isOwner ? `
         <button type="button" class="btn btn-outline btn-sm" id="coupletFolioEditBtn">✏️ Edit</button>
         <button type="button" class="btn btn-outline btn-sm" id="coupletFolioDeleteBtn" style="color: #c0392b; border-color: rgba(192,57,43,0.3);">🗑️ Delete</button>
@@ -501,6 +502,30 @@ export async function openCoupletFolio(id) {
         }
       } catch (err) {
         showToast('Could not copy to clipboard.', 'error');
+      }
+    });
+
+    document.getElementById('coupletFolioShareBtn')?.addEventListener('click', () => {
+      const shareUrl = `${window.location.origin}/share/writing/${encodeURIComponent(writing.id)}`;
+      const shareTitle = hasTitle ? writing.title : 'A couplet';
+      if (navigator.share && typeof navigator.share === 'function') {
+        navigator.share({
+          title: `${shareTitle} — The Hearth & Folio`,
+          text: `${line1}\n${line2}`,
+          url: shareUrl
+        }).catch(err => {
+          if (err && err.name !== 'AbortError') {
+            navigator.clipboard?.writeText(shareUrl)
+              .then(() => showToast('Couplet link copied!', 'success'))
+              .catch(() => showToast('Copy the link: ' + shareUrl, 'info'));
+          }
+        });
+      } else if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(shareUrl)
+          .then(() => showToast('Couplet link copied!', 'success'))
+          .catch(() => showToast('Copy the link: ' + shareUrl, 'info'));
+      } else {
+        showToast('Copy the link: ' + shareUrl, 'info');
       }
     });
 

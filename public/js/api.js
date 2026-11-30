@@ -177,7 +177,8 @@ export const API = {
 
   async getStoryEndings(storyId) {
     const data = await requestJson(`${API_BASE}/stories/${encodeURIComponent(storyId)}/endings`, {
-      cache: 'no-store'
+      cache: 'no-store',
+      headers: { ...getAuthHeader() }
     });
     return data.endings || [];
   },
@@ -195,6 +196,24 @@ export const API = {
 
   async deleteEnding(storyId, endingId) {
     return mutateJson(`${API_BASE}/stories/${encodeURIComponent(storyId)}/endings/${encodeURIComponent(endingId)}`, {
+      method: 'DELETE',
+      headers: {
+        ...getAuthHeader()
+      }
+    });
+  },
+
+  async likeEnding(endingId) {
+    return mutateJson(`${API_BASE}/endings/${encodeURIComponent(endingId)}/like`, {
+      method: 'POST',
+      headers: {
+        ...getAuthHeader()
+      }
+    });
+  },
+
+  async unlikeEnding(endingId) {
+    return mutateJson(`${API_BASE}/endings/${encodeURIComponent(endingId)}/like`, {
       method: 'DELETE',
       headers: {
         ...getAuthHeader()
