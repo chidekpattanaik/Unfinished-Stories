@@ -235,6 +235,15 @@ export const API = {
     return this.unlikeContent('ending', endingId);
   },
 
+  async getLikers(contentType, id, { limit = 50, offset = 0 } = {}) {
+    const type = encodeURIComponent(contentType);
+    const targetId = encodeURIComponent(id);
+    return requestJson(
+      `${API_BASE}/likes/${type}/${targetId}?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`,
+      { cache: 'no-store' }
+    );
+  },
+
   // Writers & Profiles
   async getWriters(limit = 6) {
     const data = await requestJson(`${API_BASE}/discover/writers?limit=${encodeURIComponent(limit)}`);
@@ -288,6 +297,31 @@ export const API = {
     return requestJson(`${API_BASE}/friends/requests`, {
       headers: getAuthHeader(),
       cache: 'no-store'
+    });
+  },
+
+  async getNotifications() {
+    return requestJson(`${API_BASE}/notifications`, {
+      headers: getAuthHeader(),
+      cache: 'no-store'
+    });
+  },
+
+  async markNotificationsRead() {
+    return mutateJson(`${API_BASE}/notifications/read`, {
+      method: 'POST',
+      headers: {
+        ...getAuthHeader()
+      }
+    });
+  },
+
+  async markNotificationRead(id) {
+    return mutateJson(`${API_BASE}/notifications/${encodeURIComponent(id)}/read`, {
+      method: 'POST',
+      headers: {
+        ...getAuthHeader()
+      }
     });
   },
 

@@ -4,8 +4,9 @@ const storyController = require('../controllers/storyController');
 const endingController = require('../controllers/endingController');
 const { authenticate, optionalAuthenticate } = require('../middleware/authMiddleware');
 
-// Public routes: Read stories (optionalAuthenticate populates req.user for liked_by_me)
+// Public routes: Read stories & view likers
 router.get('/', storyController.getAllStories);
+router.get('/:id/likes', storyController.getStoryLikers);
 router.get('/:id', optionalAuthenticate, storyController.getStoryById);
 
 // Protected routes: Create, update, delete, and like/unlike a story

@@ -1,5 +1,6 @@
 const Ending = require('../models/Ending');
 const Story = require('../models/Story');
+const Notification = require('../models/Notification');
 const { parsePositiveIntId } = require('../utils/validation');
 
 /**
@@ -85,6 +86,16 @@ const submitEnding = async (req, res) => {
       story_id: storyId,
       user_id: userId
     });
+
+    // Notify original story author (skips self-continuations and duplicates)
+    if (ending && story.user_id && story.user_id !== userId) {
+      await Notification.createContinuationNotification({
+        recipientId: story.user_id,
+        actorId: userId,
+        endingId: ending.id,
+        storyId
+      });
+    }
 
     return res.status(201).json({
       success: true,
@@ -253,11 +264,15 @@ const deleteEnding = async (req, res) => {
   }
 };
 
+const { createLikeHandlers } = require('./likeController');
+const { getLikers: getEndingLikers } = createLikeHandlers('ending', 'Ending');
+
 module.exports = {
   submitEnding,
   getStoryEndings,
   updateEnding,
   deleteEnding,
   likeEnding,
-  unlikeEnding
+  unlikeEnding,
+  getEndingLikers
 };

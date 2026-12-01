@@ -174,6 +174,10 @@ class Story {
   static async delete(id) {
     return withTransaction(async (tx) => {
       await tx.runQuery(
+        `DELETE FROM notifications WHERE (content_type = 'story' AND content_id = ?) OR (content_type = 'ending' AND parent_story_id = ?)`,
+        [id, id]
+      );
+      await tx.runQuery(
         `DELETE FROM content_likes WHERE content_type = 'ending' AND content_id IN (SELECT id FROM endings WHERE story_id = ?)`,
         [id]
       );

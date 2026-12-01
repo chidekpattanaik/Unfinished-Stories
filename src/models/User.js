@@ -212,6 +212,10 @@ class User {
         [userId, userId]
       );
       await tx.runQuery(
+        `DELETE FROM notifications WHERE recipient_id = ? OR actor_id = ?`,
+        [userId, userId]
+      );
+      await tx.runQuery(
         `DELETE FROM content_likes WHERE user_id = ?`,
         [userId]
       );

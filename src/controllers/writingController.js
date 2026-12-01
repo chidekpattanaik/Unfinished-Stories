@@ -380,7 +380,7 @@ const deleteWriting = async (req, res) => {
 };
 
 const { createLikeHandlers } = require('./likeController');
-const { like: likeWriting, unlike: unlikeWriting } = createLikeHandlers('writing', 'Writing');
+const { like: likeWriting, unlike: unlikeWriting, getLikers: getWritingLikers } = createLikeHandlers('writing', 'Writing');
 
 module.exports = {
   createWriting,
@@ -392,5 +392,6 @@ module.exports = {
   updateWriting,
   deleteWriting,
   likeWriting,
-  unlikeWriting
+  unlikeWriting,
+  getWritingLikers
 };

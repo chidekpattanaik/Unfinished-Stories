@@ -10,6 +10,8 @@ let gsiInitializedClientId = null;
 let syncRenderSeq = 0;
 let pendingGoogleLink = null;
 let pendingFriendRequests = [];
+let likeNotifications = [];
+let unreadLikeNotificationsCount = 0;
 let friendRequestsLoading = false;
 let friendRequestsError = false;
 let friendRequestsSyncBound = false;
@@ -413,10 +415,25 @@ function setAuthModalMode(mode) {
   syncGoogleAuthButton(mode);
 }
 
+function getLikeNotificationHash(notif) {
+  if (!notif) return '#home';
+  if (notif.content_subtype === 'couplet') {
+    return `#couplet/${encodeURIComponent(notif.content_id)}`;
+  }
+  if (notif.content_subtype === 'unfinished_story') {
+    return `#story/${encodeURIComponent(notif.content_id)}`;
+  }
+  if (notif.content_subtype === 'continuation') {
+    const storyId = notif.parent_story_id || notif.content_id;
+    return `#story/${encodeURIComponent(storyId)}/continuation/${encodeURIComponent(notif.content_id)}`;
+  }
+  return `#reading/${encodeURIComponent(notif.content_id)}`;
+}
+
 function updateFriendRequestBadge() {
   const badge = document.getElementById('friendRequestsBadge');
   const btn = document.getElementById('friendRequestsNavBtn');
-  const count = pendingFriendRequests.length;
+  const count = pendingFriendRequests.length + unreadLikeNotificationsCount;
 
   if (badge) {
     badge.textContent = count > 99 ? '99+' : String(count);
@@ -427,14 +444,14 @@ function updateFriendRequestBadge() {
     btn.setAttribute(
       'aria-label',
       count > 0
-        ? `Pending friend requests (${count})`
-        : 'Friend requests'
+        ? `Notifications (${count})`
+        : 'Notifications'
     );
     btn.setAttribute(
       'title',
       count > 0
-        ? `${count} pending friend ${count === 1 ? 'request' : 'requests'}`
-        : 'Friend requests'
+        ? `${count} unread ${count === 1 ? 'notification' : 'notifications'}`
+        : 'Notifications'
     );
   }
 }
@@ -443,42 +460,43 @@ function renderFriendRequestsModalBody() {
   const body = document.getElementById('friendRequestsModalBody');
   if (!body) return;
 
-  if (friendRequestsLoading && pendingFriendRequests.length === 0) {
+  if (friendRequestsLoading && pendingFriendRequests.length === 0 && likeNotifications.length === 0) {
     body.innerHTML = `
       <div class="friend-requests-empty">
         <span class="friend-requests-empty-icon">🕊️</span>
         <h4>Checking your circle…</h4>
-        <p>Gathering incoming companion invitations.</p>
+        <p>Gathering incoming invitations and likes.</p>
       </div>
     `;
     return;
   }
 
-  if (friendRequestsError && pendingFriendRequests.length === 0) {
+  if (friendRequestsError && pendingFriendRequests.length === 0 && likeNotifications.length === 0) {
     body.innerHTML = `
       <div class="friend-requests-empty">
         <span class="friend-requests-empty-icon">🕯️</span>
-        <h4>Could not load friend requests</h4>
-        <p>Your requests list is temporarily unreachable.</p>
+        <h4>Could not load notifications</h4>
+        <p>Your notifications are temporarily unreachable.</p>
         <button type="button" class="btn btn-secondary btn-sm" id="retryFriendRequestsModalBtn">↻ Try Again</button>
       </div>
     `;
     return;
   }
 
-  if (pendingFriendRequests.length === 0) {
+  if (pendingFriendRequests.length === 0 && likeNotifications.length === 0) {
     body.innerHTML = `
       <div class="friend-requests-empty">
         <span class="friend-requests-empty-icon">📬</span>
-        <h4>No pending friend requests</h4>
-        <p>You are all caught up. When a fellow writer sends a companion invitation, it will appear here.</p>
+        <h4>No pending friend requests or notifications</h4>
+        <p>You are all caught up. Companion invitations and likes on your writing will appear here.</p>
         <button type="button" class="btn btn-outline btn-sm" id="discoverWritersFromRequestsBtn">Explore Writers</button>
       </div>
     `;
     return;
   }
 
-  body.innerHTML = `
+  const requestsHtml = pendingFriendRequests.length > 0 ? `
+    <div class="notifications-section-heading">Friend Requests (${pendingFriendRequests.length})</div>
     <div class="friend-requests-modal-list">
       ${pendingFriendRequests.map((req) => {
         const username = req.requester_username || 'writer';
@@ -513,7 +531,42 @@ function renderFriendRequestsModalBody() {
         `;
       }).join('')}
     </div>
-  `;
+  ` : '';
+
+  const likesHtml = likeNotifications.length > 0 ? `
+    <div class="notifications-section-heading">Writing Activity</div>
+    <div class="friend-requests-modal-list">
+      ${likeNotifications.map((notif) => {
+        const targetHash = getLikeNotificationHash(notif);
+        const unreadClass = notif.is_read ? '' : ' unread';
+        const isContinuationEvent = notif.type === 'continuation';
+        const iconGlyph = isContinuationEvent ? '✍️' : '♥';
+        const titleSnippet = !isContinuationEvent && notif.content_title && notif.content_title.trim()
+          ? notif.content_title.trim()
+          : '';
+        return `
+          <button
+            type="button"
+            class="notification-like-item${unreadClass}"
+            data-action="open-like-notification"
+            data-id="${notif.id}"
+            data-hash="${escapeHtml(targetHash)}"
+          >
+            <span class="notification-like-main">
+              <span class="notification-like-icon${isContinuationEvent ? ' is-continuation' : ''}" aria-hidden="true">${iconGlyph}</span>
+              <span class="notification-like-text">
+                <span class="notification-like-message">${escapeHtml(notif.message)}</span>
+                ${titleSnippet ? `<span class="notification-like-title">“${escapeHtml(titleSnippet)}”</span>` : ''}
+              </span>
+            </span>
+            ${notif.is_read ? '' : '<span class="notification-unread-dot" aria-label="Unread"></span>'}
+          </button>
+        `;
+      }).join('')}
+    </div>
+  ` : '';
+
+  body.innerHTML = `${requestsHtml}${likesHtml}`;
 }
 
 function bindFriendRequestsModalEvents() {
@@ -559,6 +612,28 @@ function bindFriendRequestsModalEvents() {
       closeModal();
       if (targetUsername) {
         window.location.hash = `#writer/${encodeURIComponent(targetUsername)}`;
+      }
+      return;
+    }
+
+    const likeNotifBtn = e.target.closest('[data-action="open-like-notification"]');
+    if (likeNotifBtn) {
+      const notifId = likeNotifBtn.dataset.id;
+      const targetHash = likeNotifBtn.dataset.hash;
+      const targetItem = likeNotifications.find((n) => String(n.id) === String(notifId));
+      if (targetItem && !targetItem.is_read) {
+        targetItem.is_read = true;
+        unreadLikeNotificationsCount = Math.max(0, unreadLikeNotificationsCount - 1);
+        updateFriendRequestBadge();
+        API.markNotificationRead(notifId).catch(() => {});
+      }
+      closeModal();
+      if (targetHash) {
+        if (window.location.hash === targetHash) {
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        } else {
+          window.location.hash = targetHash;
+        }
       }
       return;
     }
@@ -610,6 +685,8 @@ export async function refreshPendingFriendRequests({ renderModalIfOpen = true } 
   const token = localStorage.getItem('token');
   if (!currentUser || !token) {
     pendingFriendRequests = [];
+    likeNotifications = [];
+    unreadLikeNotificationsCount = 0;
     friendRequestsLoading = false;
     friendRequestsError = false;
     updateFriendRequestBadge();
@@ -629,8 +706,13 @@ export async function refreshPendingFriendRequests({ renderModalIfOpen = true } 
 
   refreshFriendRequestsPromise = (async () => {
     try {
-      const data = await API.getFriendRequests();
-      pendingFriendRequests = Array.isArray(data?.received) ? data.received : [];
+      const [friendData, notifData] = await Promise.all([
+        API.getFriendRequests(),
+        API.getNotifications().catch(() => ({ notifications: [], unread_count: 0 }))
+      ]);
+      pendingFriendRequests = Array.isArray(friendData?.received) ? friendData.received : [];
+      likeNotifications = Array.isArray(notifData?.notifications) ? notifData.notifications : [];
+      unreadLikeNotificationsCount = Number(notifData?.unread_count) || 0;
       friendRequestsError = false;
       updateFriendRequestBadge();
       return pendingFriendRequests;
@@ -638,6 +720,8 @@ export async function refreshPendingFriendRequests({ renderModalIfOpen = true } 
       if (err && err.status === 401) {
         localStorage.removeItem('token');
         pendingFriendRequests = [];
+        likeNotifications = [];
+        unreadLikeNotificationsCount = 0;
         friendRequestsError = false;
         updateFriendRequestBadge();
       } else {
@@ -666,7 +750,13 @@ export function openFriendRequestsModal() {
   bindFriendRequestsModalEvents();
   renderFriendRequestsModalBody();
   modal.classList.add('open');
-  refreshPendingFriendRequests({ renderModalIfOpen: true });
+  refreshPendingFriendRequests({ renderModalIfOpen: true }).then(() => {
+    if (unreadLikeNotificationsCount > 0) {
+      unreadLikeNotificationsCount = 0;
+      updateFriendRequestBadge();
+      API.markNotificationsRead().catch(() => {});
+    }
+  });
 }
 
 export function renderAuthNavbar() {

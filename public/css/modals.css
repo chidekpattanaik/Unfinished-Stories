@@ -1100,6 +1100,102 @@
   flex-wrap: wrap;
 }
 
+.notifications-section-heading {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 0.25rem 0 0.5rem;
+}
+
+.notifications-section-heading + .friend-requests-modal-list,
+.friend-requests-modal-list + .notifications-section-heading {
+  margin-top: 0.85rem;
+}
+
+.notification-like-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.7rem 0.85rem;
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.notification-like-item:hover {
+  border-color: var(--accent);
+  background-color: var(--bg-surface);
+}
+
+.notification-like-item.unread {
+  border-color: var(--accent-border);
+  background-color: var(--accent-subtle);
+}
+
+.notification-like-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.notification-like-icon {
+  font-size: 1rem;
+  color: #c0392b;
+  flex-shrink: 0;
+}
+
+.notification-like-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.notification-like-message {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.notification-like-item.unread .notification-like-message {
+  font-weight: 600;
+}
+
+.notification-like-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notification-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.likers-modal-list {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
 @media (max-width: 640px) {
   .friend-request-modal-item {
     flex-direction: column;

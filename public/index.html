@@ -832,11 +832,11 @@
     </div>
   </div>
 
-  <!-- Pending Friend Requests Modal -->
+  <!-- Notifications Modal (Friend Requests & Likes) -->
   <div class="modal-backdrop" id="friendRequestsModal" role="dialog" aria-modal="true" aria-labelledby="friendRequestsModalTitle">
     <div class="modal-dialog" style="max-width: 520px;">
       <div class="modal-header">
-        <h3 class="modal-title" id="friendRequestsModalTitle" style="font-size: 1.45rem;">Friend Requests</h3>
+        <h3 class="modal-title" id="friendRequestsModalTitle" style="font-size: 1.45rem;">Notifications</h3>
         <button type="button" class="modal-close-btn" id="closeFriendRequestsModalBtn" aria-label="Close modal">✕</button>
       </div>
       <div class="modal-body" id="friendRequestsModalBody">
@@ -847,6 +847,24 @@
           Companions &amp; Sent Requests
         </button>
         <button type="button" class="btn btn-secondary btn-sm" id="closeFriendRequestsFooterBtn">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Likers List Modal -->
+  <div class="modal-backdrop" id="likersModal" role="dialog" aria-modal="true" aria-labelledby="likersModalTitle">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="likersModalTitle" style="font-size: 1.4rem;">Liked by</h3>
+        <button type="button" class="modal-close-btn" id="closeLikersModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="likersModalBody">
+        <!-- Populated dynamically by likes.js -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="closeLikersFooterBtn">
           Close
         </button>
       </div>

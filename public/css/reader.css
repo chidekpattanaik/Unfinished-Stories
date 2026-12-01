@@ -1288,6 +1288,11 @@
   border-color: var(--border-focus);
 }
 
+.continuation-card.continuation-highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle), var(--shadow-md);
+}
+
 .book-theme-dark .continuation-card,
 :root[data-theme='dark'] .continuation-card {
   background-color: #1B1715;
@@ -1564,10 +1569,204 @@
   font-size: 0.78rem;
   min-width: 1ch;
   text-align: left;
+  padding: 0 0.15rem;
+  border-radius: 4px;
+}
+
+.like-count[data-action="view-likers"] {
+  cursor: pointer;
+  text-decoration: underline dotted transparent;
+  transition: text-decoration-color 0.15s;
+}
+
+.like-count[data-action="view-likers"]:hover {
+  text-decoration-color: currentColor;
 }
 
 .reader-top-bar .reader-like-btn {
   padding: 0.3rem 0.75rem;
   font-size: 0.82rem;
+}
+
+/* ==========================================================================
+   Continuation Vertical Manuscript Notebook (Continuations ONLY)
+   ========================================================================== */
+
+.continuation-notebook {
+  position: relative;
+  white-space: normal;
+  background-color: #fcf9f2;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(130, 118, 107, 0.14) 32px
+  );
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.35rem;
+  outline: none;
+  user-select: text;
+}
+
+.continuation-notebook:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-subtle);
+  border-color: var(--accent);
+}
+
+.book-theme-dark .continuation-notebook,
+:root[data-theme='dark'] .continuation-notebook {
+  background-color: #211c18;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(236, 229, 220, 0.06) 32px
+  );
+  border-color: #352e28;
+  border-left-color: rgba(222, 126, 86, 0.55);
+}
+
+.continuation-notebook-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px dashed var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.book-theme-dark .continuation-notebook-header,
+:root[data-theme='dark'] .continuation-notebook-header {
+  border-bottom-color: #352e28;
+  color: #9b8e82;
+}
+
+.notebook-page-indicator {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.book-theme-dark .notebook-page-indicator,
+:root[data-theme='dark'] .notebook-page-indicator {
+  color: #de7e56;
+}
+
+.continuation-notebook-sheet {
+  min-height: 5.5rem;
+  line-height: 1.85;
+  white-space: normal;
+  user-select: text;
+}
+
+.continuation-notebook-para {
+  margin: 0 0 1rem;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 1.12rem;
+  line-height: 1.85;
+  color: var(--text-primary);
+}
+
+.continuation-notebook-para:last-child {
+  margin-bottom: 0;
+}
+
+.book-theme-dark .continuation-notebook-para,
+:root[data-theme='dark'] .continuation-notebook-para {
+  color: #ece5dc;
+}
+
+.continuation-notebook-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.book-theme-dark .continuation-notebook-controls,
+:root[data-theme='dark'] .continuation-notebook-controls {
+  border-top-color: #352e28;
+}
+
+.notebook-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.notebook-nav-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.notebook-nav-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.book-theme-dark .notebook-nav-btn,
+:root[data-theme='dark'] .notebook-nav-btn {
+  background-color: #2a2420;
+  border-color: #3a322b;
+  color: #ece5dc;
+}
+
+.book-theme-dark .notebook-nav-btn:hover:not(:disabled),
+:root[data-theme='dark'] .notebook-nav-btn:hover:not(:disabled) {
+  border-color: #de7e56;
+  color: #de7e56;
+}
+
+.notebook-keyboard-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+@keyframes notebookSlideDown {
+  from { opacity: 0.35; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes notebookSlideUp {
+  from { opacity: 0.35; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .continuation-notebook-sheet.notebook-turn-down {
+    animation: notebookSlideDown 0.22s ease-out;
+  }
+  .continuation-notebook-sheet.notebook-turn-up {
+    animation: notebookSlideUp 0.22s ease-out;
+  }
+}
+
+@media (max-width: 640px) {
+  .continuation-notebook {
+    padding: 0.9rem 1rem;
+  }
+  .notebook-keyboard-hint {
+    display: none;
+  }
 }
 

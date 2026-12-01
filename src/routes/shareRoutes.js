@@ -122,7 +122,7 @@ router.get('/story/:id/ending/:endingId', async (req, res) => {
     return res.send(buildSharePage({
       title, description,
       url: req.originalUrl,
-      redirectHash: `story/${id}`,
+      redirectHash: `story/${id}/continuation/${endingId}`,
       req
     }));
   } catch {
@@ -140,10 +140,11 @@ router.get('/writing/:id', async (req, res) => {
     const typeLabel = writing.type === 'poetry' ? 'poem' : (writing.type === 'couplet' ? 'couplet' : 'short story');
     const title = writing.title || `A ${typeLabel}`;
     const description = `${truncate(writing.content, 180)} — Read this ${typeLabel} on ${APP_NAME}.`;
+    const redirectHash = writing.type === 'couplet' ? `couplet/${id}` : `reading/${id}`;
     return res.send(buildSharePage({
       title, description,
       url: req.originalUrl,
-      redirectHash: `reading/${id}`,
+      redirectHash,
       req
     }));
   } catch {

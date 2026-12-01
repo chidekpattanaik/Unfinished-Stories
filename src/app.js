@@ -12,8 +12,13 @@ const friendRoutes = require('./routes/friendRoutes');
 const discoverRoutes = require('./routes/discoverRoutes');
 const feedRoutes = require('./routes/feedRoutes');
 const shareRoutes = require('./routes/shareRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const likeRoutes = require('./routes/likeRoutes');
 
 const app = express();
+
+// Trust single reverse-proxy hop (e.g. Render) so req.protocol reflects HTTPS accurately
+app.set('trust proxy', 1);
 
 // Global Middlewares
 app.use(cors());
@@ -111,6 +116,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/discover', discoverRoutes);
 app.use('/api/feed', feedRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/likes', likeRoutes);
 app.use('/share', shareRoutes);
 
 // 404 Handler for undefined routes

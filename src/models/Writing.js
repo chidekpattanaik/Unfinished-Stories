@@ -227,6 +227,10 @@ class Writing {
   static async delete(id) {
     return withTransaction(async (tx) => {
       await tx.runQuery(
+        `DELETE FROM notifications WHERE content_type = 'writing' AND content_id = ?`,
+        [id]
+      );
+      await tx.runQuery(
         `DELETE FROM content_likes WHERE content_type = 'writing' AND content_id = ?`,
         [id]
       );

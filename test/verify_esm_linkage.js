@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const jsDir = path.join(__dirname, '../public/js');
-const files = ['app.js', 'router.js', 'components.js', 'reader.js', 'editor.js', 'profile.js', 'auth.js', 'theme.js', 'api.js', 'likes.js'];
+const files = ['app.js', 'router.js', 'components.js', 'reader.js', 'editor.js', 'profile.js', 'auth.js', 'theme.js', 'api.js', 'likes.js', 'continuationNotebook.js'];
 
 const exportsMap = {};
 const importsList = [];

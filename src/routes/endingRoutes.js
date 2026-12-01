@@ -10,6 +10,9 @@ router.post('/', authenticate, endingController.submitEnding);
 router.put('/:id', authenticate, endingController.updateEnding);
 router.delete('/:id', authenticate, endingController.deleteEnding);
 
+// Public: Retrieve likers for an ending
+router.get('/:id/likes', endingController.getEndingLikers);
+
 // Protected: Like / unlike a continuation
 router.post('/:id/like', authenticate, endingController.likeEnding);
 router.delete('/:id/like', authenticate, endingController.unlikeEnding);

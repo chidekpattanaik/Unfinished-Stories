@@ -24,7 +24,7 @@ import { registerRoute, initRouter, switchView, navigateTo } from './router.js';
 import { openBookReader, openUnfinishedStoryReader } from './reader.js';
 import { openWriterProfilePage } from './profile.js';
 import { initWritingStudio, openWritingStudio, executeManuscriptDeletion } from './editor.js';
-import { handleLikeToggle } from './likes.js';
+import { handleLikeToggle, bindLikersTrigger } from './likes.js';
 
 // Cache for search/filtering
 let cachedStories = [];
@@ -74,14 +74,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadUnfinishedPage();
   });
 
+  registerRoute('couplet', (id) => {
+    if (id) {
+      openCoupletFolio(id);
+    } else {
+      switchView('coupletsView');
+      loadCoupletsPage();
+    }
+  });
+
   registerRoute('reading', (id) => {
     switchView('readingView');
     openBookReader(id);
   });
 
-  registerRoute('story', (id) => {
+  registerRoute('story', (id, extra = []) => {
     switchView('readingView');
-    openUnfinishedStoryReader(id);
+    const focusEndingId = (extra[0] === 'continuation' && extra[1]) ? extra[1] : null;
+    openUnfinishedStoryReader(id, focusEndingId);
   });
 
   registerRoute('discover', async () => {
@@ -496,7 +506,15 @@ export async function openCoupletFolio(id) {
         aria-label="${coupletLiked ? 'Unlike' : 'Like'} couplet"
       >
         <span class="like-heart" aria-hidden="true">${coupletLiked ? '♥' : '♡'}</span>
-        <span class="like-count">${coupletLikesCount}</span>
+        <span
+          class="like-count"
+          data-action="view-likers"
+          data-content-type="writing"
+          data-id="${writing.id}"
+          role="button"
+          tabindex="0"
+          title="View who liked this"
+        >${coupletLikesCount}</span>
       </button>
       <button type="button" class="btn btn-outline btn-sm" id="coupletFolioCopyBtn">📋 Copy</button>
       <button type="button" class="btn btn-outline btn-sm" id="coupletFolioShareBtn">🔗 Share</button>
@@ -507,7 +525,9 @@ export async function openCoupletFolio(id) {
       <button type="button" class="btn btn-secondary btn-sm" id="coupletFolioCloseBtn">Close</button>
     `;
 
-    document.getElementById('coupletFolioLikeBtn')?.addEventListener('click', (e) => {
+    const coupletLikeBtn = document.getElementById('coupletFolioLikeBtn');
+    bindLikersTrigger(coupletLikeBtn);
+    coupletLikeBtn?.addEventListener('click', (e) => {
       handleLikeToggle(e.currentTarget);
     });
 

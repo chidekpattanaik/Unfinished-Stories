@@ -63,7 +63,7 @@ function handleRoute() {
   });
 
   if (routes[baseRoute]) {
-    routes[baseRoute](param);
+    routes[baseRoute](param, parts.slice(2));
   } else if (routes['home']) {
     routes['home']();
   }

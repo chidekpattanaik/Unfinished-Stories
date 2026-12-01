@@ -8,6 +8,7 @@ router.get('/', writingController.getAllWritings);
 router.get('/recent/short-stories', writingController.getRecentShortStories);
 router.get('/recent/poetry', writingController.getRecentPoetry);
 router.get('/recent/couplets', writingController.getRecentCouplets);
+router.get('/:id/likes', writingController.getWritingLikers);
 router.get('/:id', optionalAuthenticate, writingController.getWritingById);
 
 // Protected routes: Publish, update, delete, and like/unlike a writing

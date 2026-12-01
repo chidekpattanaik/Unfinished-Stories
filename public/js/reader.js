@@ -19,7 +19,8 @@ import { getCurrentUser, openAuthModal, showToast } from './auth.js';
 import { openWritingStudio, executeManuscriptDeletion } from './editor.js';
 import { navigateTo } from './router.js';
 import { applyTheme } from './theme.js';
-import { handleLikeToggle } from './likes.js';
+import { handleLikeToggle, bindLikersTrigger } from './likes.js';
+import { renderContinuationNotebook, bindContinuationNotebooks, getStoredNotebookPage } from './continuationNotebook.js';
 
 // -----------------------------------------------------------------------------
 // Reader State & User Preferences
@@ -900,7 +901,7 @@ export async function openBookReader(id) {
  * Opens an Unfinished Story in the Digital Book Reader
  * With intentional stopping point and independent continuations stream
  */
-export async function openUnfinishedStoryReader(storyId) {
+export async function openUnfinishedStoryReader(storyId, focusEndingId = null) {
   const container = document.getElementById('readingPageContent');
   if (!container) return;
 
@@ -938,6 +939,20 @@ export async function openUnfinishedStoryReader(storyId) {
 
     readerState.lastLayoutWidth = 0;
     renderBookInterface();
+
+    if (focusEndingId) {
+      const escapedId = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+        ? CSS.escape(String(focusEndingId))
+        : String(focusEndingId).replace(/["\\]/g, '\\$&');
+      const targetCard = document.querySelector(`.continuation-card[data-ending-id="${escapedId}"]`);
+      if (targetCard) {
+        if (typeof targetCard.scrollIntoView === 'function') {
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        targetCard.classList.add('continuation-highlighted');
+        setTimeout(() => targetCard.classList.remove('continuation-highlighted'), 3000);
+      }
+    }
 
   } catch (err) {
     if (loadSeq !== activeReaderLoadSeq) return;
@@ -1082,7 +1097,16 @@ function renderBookInterface() {
             aria-label="${workLiked ? 'Unlike' : 'Like'} this piece"
           >
             <span class="like-heart" aria-hidden="true">${workLiked ? '♥' : '♡'}</span>
-            <span class="like-count" id="readerLikeCount">${workLikesCount}</span>
+            <span
+              class="like-count"
+              id="readerLikeCount"
+              data-action="view-likers"
+              data-content-type="${workContentType}"
+              data-id="${workTarget?.id || ''}"
+              role="button"
+              tabindex="0"
+              title="View who liked this"
+            >${workLikesCount}</span>
           </button>
 
           <!-- Share Work Button -->
@@ -1505,7 +1529,11 @@ function renderContinuationsSection() {
           </div>
 
           <div class="continuation-body-text" id="endingText-${ending.id}">
-            ${escapeHtml(ending.content)}
+            ${renderContinuationNotebook(ending.id, ending.content, {
+        escapeHtml,
+        currentPage: getStoredNotebookPage(ending.id),
+        isMobile: typeof window !== 'undefined' && window.innerWidth <= 640
+      })}
           </div>
 
           <div class="continuation-footer-bar">
@@ -1522,7 +1550,16 @@ function renderContinuationsSection() {
                 aria-label="${likedByMe ? 'Unlike' : 'Like'} continuation"
               >
                 <span class="like-heart" aria-hidden="true">${likedByMe ? '♥' : '♡'}</span>
-                <span class="like-count" data-ending-likes="${ending.id}">${likesCount}</span>
+                <span
+                  class="like-count"
+                  data-ending-likes="${ending.id}"
+                  data-action="view-likers"
+                  data-content-type="ending"
+                  data-id="${ending.id}"
+                  role="button"
+                  tabindex="0"
+                  title="View who liked this"
+                >${likesCount}</span>
               </button>
               <button
                 class="btn btn-outline btn-sm"
@@ -1566,6 +1603,9 @@ function renderContinuationsSection() {
   document.getElementById('sectionContinueBtn')?.addEventListener('click', triggerContinueStory);
   document.getElementById('emptyStateContinueBtn')?.addEventListener('click', triggerContinueStory);
 
+  // Bind vertical notebook pagination for continuations ONLY
+  bindContinuationNotebooks(container, endings, { escapeHtml });
+
   // Attach Edit / Delete listeners
   container.querySelectorAll('[data-action="edit-ending"]').forEach(btn => {
     btn.addEventListener('click', () => handleEditEnding(btn.dataset.id));
@@ -1575,8 +1615,9 @@ function renderContinuationsSection() {
     btn.addEventListener('click', () => handleDeleteEnding(btn.dataset.id));
   });
 
-  // Attach Like listeners
+  // Attach Like & View-Likers listeners
   container.querySelectorAll('[data-action="like-ending"]').forEach(btn => {
+    bindLikersTrigger(btn);
     btn.addEventListener('click', () => handleLikeToggle(btn, {
       onSuccess: (res) => {
         const target = readerState.endings.find(e => String(e.id) === String(btn.dataset.id));
@@ -1698,7 +1739,7 @@ async function handleEditEnding(endingId) {
   `;
 
   document.getElementById(`cancelEditEnding-${endingId}`)?.addEventListener('click', () => {
-    textEl.innerHTML = escapeHtml(ending.content);
+    renderContinuationsSection();
   });
 
   document.getElementById(`saveEditEnding-${endingId}`)?.addEventListener('click', async () => {
@@ -2300,7 +2341,9 @@ function bindReaderEvents() {
   }
 
   // Like Work Button (Short Story, Poem, or Original Unfinished Story)
-  document.getElementById('readerLikeWorkBtn')?.addEventListener('click', (e) => {
+  const readerLikeWorkBtn = document.getElementById('readerLikeWorkBtn');
+  bindLikersTrigger(readerLikeWorkBtn);
+  readerLikeWorkBtn?.addEventListener('click', (e) => {
     const btn = e.currentTarget;
     handleLikeToggle(btn, {
       onSuccess: (res) => {
@@ -2459,11 +2502,51 @@ function setupTouchSwipe() {
 }
 
 // React to login/logout state changes
-window.addEventListener('auth:change', () => {
+window.addEventListener('auth:change', async (e) => {
   const readingView = document.getElementById('readingView');
-  if (readingView && readingView.classList.contains('active') && readerState.writing) {
+  if (!readingView || !readingView.classList.contains('active') || !readerState.writing) return;
+
+  const user = e?.detail?.user ?? getCurrentUser();
+  if (!user) {
+    if (readerState.writing) readerState.writing.liked_by_me = false;
+    if (readerState.story) readerState.story.liked_by_me = false;
+    if (Array.isArray(readerState.endings)) {
+      readerState.endings.forEach((ending) => { ending.liked_by_me = false; });
+    }
     renderBookInterface();
+    return;
   }
+
+  const activeId = readerState.writing.id;
+  const wasUnfinished = readerState.isUnfinished;
+  try {
+    if (wasUnfinished && readerState.story) {
+      const [freshStory, freshEndings] = await Promise.all([
+        API.getStoryById(activeId),
+        API.getStoryEndings(activeId)
+      ]);
+      if (readerState.writing?.id !== activeId || readerState.isUnfinished !== wasUnfinished) return;
+      if (freshStory) {
+        readerState.story.likes_count = freshStory.likes_count;
+        readerState.story.liked_by_me = freshStory.liked_by_me;
+        readerState.writing.likes_count = freshStory.likes_count;
+        readerState.writing.liked_by_me = freshStory.liked_by_me;
+      }
+      if (Array.isArray(freshEndings)) {
+        readerState.endings = freshEndings;
+      }
+    } else {
+      const freshWriting = await API.getWritingById(activeId);
+      if (readerState.writing?.id !== activeId || readerState.isUnfinished !== wasUnfinished) return;
+      if (freshWriting) {
+        readerState.writing.likes_count = freshWriting.likes_count;
+        readerState.writing.liked_by_me = freshWriting.liked_by_me;
+      }
+    }
+  } catch {
+    // Fall back to re-rendering current state if refresh fails
+  }
+  renderBookInterface();
 });
 
 // React to global theme changes (e.g. from navbar toggle)
