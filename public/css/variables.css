@@ -96,48 +96,49 @@
 
 /* 🌙 Dark Theme (Candlelit Night Reading / Warm Charcoal) */
 :root[data-theme='dark'] {
-  /* Surrounding background canvas is distinctly darker than the reading page */
-  --bg-canvas: #12100E;
-  --bg-surface: #1B1715;
-  --bg-surface-elevated: #26211E;
-  --bg-subtle: #302A25;
-  --bg-glass: rgba(18, 16, 14, 0.88);
+  /* Deep warm ink canvas & layered reading-room surfaces */
+  --bg-canvas: #171513;
+  --bg-surface: #1D1917;
+  --bg-surface-elevated: #24201D;
+  --bg-subtle: #2C2521;
+  --bg-glass: rgba(29, 25, 23, 0.9);
 
-  --border-color: #352E28;
-  --border-subtle: #26211C;
-  --border-focus: #DE7E56;
+  --border-color: #322B26;
+  --border-subtle: #27211D;
+  --border-focus: #D99573;
 
-  /* Comfortable soft cream/off-white rather than harsh white */
-  --text-primary: #ECE5DC;
-  --text-secondary: #B2A599;
-  --text-muted: #82766B;
-  --text-inverse: #12100E;
+  /* Warm ivory & accessible muted greys (no harsh pure white) */
+  --text-primary: #E8DFD4;
+  --text-secondary: #C9C0B5;
+  --text-muted: #978C80;
+  --text-inverse: #171513;
 
-  --accent: #DE7E56;
-  --accent-hover: #E9916B;
-  --accent-subtle: #362118;
-  --accent-border: #5C3A2B;
+  --accent: #D99573;
+  --accent-hover: #E5A686;
+  --accent-secondary: #B8A18B;
+  --accent-subtle: rgba(217, 149, 115, 0.12);
+  --accent-border: rgba(217, 149, 115, 0.3);
 
-  --badge-story: #172418;
-  --badge-story-text: #8DC38C;
-  --badge-poem: #2B1B26;
-  --badge-poem-text: #DE8EB7;
-  --badge-couplet: #192430;
-  --badge-couplet-text: #92BBE0;
-  --badge-unfinished: #2E1F11;
-  --badge-unfinished-text: #F5AF67;
+  --badge-story: #1C271D;
+  --badge-story-text: #95C294;
+  --badge-poem: #2A1D26;
+  --badge-poem-text: #D697B7;
+  --badge-couplet: #1C2530;
+  --badge-couplet-text: #9ABBD9;
+  --badge-unfinished: #2D2116;
+  --badge-unfinished-text: #DFAA72;
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 4px 18px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.7);
-  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 18px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.65);
+  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.3);
 
-  /* Book Leaf specific tokens (Dark - Warm Charcoal Leaf, distinctly lighter than canvas) */
-  --bg-book-page: #221E1A;
-  --book-page-border: #3A322C;
-  --book-page-text: #ECE5DC;
-  --book-running-border: rgba(178, 165, 153, 0.2);
-  --book-author-card-bg: #26211E;
+  /* Book Leaf specific tokens (Dark - Warm Charcoal Leaf, distinctly above #171513 canvas) */
+  --bg-book-page: #221E1B;
+  --book-page-border: #342D28;
+  --book-page-text: #E8DFD4;
+  --book-running-border: rgba(201, 192, 181, 0.18);
+  --book-author-card-bg: #24201D;
 
   color-scheme: dark;
 }

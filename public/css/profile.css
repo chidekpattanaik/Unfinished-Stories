@@ -69,6 +69,11 @@
   flex-shrink: 0;
 }
 
+:root[data-theme='dark'] .writer-avatar-seal {
+  color: var(--text-inverse);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
 .writer-names-wrap {
   display: flex;
   flex-direction: column;
@@ -572,6 +577,10 @@
   justify-content: center;
   font-size: 1.1rem;
   font-weight: 700;
+}
+
+:root[data-theme='dark'] .friend-avatar {
+  color: var(--text-inverse);
 }
 
 .friend-username {

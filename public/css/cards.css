@@ -21,6 +21,11 @@
   box-shadow: var(--shadow-md);
 }
 
+:root[data-theme='dark'] .writing-card:hover {
+  background-color: var(--bg-surface-elevated);
+  border-color: #423832;
+}
+
 /* Card Header */
 .card-header {
   display: flex;

@@ -120,70 +120,70 @@
 
 .book-theme-dark .reader-top-bar,
 :root[data-theme='dark'] .reader-top-bar {
-  background-color: #1B1715;
-  border-color: #352E28;
+  background-color: #1D1917;
+  border-color: #342D28;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .book-theme-dark .reader-shelf-link,
 :root[data-theme='dark'] .reader-shelf-link {
-  color: #B2A599;
+  color: #C9C0B5;
 }
 
 .book-theme-dark .reader-shelf-link:hover,
 :root[data-theme='dark'] .reader-shelf-link:hover {
-  color: #DE7E56;
-  background-color: rgba(222, 126, 86, 0.15);
+  color: #D99573;
+  background-color: rgba(217, 149, 115, 0.15);
 }
 
 .book-theme-dark .reader-btn,
 :root[data-theme='dark'] .reader-btn {
-  background-color: #26211E;
-  color: #ECE5DC;
-  border-color: #352E28;
+  background-color: #24201D;
+  color: #E8DFD4;
+  border-color: #342D28;
 }
 
 .book-theme-dark .reader-btn:hover,
 :root[data-theme='dark'] .reader-btn:hover {
-  background-color: #302A25;
-  color: #FFFFFF;
-  border-color: #DE7E56;
+  background-color: #2C2521;
+  color: #E8DFD4;
+  border-color: #D99573;
 }
 
 .book-theme-dark .reader-btn.active,
 :root[data-theme='dark'] .reader-btn.active {
-  background-color: #DE7E56;
-  color: #FFFFFF;
-  border-color: #DE7E56;
+  background-color: #D99573;
+  color: #171513;
+  border-color: #D99573;
 }
 
 .book-theme-dark .reader-select,
 :root[data-theme='dark'] .reader-select {
-  background-color: #26211E;
-  color: #ECE5DC;
-  border-color: #352E28;
+  background-color: #24201D;
+  color: #E8DFD4;
+  border-color: #342D28;
 }
 
 .book-theme-dark .reader-select:hover,
 :root[data-theme='dark'] .reader-select:hover {
-  border-color: #DE7E56;
+  border-color: #D99573;
 }
 
 .book-theme-dark .reader-select:focus,
 :root[data-theme='dark'] .reader-select:focus {
-  border-color: #DE7E56;
-  box-shadow: 0 0 0 2px rgba(222, 126, 86, 0.25);
+  border-color: #D99573;
+  box-shadow: 0 0 0 2px rgba(217, 149, 115, 0.25);
 }
 
 .book-theme-dark .reader-select option,
 :root[data-theme='dark'] .reader-select option {
-  background-color: #26211E;
-  color: #ECE5DC;
+  background-color: #24201D;
+  color: #E8DFD4;
 }
 
 .book-theme-dark .reader-divider-vert,
 :root[data-theme='dark'] .reader-divider-vert {
-  background-color: #352E28;
+  background-color: #342D28;
 }
 
 /* --------------------------------------------------------------------------
@@ -255,17 +255,17 @@
 /* Dark Mode Side Navigation Arrows */
 .book-theme-dark .book-turn-arrow,
 :root[data-theme='dark'] .book-turn-arrow {
-  background-color: #1B1715;
-  border-color: #352E28;
-  color: #ECE5DC;
+  background-color: #1D1917;
+  border-color: #342D28;
+  color: #E8DFD4;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
 }
 
 .book-theme-dark .book-turn-arrow:hover:not(:disabled),
 :root[data-theme='dark'] .book-turn-arrow:hover:not(:disabled) {
-  background-color: #26211E;
-  border-color: #DE7E56;
-  color: #DE7E56;
+  background-color: #24201D;
+  border-color: #D99573;
+  color: #D99573;
 }
 
 /* --------------------------------------------------------------------------
@@ -307,12 +307,12 @@
 /* Dark Mode: Night Charcoal Page (Distinct from surrounding #12100E, avoid pure black) */
 .book-theme-dark .book-page,
 :root[data-theme='dark'] .book-page {
-  background-color: #1F1C19;
+  background-color: #221E1B;
   background-image: 
     radial-gradient(ellipse at 50% 0%, rgba(55, 48, 43, 0.45) 0%, transparent 80%),
     linear-gradient(to right, rgba(0, 0, 0, 0.3) 0px, transparent 18px);
-  color: #ECE5DC;
-  border: 1px solid #38312B;
+  color: #E8DFD4;
+  border: 1px solid #342D28;
   box-shadow: 
     0 20px 48px rgba(0, 0, 0, 0.65),
     0 4px 14px rgba(0, 0, 0, 0.45),
@@ -351,7 +351,7 @@
 
 .book-theme-dark .book-ribbon,
 :root[data-theme='dark'] .book-ribbon {
-  background: #DE7E56;
+  background: #D99573;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
   opacity: 0.95;
 }
@@ -499,7 +499,7 @@
 
 .book-theme-dark .book-running-title,
 :root[data-theme='dark'] .book-running-title {
-  color: #ECE5DC;
+  color: #E8DFD4;
 }
 
 .book-running-author {
@@ -510,7 +510,7 @@
 
 .book-theme-dark .book-running-author,
 :root[data-theme='dark'] .book-running-author {
-  color: #B2A599;
+  color: #C9C0B5;
 }
 
 /* Opening Page Header (Page 1) */
@@ -545,9 +545,9 @@
 
 .book-theme-dark .book-genre-badge,
 :root[data-theme='dark'] .book-genre-badge {
-  background-color: rgba(222, 126, 86, 0.18);
-  color: #DE7E56;
-  border: 1px solid rgba(222, 126, 86, 0.35);
+  background-color: rgba(217, 149, 115, 0.18);
+  color: #D99573;
+  border: 1px solid rgba(217, 149, 115, 0.35);
 }
 
 .book-theme-light .book-genre-badge.badge-unfinished {
@@ -575,7 +575,7 @@
 
 .book-theme-dark .book-title,
 :root[data-theme='dark'] .book-title {
-  color: #F8F4EF !important;
+  color: #E8DFD4 !important;
 }
 
 .book-author-line {
@@ -598,7 +598,7 @@
 
 .book-theme-dark .book-author-label,
 :root[data-theme='dark'] .book-author-label {
-  color: #B2A599;
+  color: #C9C0B5;
 }
 
 .book-author-btn {
@@ -624,13 +624,13 @@
 
 .book-theme-dark .book-author-btn,
 :root[data-theme='dark'] .book-author-btn {
-  color: #ECE5DC;
+  color: #E8DFD4;
 }
 
 .book-theme-dark .book-author-btn:hover,
 :root[data-theme='dark'] .book-author-btn:hover {
-  background-color: rgba(222, 126, 86, 0.15);
-  color: #DE7E56;
+  background-color: rgba(217, 149, 115, 0.15);
+  color: #D99573;
 }
 
 .book-author-avatar {
@@ -648,8 +648,8 @@
 
 .book-theme-dark .book-author-avatar,
 :root[data-theme='dark'] .book-author-avatar {
-  background: #DE7E56;
-  color: #FFFFFF;
+  background: #D99573;
+  color: #171513;
 }
 
 .book-meta-details {
@@ -660,7 +660,7 @@
 
 .book-theme-dark .book-meta-details,
 :root[data-theme='dark'] .book-meta-details {
-  color: #B2A599;
+  color: #C9C0B5;
   opacity: 1;
 }
 
@@ -688,7 +688,7 @@
 
 .book-theme-dark .book-fleuron,
 :root[data-theme='dark'] .book-fleuron {
-  color: #DE7E56;
+  color: #D99573;
   opacity: 0.8;
 }
 
@@ -726,12 +726,12 @@
 
 .book-theme-dark .story-page-content .story-section-heading,
 :root[data-theme='dark'] .story-page-content .story-section-heading {
-  color: #DE7E56;
+  color: #D99573;
 }
 
 .book-theme-dark .story-page-content p,
 :root[data-theme='dark'] .story-page-content p {
-  color: #ECE5DC;
+  color: #E8DFD4;
 }
 
 /* Classical opening drop cap on Page 1 */
@@ -748,7 +748,7 @@
 
 .book-theme-dark .story-page-content.page-first p:first-of-type::first-letter,
 :root[data-theme='dark'] .story-page-content.page-first p:first-of-type::first-letter {
-  color: #DE7E56;
+  color: #D99573;
 }
 
 /* --------------------------------------------------------------------------
@@ -778,8 +778,8 @@
 
 .book-theme-dark .poem-stanza,
 :root[data-theme='dark'] .poem-stanza {
-  border-left-color: rgba(222, 126, 86, 0.5);
-  color: #ECE5DC;
+  border-left-color: rgba(217, 149, 115, 0.5);
+  color: #E8DFD4;
 }
 
 .poem-stanza:last-child {
@@ -810,7 +810,7 @@
 
 .book-theme-dark .book-colophon-fin,
 :root[data-theme='dark'] .book-colophon-fin {
-  color: #DE7E56;
+  color: #D99573;
   opacity: 0.85;
 }
 
@@ -829,28 +829,28 @@
 
 .book-theme-dark .book-author-card,
 :root[data-theme='dark'] .book-author-card {
-  background-color: #26211E;
-  border: 1px solid #352E28;
-  color: #ECE5DC;
+  background-color: #24201D;
+  border: 1px solid #342D28;
+  color: #E8DFD4;
 }
 
 .book-theme-dark .book-author-card div,
 :root[data-theme='dark'] .book-author-card div {
-  color: #ECE5DC;
+  color: #E8DFD4;
 }
 
 .book-theme-dark .book-author-card .btn-outline,
 :root[data-theme='dark'] .book-author-card .btn-outline {
-  background-color: #1B1715;
-  border-color: #352E28;
-  color: #ECE5DC;
+  background-color: #1D1917;
+  border-color: #342D28;
+  color: #E8DFD4;
 }
 
 .book-theme-dark .book-author-card .btn-outline:hover,
 :root[data-theme='dark'] .book-author-card .btn-outline:hover {
   background-color: #302A25;
-  border-color: #DE7E56;
-  color: #DE7E56;
+  border-color: #D99573;
+  color: #D99573;
 }
 
 /* --------------------------------------------------------------------------
@@ -886,7 +886,7 @@
 
 .book-theme-dark .book-progress-bar,
 :root[data-theme='dark'] .book-progress-bar {
-  background-color: #DE7E56;
+  background-color: #D99573;
 }
 
 .book-page-number {
@@ -899,7 +899,7 @@
 
 .book-theme-dark .book-page-number,
 :root[data-theme='dark'] .book-page-number {
-  color: #B2A599;
+  color: #C9C0B5;
   opacity: 1;
 }
 
@@ -935,17 +935,17 @@
 
 .book-theme-dark .book-nav-btn,
 :root[data-theme='dark'] .book-nav-btn {
-  background-color: #1B1715;
-  border-color: #352E28;
-  color: #ECE5DC;
+  background-color: #1D1917;
+  border-color: #342D28;
+  color: #E8DFD4;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
 
 .book-theme-dark .book-nav-btn:hover:not(:disabled),
 :root[data-theme='dark'] .book-nav-btn:hover:not(:disabled) {
-  background-color: #26211E;
-  border-color: #DE7E56;
-  color: #DE7E56;
+  background-color: #24201D;
+  border-color: #D99573;
+  color: #D99573;
 }
 
 .book-nav-btn:hover:not(:disabled) {
@@ -1094,8 +1094,8 @@
 
 .book-theme-dark .continuation-callout,
 :root[data-theme='dark'] .continuation-callout {
-  background-color: rgba(222, 126, 86, 0.08);
-  border-color: rgba(222, 126, 86, 0.35);
+  background-color: rgba(217, 149, 115, 0.08);
+  border-color: rgba(217, 149, 115, 0.35);
 }
 
 .continuation-question {
@@ -1108,7 +1108,7 @@
 
 .book-theme-dark .continuation-question,
 :root[data-theme='dark'] .continuation-question {
-  color: #F8F4EF;
+  color: #E8DFD4;
 }
 
 .continuation-prompt {
@@ -1121,7 +1121,7 @@
 
 .book-theme-dark .continuation-prompt,
 :root[data-theme='dark'] .continuation-prompt {
-  color: #B2A599;
+  color: #C9C0B5;
 }
 
 .continuation-cta-btn {
@@ -1154,7 +1154,7 @@
 
 .book-theme-dark .continuation-editor-card,
 :root[data-theme='dark'] .continuation-editor-card {
-  background-color: #1B1715;
+  background-color: #1D1917;
   border-color: #5C3A2B;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
 }
@@ -1169,7 +1169,7 @@
 
 .book-theme-dark .continuation-editor-title,
 :root[data-theme='dark'] .continuation-editor-title {
-  color: #ECE5DC;
+  color: #E8DFD4;
 }
 
 .continuation-editor-subtitle {
@@ -1180,7 +1180,7 @@
 
 .book-theme-dark .continuation-editor-subtitle,
 :root[data-theme='dark'] .continuation-editor-subtitle {
-  color: #B2A599;
+  color: #C9C0B5;
 }
 
 .continuation-textarea {
@@ -1207,15 +1207,15 @@
 
 .book-theme-dark .continuation-textarea,
 :root[data-theme='dark'] .continuation-textarea {
-  background-color: #26211E;
-  color: #ECE5DC;
-  border-color: #352E28;
+  background-color: #24201D;
+  color: #E8DFD4;
+  border-color: #342D28;
 }
 
 .book-theme-dark .continuation-textarea:focus,
 :root[data-theme='dark'] .continuation-textarea:focus {
-  border-color: #DE7E56;
-  box-shadow: 0 0 0 3px rgba(222, 126, 86, 0.25);
+  border-color: #D99573;
+  box-shadow: 0 0 0 3px rgba(217, 149, 115, 0.25);
 }
 
 .continuation-editor-actions {
@@ -1236,7 +1236,7 @@
 
 .book-theme-dark .continuations-section,
 :root[data-theme='dark'] .continuations-section {
-  border-top-color: #352E28;
+  border-top-color: #342D28;
 }
 
 .continuations-header-bar {
@@ -1258,7 +1258,7 @@
 
 .book-theme-dark .continuations-heading,
 :root[data-theme='dark'] .continuations-heading {
-  color: #F8F4EF;
+  color: #E8DFD4;
 }
 
 .continuations-subheading {
@@ -1268,7 +1268,7 @@
 
 .book-theme-dark .continuations-subheading,
 :root[data-theme='dark'] .continuations-subheading {
-  color: #B2A599;
+  color: #C9C0B5;
 }
 
 /* Individual Possible Future Card */
@@ -1295,14 +1295,14 @@
 
 .book-theme-dark .continuation-card,
 :root[data-theme='dark'] .continuation-card {
-  background-color: #1B1715;
-  border-color: #352E28;
+  background-color: #1D1917;
+  border-color: #342D28;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
 }
 
 .book-theme-dark .continuation-card:hover,
 :root[data-theme='dark'] .continuation-card:hover {
-  border-color: #DE7E56;
+  border-color: #D99573;
 }
 
 .continuation-card-header {
@@ -1357,7 +1357,7 @@
 
 .book-theme-dark .attr-divider-arrow,
 :root[data-theme='dark'] .attr-divider-arrow {
-  color: #DE7E56;
+  color: #D99573;
 }
 
 .continuation-attribution-bar .author-pill {
@@ -1369,15 +1369,15 @@
 
 .book-theme-dark .continuation-attribution-bar .author-pill,
 :root[data-theme='dark'] .continuation-attribution-bar .author-pill {
-  background-color: #26211E;
-  border: 1px solid #352E28;
-  color: #ECE5DC;
+  background-color: #24201D;
+  border: 1px solid #342D28;
+  color: #E8DFD4;
 }
 
 .book-theme-dark .continuation-attribution-bar .author-pill:hover,
 :root[data-theme='dark'] .continuation-attribution-bar .author-pill:hover {
-  border-color: #DE7E56;
-  color: #DE7E56;
+  border-color: #D99573;
+  color: #D99573;
 }
 
 .author-pill-continued {
@@ -1388,9 +1388,9 @@
 
 .book-theme-dark .author-pill-continued,
 :root[data-theme='dark'] .author-pill-continued {
-  background-color: rgba(222, 126, 86, 0.15);
-  border-color: rgba(222, 126, 86, 0.4);
-  color: #DE7E56;
+  background-color: rgba(217, 149, 115, 0.15);
+  border-color: rgba(217, 149, 115, 0.4);
+  color: #D99573;
 }
 
 .continuation-badge-pill {
@@ -1406,9 +1406,9 @@
 
 .book-theme-dark .continuation-badge-pill,
 :root[data-theme='dark'] .continuation-badge-pill {
-  background-color: #26211E;
-  color: #B2A599;
-  border-color: #352E28;
+  background-color: #24201D;
+  color: #C9C0B5;
+  border-color: #342D28;
 }
 
 .continuation-body-text {
@@ -1423,7 +1423,7 @@
 
 .book-theme-dark .continuation-body-text,
 :root[data-theme='dark'] .continuation-body-text {
-  color: #ECE5DC;
+  color: #E8DFD4;
 }
 
 .continuation-footer-bar {
@@ -1448,48 +1448,48 @@
 
 .book-theme-dark .continuation-footer-bar .btn-outline,
 :root[data-theme='dark'] .continuation-footer-bar .btn-outline {
-  background-color: #26211E;
-  border-color: #352E28;
-  color: #ECE5DC;
+  background-color: #24201D;
+  border-color: #342D28;
+  color: #E8DFD4;
 }
 
 .book-theme-dark .continuation-footer-bar .btn-outline:hover,
 :root[data-theme='dark'] .continuation-footer-bar .btn-outline:hover {
   background-color: #302A25;
-  border-color: #DE7E56;
-  color: #DE7E56;
+  border-color: #D99573;
+  color: #D99573;
 }
 
 /* Stopping marker on final page */
 .book-theme-dark .stopping-rule,
 :root[data-theme='dark'] .stopping-rule {
-  background-color: #352E28;
+  background-color: #342D28;
   opacity: 1;
 }
 
 .book-theme-dark .stopping-text,
 :root[data-theme='dark'] .stopping-text {
-  color: #DE7E56;
+  color: #D99573;
 }
 
 /* Empty states inside reading view */
 .book-theme-dark .empty-state,
 :root[data-theme='dark'] #readingView .empty-state {
-  background-color: #1B1715 !important;
-  border-color: #352E28 !important;
-  color: #ECE5DC;
+  background-color: #1D1917 !important;
+  border-color: #342D28 !important;
+  color: #E8DFD4;
 }
 
 .book-theme-dark .empty-state h3,
 .book-theme-dark .empty-state h4,
 :root[data-theme='dark'] #readingView .empty-state h3,
 :root[data-theme='dark'] #readingView .empty-state h4 {
-  color: #ECE5DC !important;
+  color: #E8DFD4 !important;
 }
 
 .book-theme-dark .empty-state p,
 :root[data-theme='dark'] #readingView .empty-state p {
-  color: #B2A599 !important;
+  color: #C9C0B5 !important;
 }
 
 /* ==========================================================================
@@ -1527,7 +1527,7 @@
 
 .book-theme-dark .btn-like-continuation,
 :root[data-theme='dark'] .btn-like-continuation {
-  border-color: #352E28;
+  border-color: #342D28;
   color: #82766B;
 }
 
@@ -1624,8 +1624,8 @@
     transparent 31px,
     rgba(236, 229, 220, 0.06) 32px
   );
-  border-color: #352e28;
-  border-left-color: rgba(222, 126, 86, 0.55);
+  border-color: #342D28;
+  border-left-color: rgba(217, 149, 115, 0.55);
 }
 
 .continuation-notebook-header {
@@ -1643,7 +1643,7 @@
 
 .book-theme-dark .continuation-notebook-header,
 :root[data-theme='dark'] .continuation-notebook-header {
-  border-bottom-color: #352e28;
+  border-bottom-color: #342D28;
   color: #9b8e82;
 }
 
@@ -1654,7 +1654,7 @@
 
 .book-theme-dark .notebook-page-indicator,
 :root[data-theme='dark'] .notebook-page-indicator {
-  color: #de7e56;
+  color: #D99573;
 }
 
 .continuation-notebook-sheet {
@@ -1678,7 +1678,7 @@
 
 .book-theme-dark .continuation-notebook-para,
 :root[data-theme='dark'] .continuation-notebook-para {
-  color: #ece5dc;
+  color: #E8DFD4;
 }
 
 .continuation-notebook-controls {
@@ -1694,7 +1694,7 @@
 
 .book-theme-dark .continuation-notebook-controls,
 :root[data-theme='dark'] .continuation-notebook-controls {
-  border-top-color: #352e28;
+  border-top-color: #342D28;
 }
 
 .notebook-nav-btn {
@@ -1727,13 +1727,13 @@
 :root[data-theme='dark'] .notebook-nav-btn {
   background-color: #2a2420;
   border-color: #3a322b;
-  color: #ece5dc;
+  color: #E8DFD4;
 }
 
 .book-theme-dark .notebook-nav-btn:hover:not(:disabled),
 :root[data-theme='dark'] .notebook-nav-btn:hover:not(:disabled) {
-  border-color: #de7e56;
-  color: #de7e56;
+  border-color: #D99573;
+  color: #D99573;
 }
 
 .notebook-keyboard-hint {
