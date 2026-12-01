@@ -437,13 +437,14 @@ export async function openCoupletFolio(id) {
   const footerEl = document.getElementById('readerFooter');
   if (!modal || !titleEl || !bodyEl || !footerEl) return;
 
+  modal.classList.add('modal-couplet-folio');
   titleEl.textContent = 'Couplet Folio';
   bodyEl.innerHTML = `
-    <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); font-family: var(--font-serif); font-style: italic;">
+    <div class="couplet-folio-loading">
       Opening couplet…
     </div>
   `;
-  footerEl.innerHTML = `<button type="button" class="btn btn-secondary btn-sm" id="coupletFolioCloseBtn">Close</button>`;
+  footerEl.innerHTML = `<button type="button" class="reader-btn" id="coupletFolioCloseBtn">Close</button>`;
   document.getElementById('coupletFolioCloseBtn')?.addEventListener('click', () => modal.classList.remove('open'));
   modal.classList.add('open');
 
@@ -470,22 +471,24 @@ export async function openCoupletFolio(id) {
 
     bodyEl.innerHTML = `
       <div class="couplet-folio-view">
-        <div class="couplet-folio-ornament">❦</div>
-        <div style="margin-bottom: 1rem;">
-          <span class="badge badge-couplet">✨ Two-Line Couplet</span>
+        <div class="book-spine-gutter" aria-hidden="true"></div>
+        <div class="book-ribbon couplet-folio-ribbon" aria-hidden="true"></div>
+        <div class="couplet-folio-header">
+          <span class="book-genre-badge couplet-folio-badge">Two-Line Couplet</span>
+          ${hasTitle ? `<h2 class="couplet-folio-title" dir="auto">${escapeHtml(writing.title)}</h2>` : ''}
         </div>
-        ${hasTitle ? `<h2 class="couplet-folio-title">${escapeHtml(writing.title)}</h2>` : ''}
         <div class="couplet-folio-lines">
-          <div class="couplet-folio-line couplet-folio-line-first">${escapeHtml(line1)}</div>
-          <div class="couplet-folio-line couplet-folio-line-second">${escapeHtml(line2)}</div>
+          <div class="couplet-folio-line couplet-folio-line-first" dir="auto">${escapeHtml(line1)}</div>
+          <div class="couplet-folio-line couplet-folio-line-second" dir="auto">${escapeHtml(line2)}</div>
         </div>
+        <div class="couplet-folio-divider" aria-hidden="true"><span>❦</span></div>
         <div class="couplet-folio-meta">
-          <button type="button" class="author-pill" data-writer="${escapeHtml(writing.author_username)}" title="View writer's profile">
-            <span class="author-avatar">${writing.author_username.charAt(0).toUpperCase()}</span>
+          <button type="button" class="book-author-btn couplet-folio-author-btn" data-writer="${escapeHtml(writing.author_username)}" title="View ${escapeHtml(writing.author_username)}'s profile">
+            <span class="book-author-avatar">${escapeHtml(writing.author_username.charAt(0).toUpperCase())}</span>
             <span>@${escapeHtml(writing.author_username)}</span>
           </button>
-          <span>•</span>
-          <span>${dateFormatted}</span>
+          <span class="couplet-folio-meta-sep" aria-hidden="true">•</span>
+          <span class="couplet-folio-date">${dateFormatted}</span>
         </div>
       </div>
     `;
@@ -494,35 +497,39 @@ export async function openCoupletFolio(id) {
     const coupletLiked = Boolean(writing.liked_by_me);
 
     footerEl.innerHTML = `
-      <button
-        type="button"
-        class="btn-like-continuation${coupletLiked ? ' liked' : ''}"
-        id="coupletFolioLikeBtn"
-        data-content-type="writing"
-        data-id="${writing.id}"
-        data-liked="${coupletLiked ? '1' : '0'}"
-        aria-pressed="${coupletLiked ? 'true' : 'false'}"
-        title="${coupletLiked ? 'Unlike this couplet' : 'Like this couplet'}"
-        aria-label="${coupletLiked ? 'Unlike' : 'Like'} couplet"
-      >
-        <span class="like-heart" aria-hidden="true">${coupletLiked ? '♥' : '♡'}</span>
-        <span
-          class="like-count"
-          data-action="view-likers"
+      <div class="couplet-folio-actions-left">
+        <button
+          type="button"
+          class="btn-like-continuation${coupletLiked ? ' liked' : ''}"
+          id="coupletFolioLikeBtn"
           data-content-type="writing"
           data-id="${writing.id}"
-          role="button"
-          tabindex="0"
-          title="View who liked this"
-        >${coupletLikesCount}</span>
-      </button>
-      <button type="button" class="btn btn-outline btn-sm" id="coupletFolioCopyBtn">📋 Copy</button>
-      <button type="button" class="btn btn-outline btn-sm" id="coupletFolioShareBtn">🔗 Share</button>
-      ${isOwner ? `
-        <button type="button" class="btn btn-outline btn-sm" id="coupletFolioEditBtn">✏️ Edit</button>
-        <button type="button" class="btn btn-outline btn-sm" id="coupletFolioDeleteBtn" style="color: #c0392b; border-color: rgba(192,57,43,0.3);">🗑️ Delete</button>
-      ` : ''}
-      <button type="button" class="btn btn-secondary btn-sm" id="coupletFolioCloseBtn">Close</button>
+          data-liked="${coupletLiked ? '1' : '0'}"
+          aria-pressed="${coupletLiked ? 'true' : 'false'}"
+          title="${coupletLiked ? 'Unlike this couplet' : 'Like this couplet'}"
+          aria-label="${coupletLiked ? 'Unlike' : 'Like'} couplet"
+        >
+          <span class="like-heart" aria-hidden="true">${coupletLiked ? '♥' : '♡'}</span>
+          <span
+            class="like-count"
+            data-action="view-likers"
+            data-content-type="writing"
+            data-id="${writing.id}"
+            role="button"
+            tabindex="0"
+            title="View who liked this"
+          >${coupletLikesCount}</span>
+        </button>
+        <button type="button" class="reader-btn" id="coupletFolioCopyBtn" title="Copy couplet">📋 Copy</button>
+        <button type="button" class="reader-btn" id="coupletFolioShareBtn" title="Share couplet">🔗 Share</button>
+      </div>
+      <div class="couplet-folio-actions-right">
+        ${isOwner ? `
+          <button type="button" class="reader-btn couplet-folio-edit-btn" id="coupletFolioEditBtn">✏️ Edit</button>
+          <button type="button" class="reader-btn couplet-folio-delete-btn" id="coupletFolioDeleteBtn">🗑️ Delete</button>
+        ` : ''}
+        <button type="button" class="reader-btn couplet-folio-close-action" id="coupletFolioCloseBtn">Close</button>
+      </div>
     `;
 
     const coupletLikeBtn = document.getElementById('coupletFolioLikeBtn');
