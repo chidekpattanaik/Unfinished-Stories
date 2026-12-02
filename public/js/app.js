@@ -474,14 +474,14 @@ export async function openCoupletFolio(id) {
         <div class="book-spine-gutter" aria-hidden="true"></div>
         <div class="book-ribbon couplet-folio-ribbon" aria-hidden="true"></div>
         <div class="couplet-folio-header">
-          <span class="book-genre-badge couplet-folio-badge">Two-Line Couplet</span>
+          <span class="book-genre-badge couplet-folio-badge">✦ Two-Line Couplet</span>
           ${hasTitle ? `<h2 class="couplet-folio-title" dir="auto">${escapeHtml(writing.title)}</h2>` : ''}
+          <span class="book-fleuron couplet-folio-fleuron" aria-hidden="true">❧</span>
         </div>
         <div class="couplet-folio-lines">
           <div class="couplet-folio-line couplet-folio-line-first" dir="auto">${escapeHtml(line1)}</div>
           <div class="couplet-folio-line couplet-folio-line-second" dir="auto">${escapeHtml(line2)}</div>
         </div>
-        <div class="couplet-folio-divider" aria-hidden="true"><span>❦</span></div>
         <div class="couplet-folio-meta">
           <button type="button" class="book-author-btn couplet-folio-author-btn" data-writer="${escapeHtml(writing.author_username)}" title="View ${escapeHtml(writing.author_username)}'s profile">
             <span class="book-author-avatar">${escapeHtml(writing.author_username.charAt(0).toUpperCase())}</span>

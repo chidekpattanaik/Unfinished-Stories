@@ -115,20 +115,27 @@
 
 .couplet-title-optional {
   font-family: var(--font-serif);
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   margin-bottom: var(--space-2);
+  line-height: 1.35;
   overflow-wrap: break-word;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.couplet-title-optional:hover {
+  color: var(--accent);
 }
 
 .couplet-stanza {
   position: relative;
   margin: var(--space-1) 0 var(--space-5);
-  padding: var(--space-4) var(--space-4) var(--space-4) 1rem;
-  background-color: var(--bg-surface-elevated);
-  border-left: 2px solid var(--badge-couplet-text);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  background: transparent;
+  border-left: 2px solid var(--accent-border);
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -155,7 +162,7 @@
 
 @media (max-width: 420px) {
   .couplet-stanza {
-    padding: var(--space-3) var(--space-3) var(--space-3) 0.8rem;
+    padding: var(--space-1) 0 var(--space-1) 0.75rem;
   }
 
   .couplet-line {

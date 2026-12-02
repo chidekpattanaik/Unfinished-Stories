@@ -237,7 +237,6 @@
   position: relative;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-left: 3px solid var(--badge-couplet-text);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
   display: flex;

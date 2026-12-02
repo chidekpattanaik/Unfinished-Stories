@@ -777,12 +777,12 @@
 .modal-backdrop.modal-couplet-folio .modal-dialog {
   position: relative;
   max-width: 700px;
-  background-color: #FAF6EF;
+  background-color: var(--bg-book-page);
   background-image:
     radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.6) 0%, transparent 80%),
     linear-gradient(to right, rgba(0, 0, 0, 0.04) 0px, transparent 18px);
-  color: #2B241E;
-  border: 1px solid #E6DCD1;
+  color: var(--book-page-text);
+  border: 1px solid var(--book-page-border);
   border-radius: var(--radius-lg);
   box-shadow:
     0 20px 44px rgba(24, 19, 15, 0.22),
@@ -956,33 +956,9 @@
   color: #CFC5BA;
 }
 
-.couplet-folio-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  max-width: 220px;
-  margin: 0 auto 1.1rem;
-  color: var(--accent);
-  opacity: 0.7;
-  font-size: 0.95rem;
-}
-
-.couplet-folio-divider::before,
-.couplet-folio-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background-color: rgba(150, 137, 124, 0.32);
-}
-
-:root[data-theme='dark'] .couplet-folio-divider {
-  color: var(--accent-secondary);
-}
-
-:root[data-theme='dark'] .couplet-folio-divider::before,
-:root[data-theme='dark'] .couplet-folio-divider::after {
-  background-color: rgba(232, 223, 212, 0.14);
+.couplet-folio-fleuron {
+  margin: 0.75rem auto 0;
+  font-size: 1.2rem;
 }
 
 .couplet-folio-meta {
@@ -991,8 +967,10 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.35rem 0.65rem;
-  padding-top: 0;
-  border-top: none;
+  max-width: 420px;
+  margin: 0 auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--book-running-border);
   font-family: var(--font-sans);
   font-size: 0.85rem;
   color: #7A6E63;
