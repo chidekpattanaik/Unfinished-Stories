@@ -2,7 +2,7 @@
  * Main Application Orchestrator
  */
 import { API } from './api.js';
-import { initTheme } from './theme.js';
+import { initTheme, applyTheme } from './theme.js';
 import { initAuth, getCurrentUser, openAuthModal, showToast } from './auth.js';
 import {
   renderShortStoryCard,
@@ -32,6 +32,8 @@ let cachedPoems = [];
 let cachedCouplets = [];
 let cachedUnfinished = [];
 let homeLoadedOnce = false;
+let activeCoupletFolioId = null;
+let coupletFolioLoadSeq = 0;
 
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Initialize Theme & Auth
@@ -428,34 +430,58 @@ async function loadCoupletsPage() {
 }
 
 /**
- * Open a lightweight Couplet Folio modal without invoking the long-form book reader
+ * Open a Couplet Folio inside the shared literary #readingView reader
+ * so Prose, Poetry, and Couplets share one cohesive reading experience.
  */
 export async function openCoupletFolio(id) {
-  const modal = document.getElementById('readerModal');
-  const titleEl = document.getElementById('readerTitle');
-  const bodyEl = document.getElementById('readerBody');
-  const footerEl = document.getElementById('readerFooter');
-  if (!modal || !titleEl || !bodyEl || !footerEl) return;
+  const container = document.getElementById('readingPageContent');
+  if (!container) return;
 
-  modal.classList.add('modal-couplet-folio');
-  titleEl.textContent = 'Couplet Folio';
-  bodyEl.innerHTML = `
-    <div class="couplet-folio-loading">
-      Opening couplet…
+  document.getElementById('readerModal')?.classList.remove('open');
+  activeCoupletFolioId = String(id);
+  const seq = ++coupletFolioLoadSeq;
+
+  switchView('readingView');
+
+  const getActiveTheme = () => (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  const currentTheme = getActiveTheme();
+
+  container.innerHTML = `
+    <div class="reader-viewport book-theme-${currentTheme}" id="readerViewport">
+      <nav class="reader-top-bar" aria-label="Reading Controls">
+        <a href="#couplets" class="reader-shelf-link" id="readerBackLink">
+          <span>← Back to Couplets</span>
+        </a>
+      </nav>
+      <div class="book-reader density-compact book-font-times" id="bookReaderStand">
+        <article class="book-page couplet-book-page" role="region" aria-label="Couplet Folio">
+          <div class="book-spine-gutter" aria-hidden="true"></div>
+          <div class="book-ribbon" aria-hidden="true"></div>
+          <main class="book-page-body couplet-book-body">
+            <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); font-family: var(--font-serif); font-style: italic;">
+              Opening couplet…
+            </div>
+          </main>
+        </article>
+      </div>
     </div>
   `;
-  footerEl.innerHTML = `<button type="button" class="reader-btn" id="coupletFolioCloseBtn">Close</button>`;
-  document.getElementById('coupletFolioCloseBtn')?.addEventListener('click', () => modal.classList.remove('open'));
-  modal.classList.add('open');
 
   try {
     const writing = await API.getWritingById(id);
+    if (seq !== coupletFolioLoadSeq) return;
+
     if (!writing || writing.type !== 'couplet') {
-      bodyEl.innerHTML = `
-        <div class="empty-state">
-          <span class="empty-icon">✨</span>
-          <h3>Couplet Not Found</h3>
-          <p>This couplet may have been removed by its author.</p>
+      container.innerHTML = `
+        <div class="reader-viewport book-theme-${getActiveTheme()}" id="readerViewport">
+          <nav class="reader-top-bar" aria-label="Reading Controls">
+            <a href="#couplets" class="reader-shelf-link" id="readerBackLink"><span>← Back to Couplets</span></a>
+          </nav>
+          <div class="empty-state">
+            <span class="empty-icon">✨</span>
+            <h3>Couplet Not Found</h3>
+            <p>This couplet may have been removed by its author.</p>
+          </div>
         </div>
       `;
       return;
@@ -466,79 +492,113 @@ export async function openCoupletFolio(id) {
     const dateFormatted = formatDate(writing.created_at);
     const currentUser = getCurrentUser();
     const isOwner = Boolean(currentUser && (currentUser.id === writing.user_id || currentUser.username === writing.author_username));
-
-    titleEl.textContent = hasTitle ? writing.title : 'Couplet Folio';
-
-    bodyEl.innerHTML = `
-      <div class="couplet-folio-view">
-        <div class="book-spine-gutter" aria-hidden="true"></div>
-        <div class="book-ribbon couplet-folio-ribbon" aria-hidden="true"></div>
-        <div class="couplet-folio-header">
-          <span class="book-genre-badge couplet-folio-badge">✦ Two-Line Couplet</span>
-          ${hasTitle ? `<h2 class="couplet-folio-title" dir="auto">${escapeHtml(writing.title)}</h2>` : ''}
-          <span class="book-fleuron couplet-folio-fleuron" aria-hidden="true">❧</span>
-        </div>
-        <div class="couplet-folio-lines">
-          <div class="couplet-folio-line couplet-folio-line-first" dir="auto">${escapeHtml(line1)}</div>
-          <div class="couplet-folio-line couplet-folio-line-second" dir="auto">${escapeHtml(line2)}</div>
-        </div>
-        <div class="couplet-folio-meta">
-          <button type="button" class="book-author-btn couplet-folio-author-btn" data-writer="${escapeHtml(writing.author_username)}" title="View ${escapeHtml(writing.author_username)}'s profile">
-            <span class="book-author-avatar">${escapeHtml(writing.author_username.charAt(0).toUpperCase())}</span>
-            <span>@${escapeHtml(writing.author_username)}</span>
-          </button>
-          <span class="couplet-folio-meta-sep" aria-hidden="true">•</span>
-          <span class="couplet-folio-date">${dateFormatted}</span>
-        </div>
-      </div>
-    `;
-
     const coupletLikesCount = Number(writing.likes_count) || 0;
     const coupletLiked = Boolean(writing.liked_by_me);
+    const activeTheme = getActiveTheme();
 
-    footerEl.innerHTML = `
-      <div class="couplet-folio-actions-left">
-        <button
-          type="button"
-          class="btn-like-continuation${coupletLiked ? ' liked' : ''}"
-          id="coupletFolioLikeBtn"
-          data-content-type="writing"
-          data-id="${writing.id}"
-          data-liked="${coupletLiked ? '1' : '0'}"
-          aria-pressed="${coupletLiked ? 'true' : 'false'}"
-          title="${coupletLiked ? 'Unlike this couplet' : 'Like this couplet'}"
-          aria-label="${coupletLiked ? 'Unlike' : 'Like'} couplet"
-        >
-          <span class="like-heart" aria-hidden="true">${coupletLiked ? '♥' : '♡'}</span>
-          <span
-            class="like-count"
-            data-action="view-likers"
-            data-content-type="writing"
-            data-id="${writing.id}"
-            role="button"
-            tabindex="0"
-            title="View who liked this"
-          >${coupletLikesCount}</span>
-        </button>
-        <button type="button" class="reader-btn" id="coupletFolioCopyBtn" title="Copy couplet">📋 Copy</button>
-        <button type="button" class="reader-btn" id="coupletFolioShareBtn" title="Share couplet">🔗 Share</button>
-      </div>
-      <div class="couplet-folio-actions-right">
-        ${isOwner ? `
-          <button type="button" class="reader-btn couplet-folio-edit-btn" id="coupletFolioEditBtn">✏️ Edit</button>
-          <button type="button" class="reader-btn couplet-folio-delete-btn" id="coupletFolioDeleteBtn">🗑️ Delete</button>
-        ` : ''}
-        <button type="button" class="reader-btn couplet-folio-close-action" id="coupletFolioCloseBtn">Close</button>
+    container.innerHTML = `
+      <div class="reader-viewport book-theme-${activeTheme}" id="readerViewport">
+        <nav class="reader-top-bar" aria-label="Reading Controls">
+          <a href="#couplets" class="reader-shelf-link" id="readerBackLink">
+            <span>← Back to Couplets</span>
+          </a>
+
+          <div class="reader-controls-cluster">
+            <button id="coupletFolioThemeToggle" type="button" class="reader-btn" title="${activeTheme === 'light' ? 'Switch to Night Charcoal reading mode' : 'Switch to Warm Paper reading mode'}">
+              ${activeTheme === 'light' ? '🌙 Night Mode' : '☀️ Paper Mode'}
+            </button>
+
+            <button
+              type="button"
+              class="btn-like-continuation reader-like-btn${coupletLiked ? ' liked' : ''}"
+              id="coupletFolioLikeBtn"
+              data-content-type="writing"
+              data-id="${writing.id}"
+              data-liked="${coupletLiked ? '1' : '0'}"
+              aria-pressed="${coupletLiked ? 'true' : 'false'}"
+              title="${coupletLiked ? 'Unlike this couplet' : 'Like this couplet'}"
+              aria-label="${coupletLiked ? 'Unlike' : 'Like'} couplet"
+            >
+              <span class="like-heart" aria-hidden="true">${coupletLiked ? '♥' : '♡'}</span>
+              <span
+                class="like-count"
+                data-action="view-likers"
+                data-content-type="writing"
+                data-id="${writing.id}"
+                role="button"
+                tabindex="0"
+                title="View who liked this"
+              >${coupletLikesCount}</span>
+            </button>
+
+            <button type="button" class="reader-btn" id="coupletFolioCopyBtn" title="Copy couplet">
+              <span>📋 Copy</span>
+            </button>
+            <button type="button" class="reader-btn" id="coupletFolioShareBtn" title="Share this couplet">
+              <span>🔗 Share</span>
+            </button>
+
+            ${isOwner ? `
+              <div class="reader-divider-vert"></div>
+              <button type="button" class="reader-btn" id="coupletFolioEditBtn" title="Edit this couplet" style="color: var(--accent); font-weight: 600;">
+                <span>✏️ Edit</span>
+              </button>
+              <button type="button" class="reader-btn" id="coupletFolioDeleteBtn" title="Delete this couplet" style="color: #c0392b;">
+                <span>🗑️ Delete</span>
+              </button>
+            ` : ''}
+          </div>
+        </nav>
+
+        <div class="book-reader density-compact book-font-times" id="bookReaderStand">
+          <article class="book-page couplet-book-page" role="region" aria-label="Couplet Folio">
+            <div class="book-spine-gutter" aria-hidden="true"></div>
+            <div class="book-ribbon" aria-hidden="true"></div>
+
+            <header>
+              <div class="book-cover-header couplet-cover-header">
+                <span class="book-genre-badge">✦ Two-Line Couplet</span>
+                ${hasTitle ? `<h1 class="book-title couplet-book-title" dir="auto">${escapeHtml(writing.title)}</h1>` : ''}
+                <div class="book-author-line">
+                  <span class="book-author-label">Penned by:</span>
+                  <button type="button" class="book-author-btn" data-writer="${escapeHtml(writing.author_username)}" title="View ${escapeHtml(writing.author_username)}'s profile">
+                    <span class="book-author-avatar">${escapeHtml(writing.author_username.charAt(0).toUpperCase())}</span>
+                    <span>@${escapeHtml(writing.author_username)}</span>
+                  </button>
+                  <span class="book-meta-details">• ${dateFormatted}</span>
+                </div>
+                <span class="book-fleuron" aria-hidden="true">❧</span>
+              </div>
+            </header>
+
+            <main class="book-page-body couplet-book-body">
+              <div class="couplet-folio-lines">
+                <div class="couplet-folio-line couplet-folio-line-first" dir="auto">${escapeHtml(line1)}</div>
+                <div class="couplet-folio-line couplet-folio-line-second" dir="auto">${escapeHtml(line2)}</div>
+              </div>
+            </main>
+
+            <footer class="book-page-footer">
+              <div class="book-progress-track">
+                <div class="book-progress-bar" style="width: 100%;"></div>
+              </div>
+              <div class="book-page-number">Folio • Couplet</div>
+            </footer>
+          </article>
+        </div>
       </div>
     `;
+
+    document.getElementById('coupletFolioThemeToggle')?.addEventListener('click', () => {
+      const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
+    });
 
     const coupletLikeBtn = document.getElementById('coupletFolioLikeBtn');
     bindLikersTrigger(coupletLikeBtn);
     coupletLikeBtn?.addEventListener('click', (e) => {
       handleLikeToggle(e.currentTarget);
     });
-
-    document.getElementById('coupletFolioCloseBtn')?.addEventListener('click', () => modal.classList.remove('open'));
 
     document.getElementById('coupletFolioCopyBtn')?.addEventListener('click', async () => {
       const copyText = hasTitle ? `${writing.title}\n\n${line1}\n${line2}` : `${line1}\n${line2}`;
@@ -580,7 +640,6 @@ export async function openCoupletFolio(id) {
 
     if (isOwner) {
       document.getElementById('coupletFolioEditBtn')?.addEventListener('click', () => {
-        modal.classList.remove('open');
         openWritingStudio({
           mode: 'edit',
           type: 'couplet',
@@ -588,27 +647,36 @@ export async function openCoupletFolio(id) {
           onSuccess: () => {
             if (homeLoadedOnce) loadHomeFeed();
             if (document.getElementById('coupletsView')?.classList.contains('active')) loadCoupletsPage();
-            if (document.getElementById('profileView')?.classList.contains('active')) openWriterProfilePage(writing.author_username);
+            if (document.getElementById('readingView')?.classList.contains('active') && activeCoupletFolioId === String(writing.id)) {
+              openCoupletFolio(writing.id);
+            }
           }
         });
       });
 
       document.getElementById('coupletFolioDeleteBtn')?.addEventListener('click', () => {
         executeManuscriptDeletion(writing.id, 'writing', 'couplet', () => {
-          modal.classList.remove('open');
+          activeCoupletFolioId = null;
           if (homeLoadedOnce) loadHomeFeed();
-          if (document.getElementById('coupletsView')?.classList.contains('active')) loadCoupletsPage();
-          if (document.getElementById('profileView')?.classList.contains('active')) openWriterProfilePage(writing.author_username);
+          navigateTo('couplets');
         });
       });
     }
   } catch (err) {
+    if (seq !== coupletFolioLoadSeq) return;
     console.error('Error loading couplet folio:', err);
-    bodyEl.innerHTML = renderErrorState({
-      title: 'Could not open couplet',
-      message: 'Please try again in a moment.',
-      retryBtnId: 'retryCoupletFolioBtn'
-    });
+    container.innerHTML = `
+      <div class="reader-viewport book-theme-${getActiveTheme()}" id="readerViewport">
+        <nav class="reader-top-bar" aria-label="Reading Controls">
+          <a href="#couplets" class="reader-shelf-link" id="readerBackLink"><span>← Back to Couplets</span></a>
+        </nav>
+        ${renderErrorState({
+          title: 'Could not open couplet',
+          message: 'Please try again in a moment.',
+          retryBtnId: 'retryCoupletFolioBtn'
+        })}
+      </div>
+    `;
     document.getElementById('retryCoupletFolioBtn')?.addEventListener('click', () => openCoupletFolio(id));
   }
 }
@@ -692,12 +760,12 @@ function setupGlobalActions() {
       return;
     }
 
-    // 2. Open Couplet Folio (Lightweight modal presentation)
+    // 2. Open Couplet Folio (Unified #readingView reader)
     const openCoupletBtn = e.target.closest('[data-action="open-couplet"]');
     if (openCoupletBtn) {
       e.preventDefault();
       const id = openCoupletBtn.dataset.id;
-      if (id) openCoupletFolio(id);
+      if (id) navigateTo(`couplet/${id}`);
       return;
     }
 
@@ -727,7 +795,7 @@ function setupGlobalActions() {
       if (id) {
         e.preventDefault();
         if (kind === 'couplet' || cardEl.classList.contains('card-couplet') || cardEl.classList.contains('couplet-card-dedicated')) {
-          openCoupletFolio(id);
+          navigateTo(`couplet/${id}`);
         } else if (kind === 'story' || cardEl.classList.contains('card-unfinished')) {
           navigateTo(`story/${id}`);
         } else {
@@ -896,6 +964,33 @@ function setupModals() {
     }
   });
 }
+
+window.addEventListener('auth:change', () => {
+  const readingView = document.getElementById('readingView');
+  if (
+    readingView?.classList.contains('active')
+    && activeCoupletFolioId
+    && window.location.hash.startsWith('#couplet/')
+  ) {
+    openCoupletFolio(activeCoupletFolioId);
+  }
+});
+
+window.addEventListener('theme:change', (e) => {
+  const nextTheme = e.detail?.theme === 'dark' ? 'dark' : 'light';
+  const readingView = document.getElementById('readingView');
+  const viewport = document.getElementById('readerViewport');
+  const toggleBtn = document.getElementById('coupletFolioThemeToggle');
+  if (readingView?.classList.contains('active') && toggleBtn && viewport) {
+    viewport.classList.remove('book-theme-light', 'book-theme-dark');
+    viewport.classList.add(`book-theme-${nextTheme}`);
+    document.body.classList.toggle('reader-night-active', nextTheme === 'dark');
+    toggleBtn.textContent = nextTheme === 'light' ? '🌙 Night Mode' : '☀️ Paper Mode';
+    toggleBtn.title = nextTheme === 'light'
+      ? 'Switch to Night Charcoal reading mode'
+      : 'Switch to Warm Paper reading mode';
+  }
+});
 
 function escapeHtml(str) {
   if (!str) return '';

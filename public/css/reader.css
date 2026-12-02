@@ -304,6 +304,58 @@
     inset 0 0 50px rgba(224, 210, 190, 0.25);
 }
 
+.book-page.couplet-book-page {
+  min-height: 440px;
+}
+
+.couplet-cover-header {
+  margin-bottom: var(--space-4);
+}
+
+.book-title.couplet-book-title {
+  font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+}
+
+.couplet-book-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: var(--space-4) 0 var(--space-8);
+}
+
+.couplet-folio-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.couplet-folio-line {
+  font-family: inherit;
+  font-size: clamp(1.25rem, 2.8vw, 1.6rem);
+  line-height: 1.85;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.couplet-folio-line-second {
+  font-style: italic;
+  opacity: 0.88;
+}
+
+@media (max-width: 820px) {
+  .book-page.couplet-book-page {
+    min-height: 360px;
+  }
+
+  .couplet-folio-line {
+    font-size: clamp(1.15rem, 4.6vw, 1.4rem);
+  }
+}
+
 /* Dark Mode: Night Charcoal Page (Distinct from surrounding #12100E, avoid pure black) */
 .book-theme-dark .book-page,
 :root[data-theme='dark'] .book-page {
