@@ -11,6 +11,7 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--navbar-height) + 12px);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -22,9 +23,10 @@ body {
   line-height: 1.65;
   transition: background-color var(--transition-normal), color var(--transition-normal);
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
   background-size: 32px 32px;
 }

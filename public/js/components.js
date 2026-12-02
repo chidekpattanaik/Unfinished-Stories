@@ -47,8 +47,8 @@ export function renderPoetryCard(item) {
         </button>
       </div>
 
-      <h3 class="card-title" data-action="read-writing" data-id="${item.id}">${escapeHtml(item.title)}</h3>
-      <div class="card-excerpt">${escapeHtml(item.content)}</div>
+      <h3 class="card-title" data-action="read-writing" data-id="${item.id}" dir="auto">${escapeHtml(item.title)}</h3>
+      <div class="card-excerpt" dir="auto">${escapeHtml(item.content)}</div>
 
       <div class="card-footer">
         <div class="card-meta">
@@ -76,7 +76,7 @@ export function renderCoupletCard(item) {
   const dateFormatted = formatDate(item.created_at);
   const [line1, line2] = parseCoupletLines(item.content);
   const titleHtml = item.title && item.title.trim()
-    ? `<h3 class="couplet-title-optional" data-action="open-couplet" data-id="${item.id}">${escapeHtml(item.title)}</h3>`
+    ? `<h3 class="couplet-title-optional" data-action="open-couplet" data-id="${item.id}" dir="auto">${escapeHtml(item.title)}</h3>`
     : '';
 
   return `
@@ -92,8 +92,8 @@ export function renderCoupletCard(item) {
       ${titleHtml}
 
       <div class="couplet-stanza" data-action="open-couplet" data-id="${item.id}">
-        <div class="couplet-line couplet-line-first">${escapeHtml(line1)}</div>
-        <div class="couplet-line couplet-line-second">${escapeHtml(line2)}</div>
+        <div class="couplet-line couplet-line-first" dir="auto">${escapeHtml(line1)}</div>
+        <div class="couplet-line couplet-line-second" dir="auto">${escapeHtml(line2)}</div>
       </div>
 
       <div class="card-footer">
@@ -114,7 +114,7 @@ export function renderDedicatedCoupletCard(item) {
   const dateFormatted = formatDate(item.created_at);
   const [line1, line2] = parseCoupletLines(item.content);
   const titleHtml = item.title && item.title.trim()
-    ? `<h3 class="couplet-title-optional" data-action="open-couplet" data-id="${item.id}">${escapeHtml(item.title)}</h3>`
+    ? `<h3 class="couplet-title-optional" data-action="open-couplet" data-id="${item.id}" dir="auto">${escapeHtml(item.title)}</h3>`
     : '';
 
   return `
@@ -132,8 +132,8 @@ export function renderDedicatedCoupletCard(item) {
       </div>
 
       <div class="couplet-stanza" data-action="open-couplet" data-id="${item.id}">
-        <div class="couplet-line couplet-line-first">${escapeHtml(line1)}</div>
-        <div class="couplet-line couplet-line-second">${escapeHtml(line2)}</div>
+        <div class="couplet-line couplet-line-first" dir="auto">${escapeHtml(line1)}</div>
+        <div class="couplet-line couplet-line-second" dir="auto">${escapeHtml(line2)}</div>
       </div>
 
       <div class="poem-card-footer">
@@ -194,7 +194,7 @@ export function renderDedicatedPoemCard(item) {
           <span class="badge badge-poetry">✦ Poetry</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
         </div>
-        <h3 class="poem-title-link" data-action="read-writing" data-id="${item.id}">
+        <h3 class="poem-title-link" data-action="read-writing" data-id="${item.id}" dir="auto">
           ${escapeHtml(item.title)}
         </h3>
         <button class="author-pill" data-writer="${escapeHtml(item.author_username)}" title="View writer's profile" style="padding-left: 0;">
@@ -203,7 +203,7 @@ export function renderDedicatedPoemCard(item) {
         </button>
       </div>
 
-      <div class="poem-stanza-preview">
+      <div class="poem-stanza-preview" dir="auto">
         ${escapeHtml(item.content)}
       </div>
 

@@ -169,8 +169,8 @@
 }
 
 .poem-card-dedicated:hover {
-  transform: translateY(-5px);
-  border-color: var(--badge-poem-text);
+  transform: translateY(-4px);
+  border-color: var(--accent-border);
   box-shadow: var(--shadow-md);
 }
 
@@ -249,16 +249,20 @@
 
 .couplet-card-dedicated:hover {
   transform: translateY(-4px);
-  border-color: var(--badge-couplet-text);
+  border-color: var(--accent-border);
   box-shadow: var(--shadow-md);
 }
 
 @media (max-width: 420px) {
-  .couplets-grid {
+  .poetry-grid,
+  .couplets-grid,
+  .stories-grid {
     grid-template-columns: 1fr;
   }
 
-  .couplet-card-dedicated {
+  .poem-card-dedicated,
+  .couplet-card-dedicated,
+  .story-card-dedicated {
     padding: var(--space-5);
   }
 }

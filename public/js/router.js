@@ -29,7 +29,7 @@ export function switchView(viewId) {
   const activeView = document.getElementById(viewId);
   if (activeView) {
     activeView.classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   if (viewId === 'readingView') {

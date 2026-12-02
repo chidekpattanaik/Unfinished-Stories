@@ -740,6 +740,8 @@ function setupGlobalActions() {
     // 4. Start Writing Hero / Nav Buttons
     if (e.target.closest('#startWritingHeroBtn') || e.target.closest('#navWriteBtn')) {
       e.preventDefault();
+      document.getElementById('navLinks')?.classList.remove('open');
+      document.getElementById('mobileMenuBtn')?.setAttribute('aria-expanded', 'false');
       openWriteModal();
       return;
     }
@@ -816,6 +818,15 @@ function setupGlobalActions() {
         mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       }
       return;
+    }
+
+    // Close open mobile menu when clicking outside the header
+    if (!e.target.closest('.site-header')) {
+      const navLinks = document.getElementById('navLinks');
+      if (navLinks && navLinks.classList.contains('open')) {
+        navLinks.classList.remove('open');
+        document.getElementById('mobileMenuBtn')?.setAttribute('aria-expanded', 'false');
+      }
     }
 
     // 6. Any Hash Link Click (Close Mobile Menu & Navigate via Router)

@@ -761,66 +761,114 @@ export function openFriendRequestsModal() {
 
 export function renderAuthNavbar() {
   const authContainer = document.getElementById('authNavContainer');
-  if (!authContainer) return;
+  const mobileAuthContainer = document.getElementById('navMobileAuth');
+  const closeMobileMenu = () => {
+    document.getElementById('navLinks')?.classList.remove('open');
+    document.getElementById('mobileMenuBtn')?.setAttribute('aria-expanded', 'false');
+  };
 
-  if (currentUser) {
-    authContainer.innerHTML = `
-      <div class="auth-nav-cluster">
-        <button
-          type="button"
-          class="nav-requests-btn"
-          id="friendRequestsNavBtn"
-          aria-label="Friend requests"
-          title="Friend requests"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-          </svg>
-          <span class="nav-requests-badge" id="friendRequestsBadge" style="display: none;">0</span>
-        </button>
-        <div class="user-menu-btn" id="userMenuBtn" title="${escapeHtml(currentUser.username)}">
-          <span class="author-avatar">${currentUser.username.charAt(0).toUpperCase()}</span>
-          <span>${escapeHtml(currentUser.username)}</span>
-          <button class="btn btn-ghost btn-sm" id="logoutBtn" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;" title="Sign Out">✕</button>
+  if (authContainer) {
+    if (currentUser) {
+      authContainer.innerHTML = `
+        <div class="auth-nav-cluster">
+          <button
+            type="button"
+            class="nav-requests-btn"
+            id="friendRequestsNavBtn"
+            aria-label="Friend requests"
+            title="Friend requests"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="nav-requests-badge" id="friendRequestsBadge" style="display: none;">0</span>
+          </button>
+          <div class="user-menu-btn" id="userMenuBtn" title="${escapeHtml(currentUser.username)}">
+            <span class="author-avatar">${currentUser.username.charAt(0).toUpperCase()}</span>
+            <span>${escapeHtml(currentUser.username)}</span>
+            <button class="btn btn-ghost btn-sm" id="logoutBtn" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;" title="Sign Out">✕</button>
+          </div>
         </div>
-      </div>
-    `;
+      `;
 
-    updateFriendRequestBadge();
+      updateFriendRequestBadge();
 
-    document.getElementById('friendRequestsNavBtn')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openFriendRequestsModal();
-    });
+      document.getElementById('friendRequestsNavBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeMobileMenu();
+        openFriendRequestsModal();
+      });
 
-    document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      clearAuthenticatedSession('You have signed out.', 'success');
-    });
+      document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearAuthenticatedSession('You have signed out.', 'success');
+      });
 
-    document.getElementById('userMenuBtn')?.addEventListener('click', () => {
-      window.location.hash = `#writer/${encodeURIComponent(currentUser.username)}`;
-    });
-  } else {
-    authContainer.innerHTML = `
-      <div style="display: inline-flex; gap: 0.35rem; align-items: center;">
-        <button class="btn btn-ghost btn-sm" id="signInBtn">
-          <span>Sign In</span>
-        </button>
-        <button class="btn btn-secondary btn-sm" id="registerNavBtn">
-          <span>Register</span>
-        </button>
-      </div>
-    `;
+      document.getElementById('userMenuBtn')?.addEventListener('click', () => {
+        window.location.hash = `#writer/${encodeURIComponent(currentUser.username)}`;
+      });
+    } else {
+      authContainer.innerHTML = `
+        <div class="auth-guest-actions">
+          <button class="btn btn-ghost btn-sm" id="signInBtn">
+            <span>Sign In</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="registerNavBtn">
+            <span>Register</span>
+          </button>
+        </div>
+      `;
 
-    document.getElementById('signInBtn')?.addEventListener('click', () => {
-      openAuthModal('login');
-    });
+      document.getElementById('signInBtn')?.addEventListener('click', () => {
+        openAuthModal('login');
+      });
 
-    document.getElementById('registerNavBtn')?.addEventListener('click', () => {
-      openAuthModal('register');
-    });
+      document.getElementById('registerNavBtn')?.addEventListener('click', () => {
+        openAuthModal('register');
+      });
+    }
+  }
+
+  if (mobileAuthContainer) {
+    if (currentUser) {
+      mobileAuthContainer.innerHTML = `
+        <div class="nav-mobile-auth-inner">
+          <button type="button" class="nav-mobile-profile-btn" id="mobileUserProfileBtn">
+            <span class="author-avatar">${currentUser.username.charAt(0).toUpperCase()}</span>
+            <span>@${escapeHtml(currentUser.username)}</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="mobileLogoutBtn">Sign Out</button>
+        </div>
+      `;
+
+      document.getElementById('mobileUserProfileBtn')?.addEventListener('click', () => {
+        closeMobileMenu();
+        window.location.hash = `#writer/${encodeURIComponent(currentUser.username)}`;
+      });
+
+      document.getElementById('mobileLogoutBtn')?.addEventListener('click', () => {
+        closeMobileMenu();
+        clearAuthenticatedSession('You have signed out.', 'success');
+      });
+    } else {
+      mobileAuthContainer.innerHTML = `
+        <div class="nav-mobile-auth-inner">
+          <button type="button" class="btn btn-outline btn-sm" id="mobileSignInBtn">Sign In</button>
+          <button type="button" class="btn btn-primary btn-sm" id="mobileRegisterBtn">Register</button>
+        </div>
+      `;
+
+      document.getElementById('mobileSignInBtn')?.addEventListener('click', () => {
+        closeMobileMenu();
+        openAuthModal('login');
+      });
+
+      document.getElementById('mobileRegisterBtn')?.addEventListener('click', () => {
+        closeMobileMenu();
+        openAuthModal('register');
+      });
+    }
   }
 }
 

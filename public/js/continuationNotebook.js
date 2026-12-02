@@ -123,8 +123,10 @@ export function renderContinuationNotebook(endingId, content, { escapeHtml, curr
         </div>
       ` : ''}
 
-      <div class="continuation-notebook-sheet" data-notebook-sheet="${endingId}">
-        ${renderSheetParagraphs(activeParagraphs, escapeHtml)}
+      <div class="continuation-notebook-stage" data-notebook-stage="${endingId}">
+        <div class="continuation-notebook-sheet" data-notebook-sheet="${endingId}">
+          ${renderSheetParagraphs(activeParagraphs, escapeHtml)}
+        </div>
       </div>
 
       ${isMultiPage ? `
@@ -158,8 +160,9 @@ export function renderContinuationNotebook(endingId, content, { escapeHtml, curr
   `;
 }
 
-// Per-session independent page state keyed by ending ID
+// Per-session independent page state & active turn timers keyed by ending ID
 const continuationPageState = new Map();
+const activeTurnTimers = new Map();
 let resizeListenerBound = false;
 let lastKnownIsMobile = null;
 
@@ -182,6 +185,21 @@ export function bindContinuationNotebooks(container, endings, { escapeHtml }) {
     endingsMap.set(String(ending.id), ending);
   }
 
+  const cleanupTurnOverlay = (endingId, stageEl, sheetEl) => {
+    const existingTimer = activeTurnTimers.get(String(endingId));
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+      activeTurnTimers.delete(String(endingId));
+    }
+    if (stageEl) {
+      stageEl.querySelectorAll('.notebook-leaf-turning, .notebook-underlay-sheet, .notebook-under-shadow').forEach((el) => el.remove());
+      stageEl.style.minHeight = '';
+    }
+    if (sheetEl) {
+      sheetEl.classList.remove('notebook-underneath-reveal');
+    }
+  };
+
   const updateNotebookPage = (endingId, nextPage, direction = 'down') => {
     const ending = endingsMap.get(String(endingId));
     if (!ending) return;
@@ -195,20 +213,64 @@ export function bindContinuationNotebooks(container, endings, { escapeHtml }) {
     const currentPage = Number(notebookEl.dataset.currentPage) || 1;
     if (clampedPage === currentPage) return;
 
+    const stageEl = notebookEl.querySelector(`[data-notebook-stage="${endingId}"]`);
+    const sheetEl = notebookEl.querySelector(`[data-notebook-sheet="${endingId}"]`);
+
+    // Cancel any in-flight turn safely before starting the next one
+    cleanupTurnOverlay(endingId, stageEl, sheetEl);
+
+    const outgoingHtml = sheetEl ? sheetEl.innerHTML : '';
+    const outgoingHeight = stageEl ? stageEl.offsetHeight : 0;
+
     continuationPageState.set(String(endingId), clampedPage);
     notebookEl.dataset.currentPage = String(clampedPage);
     notebookEl.dataset.totalPages = String(totalPages);
 
-    const sheetEl = notebookEl.querySelector(`[data-notebook-sheet="${endingId}"]`);
+    const incomingHtml = renderSheetParagraphs(pages[clampedPage - 1] || [''], escapeHtml);
     if (sheetEl) {
-      sheetEl.innerHTML = renderSheetParagraphs(pages[clampedPage - 1] || [''], escapeHtml);
-      sheetEl.classList.remove('notebook-turn-up', 'notebook-turn-down');
-      // Force reflow only when supported so repeated turns re-trigger animation
-      void sheetEl.offsetWidth;
-      sheetEl.classList.add(direction === 'up' ? 'notebook-turn-up' : 'notebook-turn-down');
-      setTimeout(() => {
-        sheetEl.classList.remove('notebook-turn-up', 'notebook-turn-down');
-      }, 240);
+      sheetEl.innerHTML = incomingHtml;
+    }
+
+    const prefersReduced = typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!prefersReduced && stageEl && sheetEl && outgoingHtml) {
+      const incomingHeight = stageEl.offsetHeight || 0;
+      const lockedHeight = Math.max(outgoingHeight, incomingHeight);
+      if (lockedHeight > 0) {
+        stageEl.style.minHeight = `${lockedHeight}px`;
+      }
+
+      const shadowEl = document.createElement('div');
+      shadowEl.className = 'notebook-under-shadow';
+      shadowEl.setAttribute('aria-hidden', 'true');
+      stageEl.appendChild(shadowEl);
+
+      const turningLeaf = document.createElement('div');
+      turningLeaf.setAttribute('aria-hidden', 'true');
+
+      if (direction === 'up') {
+        const underlayEl = document.createElement('div');
+        underlayEl.className = 'notebook-underlay-sheet';
+        underlayEl.setAttribute('aria-hidden', 'true');
+        underlayEl.innerHTML = outgoingHtml;
+        stageEl.appendChild(underlayEl);
+
+        turningLeaf.className = 'notebook-leaf-turning turn-backward';
+        turningLeaf.innerHTML = `${incomingHtml}<span class="notebook-leaf-edge-sheen" aria-hidden="true"></span>`;
+      } else {
+        sheetEl.classList.add('notebook-underneath-reveal');
+        turningLeaf.className = 'notebook-leaf-turning turn-forward';
+        turningLeaf.innerHTML = `${outgoingHtml}<span class="notebook-leaf-edge-sheen" aria-hidden="true"></span>`;
+      }
+
+      stageEl.appendChild(turningLeaf);
+
+      const timer = setTimeout(() => {
+        cleanupTurnOverlay(endingId, stageEl, sheetEl);
+      }, 370);
+      activeTurnTimers.set(String(endingId), timer);
     }
 
     const indicatorEl = notebookEl.querySelector(`[data-notebook-indicator="${endingId}"]`);
