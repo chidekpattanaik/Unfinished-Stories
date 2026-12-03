@@ -157,6 +157,7 @@
 .writing-areas-showcase {
   margin-bottom: 5rem;
   padding: var(--space-8);
+  scroll-margin-top: 90px;
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -214,6 +215,37 @@
   color: var(--text-secondary);
   line-height: 1.6;
   margin: 0;
+}
+
+.explore-jump-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: var(--space-6);
+}
+
+.explore-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.explore-jump-pill:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background-color: var(--accent-subtle);
 }
 
 .writing-areas-grid {

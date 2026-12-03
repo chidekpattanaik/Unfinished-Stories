@@ -240,8 +240,9 @@ async function runTests() {
     assert(dom.window.location.hash === `#story/${story.id}/continuation/${bobEnding.id}`,
       'Clicking continuation notification navigates directly to continuation route');
 
-    // Open Unfinished Story Reader and verify strict separation + vertical notebook navigation
-    await readerMod.openUnfinishedStoryReader(story.id, 501);
+    // Open Unfinished Story Reader and verify compact previews + dedicated vertical ending reader
+    document.getElementById('readingView')?.classList.add('active');
+    await readerMod.openUnfinishedStoryReader(story.id);
 
     // Original story reader keeps horizontal Left/Right navigation intact
     assert(Boolean(document.getElementById('bookSidePrevBtn')) && Boolean(document.getElementById('bookSideNextBtn')),
@@ -249,38 +250,46 @@ async function runTests() {
     assert(document.querySelector('#bookActivePage .continuation-notebook') === null,
       'Original story reader does NOT use vertical continuation notebook');
 
-    // Continuation 501 (mediumText) has vertical notebook controls; 502 (shortText) has 1 page without controls
-    const nb501 = document.querySelector('.continuation-notebook[data-ending-id="501"]');
-    const nb502 = document.querySelector('.continuation-notebook[data-ending-id="502"]');
-    assert(Boolean(nb501) && nb501.dataset.currentPage === '1' && Number(nb501.dataset.totalPages) >= 2,
-      'Continuation 501 renders multi-page vertical notebook');
-    assert(Boolean(nb502) && nb502.dataset.totalPages === '1' && nb502.querySelector('.notebook-nav-btn') === null,
-      'Short continuation 502 renders cleanly on 1 page without pagination buttons');
+    // Endings render as compact preview cards first
+    const card501 = document.querySelector('.continuation-preview-card[data-ending-id="501"]');
+    const card502 = document.querySelector('.continuation-preview-card[data-ending-id="502"]');
+    assert(Boolean(card501) && Boolean(card501.querySelector('.continuation-preview-excerpt')),
+      'Continuation 501 renders compact preview card');
+    assert(Boolean(card502) && Boolean(card502.querySelector('.continuation-preview-excerpt')),
+      'Continuation 502 renders compact preview card');
 
-    // Down button turns page 1 -> 2 independently on 501
-    const downBtn = nb501.querySelector('[data-action="notebook-page"][data-dir="down"]');
-    const upBtn = nb501.querySelector('[data-action="notebook-page"][data-dir="up"]');
-    assert(upBtn.disabled === true && downBtn.disabled === false, 'Up disabled on page 1, Down enabled');
-    downBtn.click();
-    assert(nb501.dataset.currentPage === '2' && upBtn.disabled === false, 'Down click advances continuation 501 to page 2');
-    assert(nb502.dataset.currentPage === '1', 'Continuation 502 remains independent on page 1');
-
-    // Scoped keyboard navigation when notebook focused
-    nb501.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
-    assert(nb501.dataset.currentPage === '1', 'ArrowUp on focused notebook turns back to page 1');
-
-    // Unfocused ArrowDown on document does NOT change notebook page (does not hijack page scrolling)
-    document.body.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    assert(nb501.dataset.currentPage === '1', 'Unfocused document ArrowDown does not hijack continuation page');
-
-    // Likes & Share buttons remain functional alongside notebook
+    // Likes & Share buttons remain functional on preview cards
     const like501 = document.querySelector('[data-action="like-ending"][data-id="501"]');
     const share501 = document.querySelector('[data-action="share-ending"][data-id="501"]');
     assert(Boolean(like501) && Boolean(share501), 'Likes and Share controls remain present on continuation card');
     like501.click();
     await new Promise(r => setTimeout(r, 20));
     assert(like501.classList.contains('liked') && like501.querySelector('.like-count')?.textContent === '3',
-      'Like toggle still works properly with vertical notebook');
+      'Like toggle still works properly on ending preview card');
+
+    // Clicking preview opens dedicated vertical ending reader for 501
+    card501.querySelector('[data-action="open-ending-reader"]').click();
+    const activePage501 = document.getElementById('bookActivePage');
+    const prevBtn = document.getElementById('endingPrevPageBtn');
+    const nextBtn = document.getElementById('endingNextPageBtn');
+    assert(Boolean(activePage501?.classList.contains('ending-vertical-book-page')) && Number(activePage501?.dataset.endingTotal) >= 2,
+      'Continuation 501 opens in multi-page dedicated vertical ending reader');
+    assert(prevBtn.disabled === true && nextBtn.disabled === false, 'Prev disabled on page 1, Next enabled');
+
+    nextBtn.click();
+    assert(document.getElementById('bookActivePage')?.dataset.endingPage === '2' && prevBtn.disabled === false,
+      'Next click advances dedicated ending reader to page 2');
+
+    dom.window.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    assert(document.getElementById('bookActivePage')?.dataset.endingPage === '1',
+      'ArrowUp turns dedicated ending reader back to page 1');
+
+    // Returning to endings list and opening short continuation 502
+    document.getElementById('endingReaderBackBtn').click();
+    const card502After = document.querySelector('.continuation-preview-card[data-ending-id="502"]');
+    card502After.querySelector('[data-action="open-ending-reader"]').click();
+    assert(document.getElementById('bookActivePage')?.dataset.endingTotal === '1',
+      'Short continuation 502 renders cleanly on 1 page in dedicated reader');
 
     // CSS theme compatibility check
     const readerCss = fs.readFileSync(path.resolve(__dirname, '../public/css/reader.css'), 'utf8');

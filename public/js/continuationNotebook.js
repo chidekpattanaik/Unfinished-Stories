@@ -42,11 +42,13 @@ function splitParagraphAtWordBoundary(paragraph, maxChars) {
  * Automatically paginate continuation text into readable notebook pages.
  * Short continuations stay on a single page (pages.length === 1).
  */
-export function paginateContinuation(content, { isMobile = false } = {}) {
+export function paginateContinuation(content, { isMobile = false, maxChars: customMaxChars, maxParagraphs: customMaxParagraphs } = {}) {
   const normalized = String(content || '').replace(/\r\n/g, '\n').trim();
   if (!normalized) return [['']];
 
-  const { maxChars, maxParagraphs } = getPageBudget(isMobile);
+  const defaultBudget = getPageBudget(isMobile);
+  const maxChars = customMaxChars || defaultBudget.maxChars;
+  const maxParagraphs = customMaxParagraphs || defaultBudget.maxParagraphs;
   const rawParagraphs = normalized
     .split(/\n+/)
     .map(p => p.trim())

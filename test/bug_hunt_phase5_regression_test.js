@@ -216,25 +216,32 @@ async function runTests() {
     await new Promise(r => setTimeout(r, 20));
     assert(!document.getElementById('readerLikeWorkBtn')?.classList.contains('liked'), 'BUG-04: Logout clears regular writing reader liked state');
 
-    // BUG-05: PageDown/ArrowDown on focused continuation notebook does NOT turn original story page
+    // BUG-05: Dedicated vertical ending reader PageDown/PageUp navigates ending without turning original story page
     isSignedIn = true;
     localStorage.setItem('token', aliceToken);
     await authMod.initAuth();
     await readerMod.openUnfinishedStoryReader(story.id);
 
     const pageSummaryBefore = document.getElementById('readerProgressSummary')?.textContent?.trim();
-    const nb = document.querySelector(`.continuation-notebook[data-ending-id="${ending.id}"]`);
-    assert(nb?.dataset.currentPage === '1', 'BUG-05: Continuation notebook starts on page 1');
+    const openEndingBtn = document.querySelector(`[data-action="open-ending-reader"][data-id="${ending.id}"]`);
+    assert(Boolean(openEndingBtn), 'BUG-05: Compact ending preview provides Read Ending trigger');
+    openEndingBtn.click();
 
-    nb.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true }));
-    assert(nb.dataset.currentPage === '2', 'BUG-05: PageDown turns focused continuation notebook to page 2');
-    assert(document.getElementById('readerProgressSummary')?.textContent?.trim() === pageSummaryBefore,
-      'BUG-05: PageDown on continuation notebook does NOT advance original story page');
+    const endingPageEl = document.getElementById('bookActivePage');
+    assert(endingPageEl?.classList.contains('ending-vertical-book-page') && endingPageEl?.dataset.endingPage === '1',
+      'BUG-05: Dedicated vertical ending reader starts on page 1');
 
-    nb.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true }));
-    assert(nb.dataset.currentPage === '1', 'BUG-05: PageUp turns focused continuation notebook back to page 1');
+    dom.window.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'PageDown', bubbles: true }));
+    assert(document.getElementById('bookActivePage')?.dataset.endingPage === '2',
+      'BUG-05: PageDown turns dedicated ending reader to page 2');
+
+    dom.window.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'PageUp', bubbles: true }));
+    assert(document.getElementById('bookActivePage')?.dataset.endingPage === '1',
+      'BUG-05: PageUp turns dedicated ending reader back to page 1');
+
+    document.getElementById('endingReaderBackBtn').click();
     assert(document.getElementById('readerProgressSummary')?.textContent?.trim() === pageSummaryBefore,
-      'BUG-05: PageUp on continuation notebook does NOT change original story page');
+      'BUG-05: Returning from ending reader preserves original story page');
 
     console.log('\n╔═════════════════════════════════════════════════════════════╗');
     console.log(`║  Results: ${passed} passed, ${failed} failed / ${total} total`);

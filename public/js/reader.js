@@ -20,7 +20,7 @@ import { openWritingStudio, executeManuscriptDeletion } from './editor.js';
 import { navigateTo } from './router.js';
 import { applyTheme } from './theme.js';
 import { handleLikeToggle, bindLikersTrigger } from './likes.js';
-import { renderContinuationNotebook, bindContinuationNotebooks, getStoredNotebookPage } from './continuationNotebook.js';
+import { paginateContinuation } from './continuationNotebook.js';
 
 // -----------------------------------------------------------------------------
 // Reader State & User Preferences
@@ -103,6 +103,11 @@ let readerState = {
   pages: [],
   currentPage: 1,
   totalPages: 1,
+  activeEndingId: null,
+  endingIndex: 0,
+  endingPages: [],
+  endingPage: 1,
+  endingTotalPages: 1,
   settings: loadSettings(),
   audioCtx: null,
   isTurning: false,
@@ -873,6 +878,8 @@ export async function openBookReader(id) {
       return;
     }
 
+    clearTurnAnimations();
+    readerState.activeEndingId = null;
     readerState.isUnfinished = false;
     readerState.story = null;
     readerState.endings = [];
@@ -928,6 +935,8 @@ export async function openUnfinishedStoryReader(storyId, focusEndingId = null) {
     const endings = await API.getStoryEndings(storyId);
     if (loadSeq !== activeReaderLoadSeq) return;
 
+    clearTurnAnimations();
+    readerState.activeEndingId = null;
     readerState.isUnfinished = true;
     readerState.story = story;
     readerState.endings = endings || [];
@@ -937,22 +946,16 @@ export async function openUnfinishedStoryReader(storyId, focusEndingId = null) {
 
     synchronizeReaderTheme();
 
-    readerState.lastLayoutWidth = 0;
-    renderBookInterface();
-
     if (focusEndingId) {
-      const escapedId = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
-        ? CSS.escape(String(focusEndingId))
-        : String(focusEndingId).replace(/["\\]/g, '\\$&');
-      const targetCard = document.querySelector(`.continuation-card[data-ending-id="${escapedId}"]`);
-      if (targetCard) {
-        if (typeof targetCard.scrollIntoView === 'function') {
-          targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        targetCard.classList.add('continuation-highlighted');
-        setTimeout(() => targetCard.classList.remove('continuation-highlighted'), 3000);
+      const targetEnding = (readerState.endings || []).find(e => String(e.id) === String(focusEndingId));
+      if (targetEnding) {
+        openEndingReader(targetEnding.id);
+        return;
       }
     }
+
+    readerState.lastLayoutWidth = 0;
+    renderBookInterface();
 
   } catch (err) {
     if (loadSeq !== activeReaderLoadSeq) return;
@@ -1495,16 +1498,21 @@ function renderContinuationsSection() {
       </div>
     `;
   } else {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
     continuationsHtml = endings.map((ending, idx) => {
       const isOwner = currentUser && (currentUser.id === ending.user_id || currentUser.username === ending.author_username);
       const dateFormatted = formatDate(ending.created_at);
       const likesCount = Number(ending.likes_count) || 0;
       const likedByMe = Boolean(ending.liked_by_me);
+      const pageCount = paginateContinuation(ending.content, {
+        isMobile,
+        maxChars: isMobile ? 360 : 540,
+        maxParagraphs: isMobile ? 4 : 5
+      }).length;
 
       return `
-        <article class="continuation-card" data-ending-id="${ending.id}">
+        <article class="continuation-card continuation-preview-card" data-ending-id="${ending.id}">
           <div class="continuation-card-header">
-            <!-- Attribution Bar: Original writer: @Sarah -> Continued by: @Maya -->
             <div class="continuation-attribution-bar">
               <div class="attr-unit">
                 <span class="attr-tag">Original writer:</span>
@@ -1528,16 +1536,15 @@ function renderContinuationsSection() {
             </span>
           </div>
 
-          <div class="continuation-body-text" id="endingText-${ending.id}">
-            ${renderContinuationNotebook(ending.id, ending.content, {
-        escapeHtml,
-        currentPage: getStoredNotebookPage(ending.id),
-        isMobile: typeof window !== 'undefined' && window.innerWidth <= 640
-      })}
+          <div class="continuation-preview-excerpt" id="endingText-${ending.id}" data-action="open-ending-reader" data-id="${ending.id}" dir="auto">
+            ${escapeHtml(ending.content)}
           </div>
 
           <div class="continuation-footer-bar">
-            <span>Penned on ${dateFormatted}</span>
+            <div class="continuation-preview-meta">
+              <span>Penned on ${dateFormatted}</span>
+              <span class="ending-page-count-pill">• ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}</span>
+            </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
               <button
                 class="btn-like-continuation${likedByMe ? ' liked' : ''}"
@@ -1572,6 +1579,12 @@ function renderContinuationsSection() {
                 <button class="btn btn-outline btn-sm" data-action="edit-ending" data-id="${ending.id}">Edit</button>
                 <button class="btn btn-outline btn-sm" data-action="delete-ending" data-id="${ending.id}" style="color: #c0392b; border-color: rgba(192,57,43,0.3);">Delete</button>
               ` : ''}
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                data-action="open-ending-reader"
+                data-id="${ending.id}"
+              >Read Ending →</button>
             </div>
           </div>
         </article>
@@ -1603,8 +1616,21 @@ function renderContinuationsSection() {
   document.getElementById('sectionContinueBtn')?.addEventListener('click', triggerContinueStory);
   document.getElementById('emptyStateContinueBtn')?.addEventListener('click', triggerContinueStory);
 
-  // Bind vertical notebook pagination for continuations ONLY
-  bindContinuationNotebooks(container, endings, { escapeHtml });
+  // Open Dedicated Vertical Ending Reader on preview click
+  container.querySelectorAll('[data-action="open-ending-reader"]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openEndingReader(el.dataset.id);
+    });
+  });
+
+  container.querySelectorAll('.continuation-preview-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, [data-writer], [data-action="view-likers"]')) return;
+      openEndingReader(card.dataset.endingId);
+    });
+  });
 
   // Attach Edit / Delete listeners
   container.querySelectorAll('[data-action="edit-ending"]').forEach(btn => {
@@ -1725,12 +1751,15 @@ async function handleEditEnding(endingId) {
   const ending = readerState.endings.find(e => String(e.id) === String(endingId));
   if (!ending) return;
 
-  const textEl = document.getElementById(`endingText-${endingId}`);
+  const isInsideDedicatedReader = String(readerState.activeEndingId) === String(endingId);
+  const textEl = isInsideDedicatedReader
+    ? document.getElementById('bookPageBody')
+    : document.getElementById(`endingText-${endingId}`);
   if (!textEl) return;
 
   textEl.innerHTML = `
-    <div style="margin: 0.5rem 0;">
-      <textarea id="editEndingInput-${endingId}" class="continuation-textarea" rows="5">${escapeHtml(ending.content)}</textarea>
+    <div style="margin: 0.5rem 0; width: 100%;">
+      <textarea id="editEndingInput-${endingId}" class="continuation-textarea" rows="8">${escapeHtml(ending.content)}</textarea>
       <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem;">
         <button class="btn btn-outline btn-sm" id="cancelEditEnding-${endingId}">Cancel</button>
         <button class="btn btn-primary btn-sm" id="saveEditEnding-${endingId}">Save Changes</button>
@@ -1739,7 +1768,8 @@ async function handleEditEnding(endingId) {
   `;
 
   document.getElementById(`cancelEditEnding-${endingId}`)?.addEventListener('click', () => {
-    renderContinuationsSection();
+    if (isInsideDedicatedReader) openEndingReader(endingId);
+    else renderContinuationsSection();
   });
 
   document.getElementById(`saveEditEnding-${endingId}`)?.addEventListener('click', async () => {
@@ -1755,7 +1785,8 @@ async function handleEditEnding(endingId) {
       if (res.success || res.ending) {
         ending.content = newContent;
         showToast('Continuation updated successfully!', 'success');
-        renderContinuationsSection();
+        if (isInsideDedicatedReader) openEndingReader(endingId);
+        else renderContinuationsSection();
       } else {
         showToast(res.message || 'Could not update continuation.', 'error');
       }
@@ -1773,8 +1804,12 @@ async function handleDeleteEnding(endingId) {
     if (res.success) {
       showToast('Continuation removed.', 'info');
       readerState.endings = readerState.endings.filter(e => String(e.id) !== String(endingId));
-      renderContinuationsSection();
-      renderCurrentPageContent();
+      if (String(readerState.activeEndingId) === String(endingId)) {
+        closeEndingReader();
+      } else {
+        renderContinuationsSection();
+        renderCurrentPageContent();
+      }
     } else {
       showToast(res.message || 'Could not delete continuation.', 'error');
     }
@@ -2458,11 +2493,604 @@ function applyFontSizeAndRepaginate() {
   renderCurrentPageContent();
 }
 
+function getEndingReaderBudget() {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
+  const sizeMult = { sm: 1.2, md: 1.0, lg: 0.85, xl: 0.72 };
+  const mult = sizeMult[readerState.settings.fontSize] || 1.0;
+  return {
+    isMobile,
+    maxChars: Math.round((isMobile ? 360 : 540) * mult),
+    maxParagraphs: isMobile ? 4 : 5
+  };
+}
+
+function computeVerticalCurlGeometry(W, H, u, direction) {
+  const isForward = direction === 'next';
+  const arch = Math.min(24, H * 0.055) * Math.sin(Math.PI * u);
+  const foldY = isForward ? H * (1 - u) : H * u;
+  const bowCtrlY = isForward ? foldY - arch : foldY + arch * 0.55;
+
+  const clipPathD = `M 0,0 L ${W},0 L ${W},${foldY.toFixed(1)} Q ${(W * 0.5).toFixed(1)},${bowCtrlY.toFixed(1)} 0,${foldY.toFixed(1)} Z`;
+
+  const flapH = Math.min(H * 0.2, 96) * Math.sin(Math.PI * Math.pow(u, 0.85));
+  const flapTopY = Math.max(0, foldY - flapH);
+  const flapCtrlY = Math.max(0, flapTopY - arch * 0.35);
+
+  const flapPathD = `M 0,${foldY.toFixed(1)} Q ${(W * 0.5).toFixed(1)},${bowCtrlY.toFixed(1)} ${W},${foldY.toFixed(1)} L ${W},${flapTopY.toFixed(1)} Q ${(W * 0.5).toFixed(1)},${flapCtrlY.toFixed(1)} 0,${flapTopY.toFixed(1)} Z`;
+
+  const shDepth = Math.min(42, H * 0.085) * Math.sin(Math.PI * u);
+  const shBotY = Math.min(H, foldY + shDepth);
+  const shCtrlY = Math.min(H, shBotY + arch * 0.3);
+  const shadowPathD = `M 0,${foldY.toFixed(1)} Q ${(W * 0.5).toFixed(1)},${bowCtrlY.toFixed(1)} ${W},${foldY.toFixed(1)} L ${W},${shBotY.toFixed(1)} Q ${(W * 0.5).toFixed(1)},${shCtrlY.toFixed(1)} 0,${shBotY.toFixed(1)} Z`;
+
+  const inDepth = Math.min(24, H * 0.05) * Math.sin(Math.PI * u);
+  const inTopY = Math.max(0, foldY - inDepth);
+  const innerCreasePathD = `M 0,${foldY.toFixed(1)} Q ${(W * 0.5).toFixed(1)},${bowCtrlY.toFixed(1)} ${W},${foldY.toFixed(1)} L ${W},${inTopY.toFixed(1)} Q ${(W * 0.5).toFixed(1)},${(inTopY - arch * 0.25).toFixed(1)} 0,${inTopY.toFixed(1)} Z`;
+
+  let flapOpacity = 1;
+  if (u > 0.86) flapOpacity = Math.max(0, (1 - u) / 0.14);
+  if (u < 0.08) flapOpacity = Math.min(flapOpacity, u / 0.08);
+
+  return {
+    clipPathD,
+    flapPathD,
+    shadowPathD,
+    innerCreasePathD,
+    flapOpacity,
+    gradFrom: { x: W * 0.5, y: foldY },
+    gradTo: { x: W * 0.5, y: flapTopY },
+    creaseFrom: { x: W * 0.5, y: foldY },
+    creaseTo: { x: W * 0.5, y: shBotY }
+  };
+}
+
+function runVerticalPageCurl(standEl, pageEl, topLeafClone, underlayOldEl, direction, durationMs, stabilizeHeight) {
+  if (typeof document.createElementNS !== 'function' || typeof window.requestAnimationFrame !== 'function') {
+    return false;
+  }
+
+  const pageW = pageEl.offsetWidth || standEl.offsetWidth;
+  const pageH = Math.max(pageEl.offsetHeight || 0, stabilizeHeight || 0);
+  if (!pageW || !pageH || pageW < 100 || pageH < 100) {
+    return false;
+  }
+
+  const isDark = readerState.settings.theme === 'dark' || document.documentElement.getAttribute('data-theme') === 'dark';
+  const uid = `vcurl_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+  const clipId = `${uid}_clip`;
+  const gradId = `${uid}_flap`;
+  const shGradId = `${uid}_sh`;
+  const inGradId = `${uid}_in`;
+  const svgNS = 'http://www.w3.org/2000/svg';
+
+  topLeafClone.classList.add('book-curl-top-leaf');
+  topLeafClone.style.height = `${pageH}px`;
+  topLeafClone.style.clipPath = `url(#${clipId})`;
+  topLeafClone.style.webkitClipPath = `url(#${clipId})`;
+
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('class', 'book-curl-svg-overlay');
+  svg.setAttribute('viewBox', `0 0 ${pageW} ${pageH}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.style.height = `${pageH}px`;
+
+  const defs = document.createElementNS(svgNS, 'defs');
+
+  const clipPathNode = document.createElementNS(svgNS, 'path');
+  const clipPathEl = document.createElementNS(svgNS, 'clipPath');
+  clipPathEl.setAttribute('id', clipId);
+  clipPathEl.setAttribute('clipPathUnits', 'userSpaceOnUse');
+  clipPathEl.appendChild(clipPathNode);
+  defs.appendChild(clipPathEl);
+
+  const flapGrad = document.createElementNS(svgNS, 'linearGradient');
+  flapGrad.setAttribute('id', gradId);
+  flapGrad.setAttribute('gradientUnits', 'userSpaceOnUse');
+  const s1 = document.createElementNS(svgNS, 'stop');
+  s1.setAttribute('offset', '0%');
+  s1.setAttribute('stop-color', isDark ? '#322b25' : '#EFE6D7');
+  const s2 = document.createElementNS(svgNS, 'stop');
+  s2.setAttribute('offset', '35%');
+  s2.setAttribute('stop-color', isDark ? '#3c342d' : '#FAF6EE');
+  const s3 = document.createElementNS(svgNS, 'stop');
+  s3.setAttribute('offset', '100%');
+  s3.setAttribute('stop-color', isDark ? '#211d19' : '#DFD2BD');
+  flapGrad.appendChild(s1);
+  flapGrad.appendChild(s2);
+  flapGrad.appendChild(s3);
+  defs.appendChild(flapGrad);
+
+  const shGrad = document.createElementNS(svgNS, 'linearGradient');
+  shGrad.setAttribute('id', shGradId);
+  shGrad.setAttribute('gradientUnits', 'userSpaceOnUse');
+  const sh1 = document.createElementNS(svgNS, 'stop');
+  sh1.setAttribute('offset', '0%');
+  sh1.setAttribute('stop-color', isDark ? 'rgba(0,0,0,0.58)' : 'rgba(43,36,30,0.26)');
+  const sh2 = document.createElementNS(svgNS, 'stop');
+  sh2.setAttribute('offset', '100%');
+  sh2.setAttribute('stop-color', 'rgba(0,0,0,0)');
+  shGrad.appendChild(sh1);
+  shGrad.appendChild(sh2);
+  defs.appendChild(shGrad);
+
+  const inGrad = document.createElementNS(svgNS, 'linearGradient');
+  inGrad.setAttribute('id', inGradId);
+  inGrad.setAttribute('gradientUnits', 'userSpaceOnUse');
+  const in1 = document.createElementNS(svgNS, 'stop');
+  in1.setAttribute('offset', '0%');
+  in1.setAttribute('stop-color', 'rgba(0,0,0,0)');
+  const in2 = document.createElementNS(svgNS, 'stop');
+  in2.setAttribute('offset', '100%');
+  in2.setAttribute('stop-color', isDark ? 'rgba(0,0,0,0.3)' : 'rgba(43,36,30,0.1)');
+  inGrad.appendChild(in1);
+  inGrad.appendChild(in2);
+  defs.appendChild(inGrad);
+
+  const filter = document.createElementNS(svgNS, 'filter');
+  filter.setAttribute('id', `${uid}_drop`);
+  filter.setAttribute('x', '-25%');
+  filter.setAttribute('y', '-25%');
+  filter.setAttribute('width', '150%');
+  filter.setAttribute('height', '150%');
+  const feDrop = document.createElementNS(svgNS, 'feDropShadow');
+  feDrop.setAttribute('dx', '0');
+  feDrop.setAttribute('dy', direction === 'next' ? '-4' : '4');
+  feDrop.setAttribute('stdDeviation', '7');
+  feDrop.setAttribute('flood-color', isDark ? '#000000' : '#2B241E');
+  feDrop.setAttribute('flood-opacity', isDark ? '0.54' : '0.2');
+  filter.appendChild(feDrop);
+  defs.appendChild(filter);
+
+  svg.appendChild(defs);
+
+  const shadowNode = document.createElementNS(svgNS, 'path');
+  shadowNode.setAttribute('fill', `url(#${shGradId})`);
+  const innerCreaseNode = document.createElementNS(svgNS, 'path');
+  innerCreaseNode.setAttribute('fill', `url(#${inGradId})`);
+  const flapNode = document.createElementNS(svgNS, 'path');
+  flapNode.setAttribute('fill', `url(#${gradId})`);
+  flapNode.setAttribute('stroke', isDark ? 'rgba(255,255,255,0.08)' : 'rgba(130,112,92,0.28)');
+  flapNode.setAttribute('stroke-width', '1');
+  flapNode.setAttribute('filter', `url(#${uid}_drop)`);
+
+  svg.appendChild(shadowNode);
+  svg.appendChild(innerCreaseNode);
+  svg.appendChild(flapNode);
+
+  if (underlayOldEl) {
+    underlayOldEl.style.height = `${pageH}px`;
+    standEl.appendChild(underlayOldEl);
+  }
+  standEl.appendChild(topLeafClone);
+  standEl.appendChild(svg);
+
+  const updateFrame = (rawProgress) => {
+    const sineEase = 0.5 - 0.5 * Math.cos(Math.PI * rawProgress);
+    const outEase = 1 - Math.pow(1 - rawProgress, 2.2);
+    const u = Math.max(0.008, Math.min(1, 0.65 * sineEase + 0.35 * outEase));
+
+    const geom = computeVerticalCurlGeometry(pageW, pageH, u, direction);
+    clipPathNode.setAttribute('d', geom.clipPathD);
+    flapNode.setAttribute('d', geom.flapPathD);
+    flapNode.setAttribute('opacity', String(geom.flapOpacity.toFixed(3)));
+    shadowNode.setAttribute('d', geom.shadowPathD);
+    shadowNode.setAttribute('opacity', String((geom.flapOpacity * Math.sin(Math.PI * u)).toFixed(3)));
+    innerCreaseNode.setAttribute('d', geom.innerCreasePathD || 'M 0,0 Z');
+    innerCreaseNode.setAttribute('opacity', String(geom.innerCreasePathD ? (geom.flapOpacity * 0.9).toFixed(3) : '0'));
+
+    flapGrad.setAttribute('x1', geom.gradFrom.x.toFixed(1));
+    flapGrad.setAttribute('y1', geom.gradFrom.y.toFixed(1));
+    flapGrad.setAttribute('x2', geom.gradTo.x.toFixed(1));
+    flapGrad.setAttribute('y2', geom.gradTo.y.toFixed(1));
+
+    shGrad.setAttribute('x1', geom.creaseFrom.x.toFixed(1));
+    shGrad.setAttribute('y1', geom.creaseFrom.y.toFixed(1));
+    shGrad.setAttribute('x2', geom.creaseTo.x.toFixed(1));
+    shGrad.setAttribute('y2', geom.creaseTo.y.toFixed(1));
+
+    inGrad.setAttribute('x1', geom.creaseFrom.x.toFixed(1));
+    inGrad.setAttribute('y1', geom.creaseFrom.y.toFixed(1));
+    inGrad.setAttribute('x2', geom.creaseFrom.x.toFixed(1));
+    inGrad.setAttribute('y2', Math.max(0, geom.creaseFrom.y - (geom.creaseTo.y - geom.creaseFrom.y) * 0.5).toFixed(1));
+  };
+
+  updateFrame(0.01);
+
+  const startTime = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - startTime) / durationMs);
+    updateFrame(p);
+    if (p < 1) {
+      readerState.curlRafId = window.requestAnimationFrame(step);
+    } else {
+      clearTurnAnimations();
+    }
+  };
+  readerState.curlRafId = window.requestAnimationFrame(step);
+
+  return true;
+}
+
+function renderEndingReaderPageContent() {
+  const ending = (readerState.endings || []).find(e => String(e.id) === String(readerState.activeEndingId));
+  const story = readerState.story;
+  if (!ending || !story) return;
+
+  const headerEl = document.getElementById('bookPageHeader');
+  const bodyEl = document.getElementById('bookPageBody');
+  const numLabel = document.getElementById('bookPageNumberLabel');
+  const progressEl = document.getElementById('bookProgressBar');
+  const prevBtn = document.getElementById('endingPrevPageBtn');
+  const nextBtn = document.getElementById('endingNextPageBtn');
+  const pageEl = document.getElementById('bookActivePage');
+
+  const current = readerState.endingPage;
+  const total = readerState.endingTotalPages;
+  const paragraphs = readerState.endingPages[current - 1] || [''];
+  const dateFormatted = formatDate(ending.created_at);
+  const pathNumber = readerState.endingIndex + 1;
+
+  if (headerEl) {
+    if (current === 1) {
+      headerEl.innerHTML = `
+        <div class="book-cover-header ending-cover-header">
+          <span class="book-genre-badge badge-unfinished">🔮 Possible Future #${pathNumber}</span>
+          <h1 class="book-title ending-book-title" dir="auto">Continuation of “${escapeHtml(story.title)}”</h1>
+          <div class="book-author-line">
+            <span class="book-author-label">Continued by:</span>
+            <button type="button" class="book-author-btn" data-writer="${escapeHtml(ending.author_username)}" title="View ${escapeHtml(ending.author_username)}'s profile">
+              <span class="book-author-avatar">${escapeHtml(ending.author_username.charAt(0).toUpperCase())}</span>
+              <span>@${escapeHtml(ending.author_username)}</span>
+            </button>
+            <span class="book-meta-details">• Original by @${escapeHtml(story.author_username)}</span>
+            <span class="book-meta-details">• ${dateFormatted}</span>
+          </div>
+          <span class="book-fleuron" aria-hidden="true">❧</span>
+        </div>
+      `;
+    } else {
+      headerEl.innerHTML = `
+        <div class="book-running-header">
+          <span class="book-running-title">Possible Future #${pathNumber} — ${escapeHtml(story.title)}</span>
+          <span class="book-running-author">Continued by @${escapeHtml(ending.author_username)}</span>
+        </div>
+      `;
+    }
+  }
+
+  if (bodyEl) {
+    bodyEl.innerHTML = `<div class="story-page-content ending-vertical-body" dir="auto">${paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}</div>`;
+  }
+
+  if (numLabel) {
+    numLabel.textContent = `Page ${current} of ${total}`;
+  }
+
+  if (progressEl) {
+    const pct = total > 0 ? Math.round((current / total) * 100) : 100;
+    progressEl.style.width = `${pct}%`;
+  }
+
+  if (prevBtn) prevBtn.disabled = current <= 1;
+  if (nextBtn) nextBtn.disabled = current >= total;
+  if (pageEl) {
+    pageEl.setAttribute('data-ending-page', String(current));
+    pageEl.setAttribute('data-ending-total', String(total));
+  }
+}
+
+function turnEndingPage(targetPage, direction = 'next') {
+  if (targetPage < 1 || targetPage > readerState.endingTotalPages) return;
+  if (targetPage === readerState.endingPage) return;
+
+  clearTurnAnimations();
+
+  const standEl = document.getElementById('bookReaderStand');
+  const pageEl = document.getElementById('bookActivePage');
+  const prefersReducedMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let oldSnapshot = null;
+  let oldHeight = 0;
+
+  if (!prefersReducedMotion && standEl && pageEl) {
+    oldHeight = pageEl.offsetHeight || 0;
+    oldSnapshot = sanitizePageClone(pageEl);
+  }
+
+  readerState.isTurning = !prefersReducedMotion;
+  readerState.endingPage = targetPage;
+
+  playPaperTurnSound();
+  renderEndingReaderPageContent();
+
+  if (prefersReducedMotion || !standEl || !pageEl || !oldSnapshot) {
+    readerState.isTurning = false;
+    return;
+  }
+
+  const newHeight = pageEl.offsetHeight || 0;
+  const stabilizeHeight = Math.max(oldHeight, newHeight);
+  if (stabilizeHeight > 0) {
+    standEl.style.minHeight = `${stabilizeHeight}px`;
+  }
+
+  const DURATION_MS = 560;
+  let curlStarted = false;
+
+  if (direction === 'next') {
+    curlStarted = runVerticalPageCurl(standEl, pageEl, oldSnapshot, null, 'next', DURATION_MS, stabilizeHeight);
+  } else {
+    const newSnapshot = sanitizePageClone(pageEl);
+    oldSnapshot.classList.add('book-underlay-old');
+    curlStarted = runVerticalPageCurl(standEl, pageEl, newSnapshot, oldSnapshot, 'prev', DURATION_MS, stabilizeHeight);
+  }
+
+  if (!curlStarted) {
+    oldSnapshot.classList.add('book-page-outgoing', `outgoing-vturn-${direction}`, 'is-turning');
+    if (oldHeight > 0) {
+      oldSnapshot.style.height = `${oldHeight}px`;
+    }
+    standEl.appendChild(oldSnapshot);
+    pageEl.classList.add(direction === 'next' ? 'anim-incoming-vnext' : 'anim-incoming-vprev');
+  }
+
+  readerState.turnCleanupTimer = setTimeout(() => {
+    clearTurnAnimations();
+  }, curlStarted ? DURATION_MS + 90 : 380);
+}
+
+function nextEndingPage() {
+  if (readerState.endingPage < readerState.endingTotalPages) {
+    turnEndingPage(readerState.endingPage + 1, 'next');
+  }
+}
+
+function prevEndingPage() {
+  if (readerState.endingPage > 1) {
+    turnEndingPage(readerState.endingPage - 1, 'prev');
+  }
+}
+
+function closeEndingReader() {
+  clearTurnAnimations();
+  readerState.activeEndingId = null;
+  if (readerState.story) {
+    readerState.lastLayoutWidth = 0;
+    renderBookInterface();
+    setTimeout(() => {
+      const continuationsEl = document.getElementById('continuationsSection');
+      if (continuationsEl && typeof continuationsEl.scrollIntoView === 'function') {
+        continuationsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 40);
+  }
+}
+
+export function openEndingReader(endingId) {
+  const container = document.getElementById('readingPageContent');
+  const story = readerState.story;
+  const endings = readerState.endings || [];
+  const idx = endings.findIndex(e => String(e.id) === String(endingId));
+  const ending = idx >= 0 ? endings[idx] : null;
+
+  if (!container || !story || !ending) return;
+
+  clearTurnAnimations();
+  readerState.activeEndingId = String(ending.id);
+  readerState.endingIndex = idx;
+  readerState.endingPages = paginateContinuation(ending.content, getEndingReaderBudget());
+  readerState.endingTotalPages = Math.max(1, readerState.endingPages.length);
+  readerState.endingPage = 1;
+
+  const currentUser = getCurrentUser();
+  const isOwner = Boolean(currentUser && (currentUser.id === ending.user_id || currentUser.username === ending.author_username));
+  const likesCount = Number(ending.likes_count) || 0;
+  const likedByMe = Boolean(ending.liked_by_me);
+
+  container.innerHTML = `
+    <div class="reader-viewport book-theme-${readerState.settings.theme}" id="readerViewport">
+      <nav class="reader-top-bar" aria-label="Continuation Reading Controls">
+        <button type="button" class="reader-shelf-link" id="endingReaderBackBtn" style="background: transparent; border: none; cursor: pointer;">
+          <span>← Back to Endings (${endings.length})</span>
+        </button>
+
+        <div class="reader-controls-cluster">
+          <select id="readerFontSelect" class="reader-select" title="Literary Typeface">
+            <option value="times" ${readerState.settings.fontFamily === 'times' ? 'selected' : ''}>Times New Roman (Default)</option>
+            <option value="georgia" ${readerState.settings.fontFamily === 'georgia' ? 'selected' : ''}>Georgia</option>
+            <option value="garamond" ${readerState.settings.fontFamily === 'garamond' ? 'selected' : ''}>EB Garamond</option>
+            <option value="palatino" ${readerState.settings.fontFamily === 'palatino' ? 'selected' : ''}>Palatino</option>
+          </select>
+
+          <div style="display: inline-flex; align-items: center; gap: 2px;">
+            <button id="readerFontDown" class="reader-btn" title="Decrease font size">A-</button>
+            <button id="readerFontUp" class="reader-btn" title="Increase font size">A+</button>
+          </div>
+
+          <button id="readerThemeToggle" class="reader-btn" title="${readerState.settings.theme === 'light' ? 'Switch to Night Charcoal reading mode' : 'Switch to Warm Paper reading mode'}">
+            ${readerState.settings.theme === 'light' ? '🌙 Night Mode' : '☀️ Paper Mode'}
+          </button>
+
+          <button
+            type="button"
+            class="btn-like-continuation reader-like-btn${likedByMe ? ' liked' : ''}"
+            id="endingReaderLikeBtn"
+            data-action="like-ending"
+            data-content-type="ending"
+            data-id="${ending.id}"
+            data-liked="${likedByMe ? '1' : '0'}"
+            aria-pressed="${likedByMe ? 'true' : 'false'}"
+            title="${likedByMe ? 'Unlike this continuation' : 'Like this continuation'}"
+          >
+            <span class="like-heart" aria-hidden="true">${likedByMe ? '♥' : '♡'}</span>
+            <span
+              class="like-count"
+              data-ending-likes="${ending.id}"
+              data-action="view-likers"
+              data-content-type="ending"
+              data-id="${ending.id}"
+              role="button"
+              tabindex="0"
+              title="View who liked this"
+            >${likesCount}</span>
+          </button>
+
+          <button type="button" class="reader-btn" id="endingReaderShareBtn" title="Share this continuation">
+            <span>🔗 Share</span>
+          </button>
+
+          ${isOwner ? `
+            <div class="reader-divider-vert"></div>
+            <button type="button" class="reader-btn" id="endingReaderEditBtn" style="color: var(--accent); font-weight: 600;">✏️ Edit</button>
+            <button type="button" class="reader-btn" id="endingReaderDeleteBtn" style="color: #c0392b;">🗑️ Delete</button>
+          ` : ''}
+        </div>
+      </nav>
+
+      <div class="book-reader density-${readerState.settings.density} book-font-${readerState.settings.fontFamily} book-size-${readerState.settings.fontSize}" id="bookReaderStand">
+        <article class="book-page ending-vertical-book-page" id="bookActivePage" role="region" aria-label="Continuation Reading Page">
+          <div class="book-spine-gutter"></div>
+          <div class="book-ribbon"></div>
+
+          <header id="bookPageHeader"></header>
+          <main class="book-page-body" id="bookPageBody"></main>
+
+          <footer class="book-page-footer ending-vertical-footer" id="bookPageFooter">
+            <div class="book-progress-track">
+              <div class="book-progress-bar" id="bookProgressBar" style="width: 0%;"></div>
+            </div>
+            <div class="ending-vertical-nav">
+              <button type="button" class="book-nav-btn" id="endingPrevPageBtn" aria-label="Previous ending page">▲ Prev Page</button>
+              <div class="book-page-number" id="bookPageNumberLabel">Page 1 of 1</div>
+              <button type="button" class="book-nav-btn" id="endingNextPageBtn" aria-label="Next ending page">Next Page ▼</button>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </div>
+  `;
+
+  renderEndingReaderPageContent();
+
+  if (typeof window.scrollTo === 'function') {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  document.getElementById('endingReaderBackBtn')?.addEventListener('click', closeEndingReader);
+  document.getElementById('endingPrevPageBtn')?.addEventListener('click', prevEndingPage);
+  document.getElementById('endingNextPageBtn')?.addEventListener('click', nextEndingPage);
+
+  document.getElementById('readerThemeToggle')?.addEventListener('click', () => {
+    setReaderTheme(readerState.settings.theme === 'light' ? 'dark' : 'light');
+  });
+
+  document.getElementById('readerFontSelect')?.addEventListener('change', (e) => {
+    readerState.settings.fontFamily = e.target.value;
+    saveSettings(readerState.settings);
+    const stand = document.getElementById('bookReaderStand');
+    if (stand) stand.className = stand.className.replace(/book-font-\w+/, `book-font-${readerState.settings.fontFamily}`);
+  });
+
+  const fontSizes = ['sm', 'md', 'lg', 'xl'];
+  const repaginateEnding = () => {
+    const stand = document.getElementById('bookReaderStand');
+    if (stand) stand.className = stand.className.replace(/book-size-\w+/, `book-size-${readerState.settings.fontSize}`);
+    clearTurnAnimations();
+    readerState.endingPages = paginateContinuation(ending.content, getEndingReaderBudget());
+    readerState.endingTotalPages = Math.max(1, readerState.endingPages.length);
+    readerState.endingPage = Math.max(1, Math.min(readerState.endingPage, readerState.endingTotalPages));
+    renderEndingReaderPageContent();
+  };
+
+  document.getElementById('readerFontDown')?.addEventListener('click', () => {
+    const curIdx = fontSizes.indexOf(readerState.settings.fontSize);
+    if (curIdx > 0) {
+      readerState.settings.fontSize = fontSizes[curIdx - 1];
+      saveSettings(readerState.settings);
+      repaginateEnding();
+    }
+  });
+
+  document.getElementById('readerFontUp')?.addEventListener('click', () => {
+    const curIdx = fontSizes.indexOf(readerState.settings.fontSize);
+    if (curIdx < fontSizes.length - 1) {
+      readerState.settings.fontSize = fontSizes[curIdx + 1];
+      saveSettings(readerState.settings);
+      repaginateEnding();
+    }
+  });
+
+  const likeBtn = document.getElementById('endingReaderLikeBtn');
+  if (likeBtn) {
+    bindLikersTrigger(likeBtn);
+    likeBtn.addEventListener('click', () => handleLikeToggle(likeBtn, {
+      onSuccess: (res) => {
+        ending.likes_count = res.likes_count;
+        ending.liked_by_me = res.liked_by_me;
+      }
+    }));
+  }
+
+  document.getElementById('endingReaderShareBtn')?.addEventListener('click', () => {
+    const shareUrl = `${window.location.origin}/share/story/${encodeURIComponent(story.id)}/ending/${encodeURIComponent(ending.id)}`;
+    shareContent({
+      title: `Continuation of "${story.title}"`,
+      text: 'Read this continuation on The Hearth & Folio',
+      url: shareUrl,
+      copyToast: 'Continuation link copied to clipboard!'
+    });
+  });
+
+  document.getElementById('endingReaderEditBtn')?.addEventListener('click', () => handleEditEnding(ending.id));
+  document.getElementById('endingReaderDeleteBtn')?.addEventListener('click', () => handleDeleteEnding(ending.id));
+
+  // Vertical touch swipe navigation on mobile
+  const pageEl = document.getElementById('bookActivePage');
+  if (pageEl) {
+    let startX = 0;
+    let startY = 0;
+    pageEl.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    pageEl.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = startY - e.changedTouches[0].clientY;
+      if (Math.abs(dy) >= 40 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+        if (dy > 0) nextEndingPage();
+        else prevEndingPage();
+      }
+    }, { passive: true });
+  }
+
+  window.removeEventListener('keydown', handleReaderKeyboard);
+  window.addEventListener('keydown', handleReaderKeyboard);
+}
+
 function handleReaderKeyboard(e) {
   const readingView = document.getElementById('readingView');
   if (!readingView || !readingView.classList.contains('active')) return;
 
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+  if (readerState.activeEndingId) {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+      e.preventDefault();
+      nextEndingPage();
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      prevEndingPage();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeEndingReader();
+    }
+    return;
+  }
 
   if (e.key === 'ArrowRight' || e.key === 'PageDown') {
     e.preventDefault();
@@ -2546,7 +3174,11 @@ window.addEventListener('auth:change', async (e) => {
   } catch {
     // Fall back to re-rendering current state if refresh fails
   }
-  renderBookInterface();
+  if (readerState.activeEndingId) {
+    openEndingReader(readerState.activeEndingId);
+  } else {
+    renderBookInterface();
+  }
 });
 
 // React to global theme changes (e.g. from navbar toggle)

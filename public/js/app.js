@@ -102,6 +102,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     setTimeout(() => scrollToSection('writersSection'), 60);
   });
 
+  registerRoute('explore', async () => {
+    switchView('homeView');
+    await loadHomeFeed();
+    setTimeout(() => scrollToSection('writingAreasIntro'), 60);
+  });
+
   registerRoute('writer', (username) => {
     switchView('profileView');
     openWriterProfilePage(username);
@@ -863,10 +869,31 @@ function setupGlobalActions() {
       return;
     }
 
-    // 4d. Explore Hero Button
+    // 4d. Explore Hero Button (stays on homepage and scrolls to writing exploration area)
     if (e.target.closest('#exploreHeroBtn')) {
       e.preventDefault();
-      navigateTo('stories');
+      if (document.getElementById('homeView')?.classList.contains('active')) {
+        scrollToSection('writingAreasIntro');
+      } else {
+        navigateTo('explore');
+      }
+      return;
+    }
+
+    // 4d-2. Homepage Category Jump Shortcuts
+    const sectionLink = e.target.closest('[data-scroll-section]');
+    if (sectionLink) {
+      e.preventDefault();
+      const targetId = sectionLink.dataset.scrollSection;
+      if (targetId) {
+        if (document.getElementById('homeView')?.classList.contains('active')) {
+          scrollToSection(targetId);
+        } else {
+          switchView('homeView');
+          await loadHomeFeed();
+          setTimeout(() => scrollToSection(targetId), 60);
+        }
+      }
       return;
     }
 
@@ -916,7 +943,14 @@ function setupGlobalActions() {
 
 function scrollToSection(sectionId) {
   const el = document.getElementById(sectionId);
-  if (el) {
+  if (!el) return;
+  const headerEl = document.querySelector('.site-header');
+  const headerHeight = headerEl ? headerEl.offsetHeight : 72;
+  const rect = el.getBoundingClientRect();
+  if (typeof window.scrollTo === 'function' && typeof window.scrollY === 'number') {
+    const targetTop = Math.max(0, window.scrollY + rect.top - headerHeight - 16);
+    window.scrollTo({ top: targetTop, behavior: 'smooth' });
+  } else if (typeof el.scrollIntoView === 'function') {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }

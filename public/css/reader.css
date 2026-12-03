@@ -1644,6 +1644,72 @@
    Continuation Vertical Manuscript Notebook (Continuations ONLY)
    ========================================================================== */
 
+.continuation-preview-card {
+  cursor: pointer;
+}
+
+.continuation-preview-excerpt {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent-border);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.continuation-preview-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ending-page-count-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.book-page.ending-vertical-book-page {
+  min-height: 520px;
+}
+
+.ending-vertical-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ending-vertical-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .book-page.ending-vertical-book-page {
+    min-height: 400px;
+  }
+
+  .ending-vertical-nav {
+    justify-content: center;
+  }
+
+  .ending-vertical-nav .book-nav-btn {
+    flex: 1 1 115px;
+    justify-content: center;
+  }
+}
+
 .continuation-notebook {
   position: relative;
   white-space: normal;
@@ -1668,7 +1734,73 @@
 }
 
 .book-theme-dark .continuation-notebook,
-:root[data-theme='dark'] .continuation-notebook {
+:root[data-theme='dark'] .continuation-preview-card {
+  cursor: pointer;
+}
+
+.continuation-preview-excerpt {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent-border);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.continuation-preview-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ending-page-count-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.book-page.ending-vertical-book-page {
+  min-height: 520px;
+}
+
+.ending-vertical-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ending-vertical-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .book-page.ending-vertical-book-page {
+    min-height: 400px;
+  }
+
+  .ending-vertical-nav {
+    justify-content: center;
+  }
+
+  .ending-vertical-nav .book-nav-btn {
+    flex: 1 1 115px;
+    justify-content: center;
+  }
+}
+
+.continuation-notebook {
   background-color: #211c18;
   background-image: repeating-linear-gradient(
     to bottom,
@@ -1994,7 +2126,73 @@
 }
 
 @media (max-width: 640px) {
-  .continuation-notebook {
+  .continuation-preview-card {
+  cursor: pointer;
+}
+
+.continuation-preview-excerpt {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent-border);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.continuation-preview-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ending-page-count-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.book-page.ending-vertical-book-page {
+  min-height: 520px;
+}
+
+.ending-vertical-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ending-vertical-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .book-page.ending-vertical-book-page {
+    min-height: 400px;
+  }
+
+  .ending-vertical-nav {
+    justify-content: center;
+  }
+
+  .ending-vertical-nav .book-nav-btn {
+    flex: 1 1 115px;
+    justify-content: center;
+  }
+}
+
+.continuation-notebook {
     padding: 0.9rem 1rem;
   }
   .notebook-keyboard-hint {
