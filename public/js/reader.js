@@ -1001,6 +1001,85 @@ function recalculatePages(anchorBlockIndex = null) {
   } else if (readerState.currentPage < 1) {
     readerState.currentPage = 1;
   }
+
+  lockUniformVolumeHeight(readerState.pages, writing, writing.type === 'poetry');
+}
+
+function lockUniformVolumeHeight(pages, writing, isPoem) {
+  const standEl = document.getElementById('bookReaderStand');
+  const activePageEl = document.getElementById('bookActivePage');
+  if (!standEl || !activePageEl || !Array.isArray(pages) || pages.length === 0 || activePageEl.clientWidth < 60) {
+    return;
+  }
+
+  const probe = document.createElement('article');
+  probe.className = 'book-page book-measure-probe';
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.width = `${activePageEl.clientWidth}px`;
+
+  const probeHeader = document.createElement('header');
+  const probeBody = document.createElement('main');
+  probeBody.className = 'book-page-body';
+  probe.appendChild(probeHeader);
+  probe.appendChild(probeBody);
+  standEl.appendChild(probe);
+
+  try {
+    const activeStyle = window.getComputedStyle(activePageEl);
+    const padBorderChrome = (parseFloat(activeStyle.paddingTop) || 0)
+      + (parseFloat(activeStyle.paddingBottom) || 0)
+      + (parseFloat(activeStyle.borderTopWidth) || 0)
+      + (parseFloat(activeStyle.borderBottomWidth) || 0);
+    const footerEl = document.getElementById('bookPageFooter');
+    const footerHeight = footerEl
+      ? (footerEl.getBoundingClientRect().height || 48) + (parseFloat(window.getComputedStyle(footerEl).marginTop) || 20)
+      : 68;
+
+    const currentMin = parseFloat(standEl.style.getPropertyValue('--book-page-height')) || 0;
+    let maxTotal = currentMin;
+
+    for (let i = 0; i < pages.length; i++) {
+      const pageData = pages[i];
+      const isFirst = i === 0;
+      const isLast = i === pages.length - 1;
+      probeHeader.innerHTML = isFirst ? renderCoverHeaderMarkup(writing) : renderRunningHeaderMarkup(writing);
+
+      if (isPoem) {
+        const stanzasHtml = (pageData.stanzas || []).map(s => `<div class="poem-stanza">${escapeHtml(s)}</div>`).join('');
+        probeBody.innerHTML = `<div class="poetry-page-content ${isFirst ? 'page-first' : ''}">${stanzasHtml}${isLast ? renderBookColophon(writing) : ''}</div>`;
+      } else {
+        const paragraphsHtml = renderProseBlocksMarkup(pageData.paragraphs || []);
+        if (readerState.isUnfinished && isLast) {
+          probeBody.innerHTML = `
+            <div class="story-page-content ${isFirst ? 'page-first' : ''}">
+              ${paragraphsHtml}
+              <div class="unfinished-stopping-marker"><span class="stopping-text">— The scene pauses here —</span></div>
+              <div class="continuation-callout">
+                <h3 class="continuation-question">What happens next?</h3>
+                <p class="continuation-prompt">The original writer paused their quill here, leaving the path open for your imagination.</p>
+                <button class="btn btn-primary continuation-cta-btn">Continue this story ✍️</button>
+              </div>
+            </div>
+          `;
+        } else {
+          probeBody.innerHTML = `<div class="story-page-content ${isFirst ? 'page-first' : ''}">${paragraphsHtml}${isLast && !readerState.isUnfinished ? renderBookColophon(writing) : ''}</div>`;
+        }
+      }
+
+      const headerH = probeHeader.getBoundingClientRect().height || probeHeader.offsetHeight || 0;
+      const bodyH = probeBody.getBoundingClientRect().height || probeBody.offsetHeight || 0;
+      const totalH = Math.ceil(padBorderChrome + footerHeight + headerH + bodyH);
+      if (totalH > maxTotal) {
+        maxTotal = totalH;
+      }
+    }
+
+    if (maxTotal > 0) {
+      applyUniformBookPageHeight(maxTotal);
+    }
+  } finally {
+    probe.remove();
+  }
 }
 
 function renderBookInterface() {
@@ -1857,6 +1936,8 @@ function clearTurnAnimations() {
   const pageEl = document.getElementById('bookActivePage');
   if (pageEl) {
     pageEl.classList.remove('anim-incoming-next', 'anim-incoming-prev', 'anim-turning-next', 'anim-turning-prev');
+    pageEl.style.minHeight = '';
+    pageEl.style.width = '';
   }
 
   readerState.isTurning = false;
@@ -2024,6 +2105,7 @@ function runCurvedPageCurl(standEl, pageEl, topLeafClone, underlayOldEl, directi
   const inGradId = `${uid}_ingrad`;
 
   topLeafClone.classList.add('book-curl-top-leaf');
+  topLeafClone.style.width = `${pageW}px`;
   topLeafClone.style.height = `${pageH}px`;
   topLeafClone.style.clipPath = `url(#${clipId})`;
   topLeafClone.style.webkitClipPath = `url(#${clipId})`;
@@ -2132,6 +2214,7 @@ function runCurvedPageCurl(standEl, pageEl, topLeafClone, underlayOldEl, directi
   svg.appendChild(flapNode);
 
   if (underlayOldEl) {
+    underlayOldEl.style.width = `${pageW}px`;
     underlayOldEl.style.height = `${pageH}px`;
     standEl.appendChild(underlayOldEl);
   }
@@ -2198,9 +2281,11 @@ function turnToPage(targetPage, direction = 'next') {
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let oldSnapshot = null;
+  let oldWidth = 0;
   let oldHeight = 0;
 
   if (!prefersReducedMotion && standEl && pageEl) {
+    oldWidth = pageEl.offsetWidth || pageEl.clientWidth || 0;
     oldHeight = pageEl.offsetHeight || 0;
     oldSnapshot = sanitizePageClone(pageEl);
   }
@@ -2216,10 +2301,16 @@ function turnToPage(targetPage, direction = 'next') {
     return;
   }
 
-  const newHeight = pageEl.offsetHeight || 0;
+  const newWidth = pageEl.offsetWidth || pageEl.clientWidth || oldWidth;
+  const newHeight = pageEl.offsetHeight || oldHeight;
+  const stabilizeWidth = Math.max(oldWidth, newWidth);
   const stabilizeHeight = Math.max(oldHeight, newHeight);
   if (stabilizeHeight > 0) {
     standEl.style.minHeight = `${stabilizeHeight}px`;
+    pageEl.style.minHeight = `${stabilizeHeight}px`;
+  }
+  if (stabilizeWidth > 0) {
+    pageEl.style.width = `${stabilizeWidth}px`;
   }
 
   const DURATION_MS = 680;
@@ -2564,6 +2655,7 @@ function runVerticalPageCurl(standEl, pageEl, topLeafClone, underlayOldEl, direc
   const svgNS = 'http://www.w3.org/2000/svg';
 
   topLeafClone.classList.add('book-curl-top-leaf');
+  topLeafClone.style.width = `${pageW}px`;
   topLeafClone.style.height = `${pageH}px`;
   topLeafClone.style.clipPath = `url(#${clipId})`;
   topLeafClone.style.webkitClipPath = `url(#${clipId})`;
@@ -2572,6 +2664,7 @@ function runVerticalPageCurl(standEl, pageEl, topLeafClone, underlayOldEl, direc
   svg.setAttribute('class', 'book-curl-svg-overlay');
   svg.setAttribute('viewBox', `0 0 ${pageW} ${pageH}`);
   svg.setAttribute('preserveAspectRatio', 'none');
+  svg.style.width = `${pageW}px`;
   svg.style.height = `${pageH}px`;
 
   const defs = document.createElementNS(svgNS, 'defs');
@@ -2658,6 +2751,7 @@ function runVerticalPageCurl(standEl, pageEl, topLeafClone, underlayOldEl, direc
   svg.appendChild(flapNode);
 
   if (underlayOldEl) {
+    underlayOldEl.style.width = `${pageW}px`;
     underlayOldEl.style.height = `${pageH}px`;
     standEl.appendChild(underlayOldEl);
   }
@@ -2709,6 +2803,73 @@ function runVerticalPageCurl(standEl, pageEl, topLeafClone, underlayOldEl, direc
   readerState.curlRafId = window.requestAnimationFrame(step);
 
   return true;
+}
+
+function lockUniformEndingHeight(ending, story, idx) {
+  const standEl = document.getElementById('bookReaderStand');
+  const activePageEl = document.getElementById('bookActivePage');
+  const pages = readerState.endingPages || [];
+  if (!standEl || !activePageEl || pages.length === 0 || activePageEl.clientWidth < 60) {
+    return;
+  }
+
+  const probe = document.createElement('article');
+  probe.className = 'book-page ending-vertical-book-page book-measure-probe';
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.width = `${activePageEl.clientWidth}px`;
+
+  const probeHeader = document.createElement('header');
+  const probeBody = document.createElement('main');
+  probeBody.className = 'book-page-body';
+  probe.appendChild(probeHeader);
+  probe.appendChild(probeBody);
+  standEl.appendChild(probe);
+
+  try {
+    const activeStyle = window.getComputedStyle(activePageEl);
+    const padBorderChrome = (parseFloat(activeStyle.paddingTop) || 0)
+      + (parseFloat(activeStyle.paddingBottom) || 0)
+      + (parseFloat(activeStyle.borderTopWidth) || 0)
+      + (parseFloat(activeStyle.borderBottomWidth) || 0);
+    const footerEl = document.getElementById('bookPageFooter');
+    const footerHeight = footerEl
+      ? (footerEl.getBoundingClientRect().height || 64) + (parseFloat(window.getComputedStyle(footerEl).marginTop) || 20)
+      : 84;
+    const minBaseline = (window.innerWidth || 1280) <= 640 ? 400 : 520;
+    let maxTotal = minBaseline;
+    const pathNumber = idx + 1;
+    const dateFormatted = formatDate(ending.created_at);
+
+    for (let i = 0; i < pages.length; i++) {
+      probeHeader.innerHTML = i === 0
+        ? `
+          <div class="book-cover-header ending-cover-header">
+            <span class="book-genre-badge badge-unfinished">🔮 Possible Future #${pathNumber}</span>
+            <h1 class="book-title ending-book-title" dir="auto">Continuation of “${escapeHtml(story.title)}”</h1>
+            <div class="book-author-line">
+              <span class="book-author-label">Continued by:</span>
+              <button type="button" class="book-author-btn"><span class="book-author-avatar">${escapeHtml(ending.author_username.charAt(0).toUpperCase())}</span><span>@${escapeHtml(ending.author_username)}</span></button>
+              <span class="book-meta-details">• Original by @${escapeHtml(story.author_username)}</span>
+              <span class="book-meta-details">• ${dateFormatted}</span>
+            </div>
+            <span class="book-fleuron" aria-hidden="true">❧</span>
+          </div>
+        `
+        : `<div class="book-running-header"><span class="book-running-title">Possible Future #${pathNumber} — ${escapeHtml(story.title)}</span><span class="book-running-author">Continued by @${escapeHtml(ending.author_username)}</span></div>`;
+
+      probeBody.innerHTML = `<div class="story-page-content ending-vertical-body" dir="auto">${(pages[i] || ['']).map(p => `<p>${escapeHtml(p)}</p>`).join('')}</div>`;
+      const headerH = probeHeader.getBoundingClientRect().height || probeHeader.offsetHeight || 0;
+      const bodyH = probeBody.getBoundingClientRect().height || probeBody.offsetHeight || 0;
+      const totalH = Math.ceil(padBorderChrome + footerHeight + headerH + bodyH);
+      if (totalH > maxTotal) maxTotal = totalH;
+    }
+
+    if (maxTotal > 0) {
+      applyUniformBookPageHeight(maxTotal);
+    }
+  } finally {
+    probe.remove();
+  }
 }
 
 function renderEndingReaderPageContent() {
@@ -2791,9 +2952,11 @@ function turnEndingPage(targetPage, direction = 'next') {
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let oldSnapshot = null;
+  let oldWidth = 0;
   let oldHeight = 0;
 
   if (!prefersReducedMotion && standEl && pageEl) {
+    oldWidth = pageEl.offsetWidth || pageEl.clientWidth || 0;
     oldHeight = pageEl.offsetHeight || 0;
     oldSnapshot = sanitizePageClone(pageEl);
   }
@@ -2809,10 +2972,16 @@ function turnEndingPage(targetPage, direction = 'next') {
     return;
   }
 
-  const newHeight = pageEl.offsetHeight || 0;
+  const newWidth = pageEl.offsetWidth || pageEl.clientWidth || oldWidth;
+  const newHeight = pageEl.offsetHeight || oldHeight;
+  const stabilizeWidth = Math.max(oldWidth, newWidth);
   const stabilizeHeight = Math.max(oldHeight, newHeight);
   if (stabilizeHeight > 0) {
     standEl.style.minHeight = `${stabilizeHeight}px`;
+    pageEl.style.minHeight = `${stabilizeHeight}px`;
+  }
+  if (stabilizeWidth > 0) {
+    pageEl.style.width = `${stabilizeWidth}px`;
   }
 
   const DURATION_MS = 560;
@@ -2972,6 +3141,7 @@ export function openEndingReader(endingId) {
   `;
 
   renderEndingReaderPageContent();
+  lockUniformEndingHeight(ending, story, idx);
 
   if (typeof window.scrollTo === 'function') {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -3001,6 +3171,7 @@ export function openEndingReader(endingId) {
     readerState.endingTotalPages = Math.max(1, readerState.endingPages.length);
     readerState.endingPage = Math.max(1, Math.min(readerState.endingPage, readerState.endingTotalPages));
     renderEndingReaderPageContent();
+  lockUniformEndingHeight(ending, story, idx);
   };
 
   document.getElementById('readerFontDown')?.addEventListener('click', () => {

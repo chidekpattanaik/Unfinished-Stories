@@ -419,6 +419,7 @@
   top: 0;
   left: 0;
   width: 100%;
+  box-sizing: border-box;
   margin: 0;
   pointer-events: none;
   user-select: none;
@@ -1677,7 +1678,7 @@
 }
 
 .book-page.ending-vertical-book-page {
-  min-height: 520px;
+  min-height: var(--book-page-height, 520px);
 }
 
 .ending-vertical-footer {
@@ -1697,7 +1698,7 @@
 
 @media (max-width: 640px) {
   .book-page.ending-vertical-book-page {
-    min-height: 400px;
+    min-height: var(--book-page-height, 400px);
   }
 
   .ending-vertical-nav {
@@ -1767,7 +1768,7 @@
 }
 
 .book-page.ending-vertical-book-page {
-  min-height: 520px;
+  min-height: var(--book-page-height, 520px);
 }
 
 .ending-vertical-footer {
@@ -1787,7 +1788,7 @@
 
 @media (max-width: 640px) {
   .book-page.ending-vertical-book-page {
-    min-height: 400px;
+    min-height: var(--book-page-height, 400px);
   }
 
   .ending-vertical-nav {
@@ -2159,7 +2160,7 @@
 }
 
 .book-page.ending-vertical-book-page {
-  min-height: 520px;
+  min-height: var(--book-page-height, 520px);
 }
 
 .ending-vertical-footer {
@@ -2179,7 +2180,7 @@
 
 @media (max-width: 640px) {
   .book-page.ending-vertical-book-page {
-    min-height: 400px;
+    min-height: var(--book-page-height, 400px);
   }
 
   .ending-vertical-nav {
