@@ -1,4 +1,3 @@
-
 # Unfinished Stories
 
 ### Every story deserves to be read. Some deserve to be finished.
@@ -22,6 +21,7 @@ Whether you're writing a poem at midnight, sharing a short story you've been wor
 ## What You Can Do
 
 ### ✍️ Share Your Writing
+
 Publish your original work and let others discover it.
 
 - **Poetry** — Share poems, verses and pieces of poetic expression.
@@ -30,18 +30,23 @@ Publish your original work and let others discover it.
 - **Unfinished Stories** — Publish stories that intentionally leave the ending open for readers.
 
 ### 📖 Read & Discover
+
 Explore writings from other members of the community. Browse different literary categories, discover new authors and find pieces that resonate with you.
 
 ### 📝 Complete a Story
+
 Unfinished stories invite readers to contribute their own endings. A story doesn't necessarily have to end where its author stops writing.
 
 ### 👤 Build Your Writer Profile
+
 Create your literary identity, introduce yourself through a profile, showcase your published works and add your Instagram profile.
 
 ### 🤝 Connect With Writers
+
 Discover other writers, build connections and explore the community through the platform's social features.
 
 ### 🖋️ Manage Your Works
+
 Create, edit and manage your published writing through your personal writing space.
 
 ---
@@ -78,12 +83,6 @@ Explore works, move through longer pieces and discover writing at your own pace.
 
 ---
 
-## Screenshots
-
-Screenshots of the platform will be added here as the project progresses.
-
----
-
 ## Technology
 
 Unfinished Stories is built using:
@@ -114,68 +113,11 @@ The frontend provides the interface through which readers and writers interact w
 
 ---
 
-## Running Locally
-
-### Prerequisites
+## Prerequisites
 
 - Node.js
 - npm
 - A configured PostgreSQL database
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/chidekpattanaik/Unfinished-Stories.git
-cd Unfinished-Stories
-```
-
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure environment variables
-
-Create a `.env` file using the provided example:
-
-```bash
-cp .env.example .env
-```
-
-On Windows Command Prompt, you can also copy it using:
-
-```cmd
-copy .env.example .env
-```
-
-Configure the required environment variables in your `.env` file, including your database connection and authentication settings.
-
-Never commit your `.env` file or private credentials.
-
-### 4. Start the application
-
-```bash
-node src/server.js
-```
-
-### 5. Open the website
-
-Visit:
-
-```text
-http://localhost:5000
-```
-
----
-
-## Project Status
-
-Unfinished Stories is currently in its first public version.
-
-The platform is being developed with the goal of creating a space where writers can share their work, readers can discover literature, and unfinished stories can become collaborative experiences.
-
-Features and improvements may continue to evolve as the project grows.
 
 ---
 
