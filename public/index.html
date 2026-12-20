@@ -363,18 +363,22 @@
           </div>
         </section>
 
-        <!-- 4. Discover Writers Shelf -->
+        <!-- 4. Writers on Hearth & Folio Summary Section -->
         <section id="writersSection" style="margin-bottom: 3rem; scroll-margin-top: 90px;">
           <div class="section-header">
             <div class="section-title-wrap">
-              <h2>🧭 Discover Writers</h2>
-              <p class="section-subtitle">Meet the community voices writing prose, poetry, and unfinished stories.</p>
+              <h2>🧭 Writers on Hearth &amp; Folio</h2>
+              <p class="section-subtitle">Meet the community voices shaping prose, poetry, couplets, and unfinished tales.</p>
             </div>
           </div>
 
-          <div class="grid-cards" id="writersList">
-            <div class="empty-state">
-              <p>Finding writers to discover...</p>
+          <div id="writersList">
+            <div class="writers-summary-card">
+              <div class="writers-summary-info">
+                <span class="writers-summary-count">Gathering writers…</span>
+                <p class="writers-summary-desc">Explore every registered author on the platform and connect through their folio.</p>
+              </div>
+              <a href="#writers" class="btn btn-primary" data-action="open-writers-directory">Meet the Writers →</a>
             </div>
           </div>
         </section>
@@ -526,6 +530,40 @@
       </div>
     </div>
 
+    <!-- VIEW 6b: DEDICATED WRITERS DIRECTORY PAGE -->
+    <div class="app-view" id="writersView">
+      <div class="page-banner">
+        <div class="container">
+          <div class="page-banner-content">
+            <div class="page-banner-text">
+              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span class="badge badge-story" id="writersDirectoryCountBadge" style="font-size: 0.72rem;">Community Circle</span>
+              </div>
+              <h1><span>🧭 Writers on Hearth &amp; Folio</span></h1>
+              <p>Every registered voice in our literary circle. Visit any writer's folio to read their works or send a companion request.</p>
+            </div>
+            <a href="#home" class="btn btn-outline btn-lg">
+              <span>← Back to Home</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="container" style="padding-bottom: 5rem;">
+        <div class="page-controls-bar">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="writerSearchInput" placeholder="Search writers by name or bio...">
+          </div>
+          <span class="results-counter" id="writersResultsCounter">Loading writers...</span>
+        </div>
+
+        <div class="grid-cards" id="allWritersGrid">
+          <!-- Dynamic Content -->
+        </div>
+      </div>
+    </div>
+
     <!-- VIEW 4: DEDICATED DIGITAL BOOK READING VIEW -->
     <div class="app-view" id="readingView">
       <div id="readingPageContent">
@@ -587,7 +625,7 @@
   </div>
 
   <!-- Writing Studio Modal (Create / Edit: Short Story, Poetry, Unfinished Tale) -->
-  <div class="modal-backdrop" id="writeModal" role="dialog" aria-modal="true" aria-labelledby="writeStudioModalTitle">
+  <div class="modal-backdrop" id="writeModal" data-no-backdrop-close="true" role="dialog" aria-modal="true" aria-labelledby="writeStudioModalTitle">
     <div class="modal-dialog modal-writing-studio">
       <div class="modal-header studio-modal-header">
         <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; min-width: 0;">
@@ -598,7 +636,7 @@
           </div>
           <span class="badge writing-mode-badge" id="writeModeBadge">Drafting New Manuscript</span>
         </div>
-        <button class="modal-close-btn" aria-label="Close writing studio">✕</button>
+        <button type="button" class="modal-close-btn" id="closeWriteModalBtn" aria-label="Close writing studio">✕</button>
       </div>
 
       <div class="modal-body studio-modal-body">

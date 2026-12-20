@@ -21,6 +21,11 @@ export function initWritingStudio() {
   const writeForm = document.getElementById('writeForm');
   if (!writeModal || !writeForm) return;
 
+  // Prevent accidental taps/clicks inside or around the writing dialog from closing it
+  const dialogEl = writeModal.querySelector('.modal-dialog');
+  dialogEl?.addEventListener('click', (e) => e.stopPropagation());
+  dialogEl?.addEventListener('touchend', (e) => e.stopPropagation(), { passive: true });
+
   // 1. Type Selector Pills
   const typePills = document.querySelectorAll('.type-pill-btn');
   typePills.forEach(pill => {

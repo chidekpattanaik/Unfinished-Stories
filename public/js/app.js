@@ -31,6 +31,7 @@ let cachedStories = [];
 let cachedPoems = [];
 let cachedCouplets = [];
 let cachedUnfinished = [];
+let cachedWriters = [];
 let homeLoadedOnce = false;
 let activeCoupletFolioId = null;
 let coupletFolioLoadSeq = 0;
@@ -102,6 +103,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     setTimeout(() => scrollToSection('writersSection'), 60);
   });
 
+  registerRoute('writers', () => {
+    switchView('writersView');
+    loadWritersDirectoryPage();
+  });
+
   registerRoute('explore', async () => {
     switchView('homeView');
     await loadHomeFeed();
@@ -164,6 +170,7 @@ async function loadHomeFeed() {
     const couplets = discoverData.recent_couplets || [];
     const unfinished = discoverData.unfinished_stories || [];
     const writers = discoverData.writers || [];
+    const totalWriters = Number(discoverData.total_writers_count ?? writers.length) || 0;
 
     // Render Short Stories Summary
     if (shortStoriesList) {
@@ -221,10 +228,23 @@ async function loadHomeFeed() {
       }
     }
 
-    // Render Writers
+    // Render Writers Summary (Total joined count + Meet the Writers CTA)
     if (writersList) {
-      if (writers.length > 0) {
-        writersList.innerHTML = writers.map(w => renderWriterCard(w)).join('');
+      if (totalWriters > 0) {
+        const writerNoun = totalWriters === 1 ? 'Writer' : 'Writers';
+        writersList.innerHTML = `
+          <div class="writers-summary-card">
+            <div class="writers-summary-info">
+              <span class="writers-summary-count" id="writersJoinedCountLabel">${totalWriters} ${writerNoun} Joined</span>
+              <p class="writers-summary-desc">
+                Explore every registered author on Hearth &amp; Folio, read their works, and connect through their folio.
+              </p>
+            </div>
+            <a href="#writers" class="btn btn-primary" id="meetWritersBtn" data-action="open-writers-directory">
+              Meet the Writers →
+            </a>
+          </div>
+        `;
       } else {
         writersList.innerHTML = renderEmptyState({
           icon: '🧭',
@@ -239,7 +259,7 @@ async function loadHomeFeed() {
     const totalStoriesCount = document.getElementById('pulseStoriesCount');
     const totalWritersCount = document.getElementById('pulseWritersCount');
     if (totalStoriesCount) totalStoriesCount.textContent = (shortStories.length + unfinished.length + poetry.length + couplets.length).toString();
-    if (totalWritersCount) totalWritersCount.textContent = writers.length.toString();
+    if (totalWritersCount) totalWritersCount.textContent = totalWriters.toString();
   } catch (err) {
     console.error('Error loading discover content:', err);
     const homeShelves = [
@@ -744,6 +764,69 @@ async function loadUnfinishedPage() {
 }
 
 // ==========================================================================
+// 3c. Dedicated Writers Directory Page (All Registered Writers)
+// ==========================================================================
+async function loadWritersDirectoryPage() {
+  const grid = document.getElementById('allWritersGrid');
+  const counter = document.getElementById('writersResultsCounter');
+  const badge = document.getElementById('writersDirectoryCountBadge');
+  const searchInput = document.getElementById('writerSearchInput');
+
+  if (!grid) return;
+
+  grid.innerHTML = renderSkeletonCards(6);
+  if (counter) counter.textContent = 'Gathering writers...';
+
+  try {
+    const { writers, total_count } = await API.getAllWriters();
+    cachedWriters = writers || [];
+    const totalCount = Number(total_count ?? cachedWriters.length) || 0;
+
+    if (badge) {
+      badge.textContent = `${totalCount} ${totalCount === 1 ? 'Writer' : 'Writers'} Joined`;
+    }
+
+    const renderList = (writersToRender) => {
+      if (!writersToRender || writersToRender.length === 0) {
+        grid.innerHTML = renderEmptyState({
+          icon: '🧭',
+          title: 'No writers found',
+          message: searchInput?.value ? 'No writers match your search query.' : 'No registered writers yet. Be the first to join!',
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-register">Join Community</button>'
+        });
+        if (counter) counter.textContent = 'Showing 0 writers';
+      } else {
+        grid.innerHTML = writersToRender.map(w => renderWriterCard(w)).join('');
+        if (counter) counter.textContent = `Showing ${writersToRender.length} of ${totalCount} ${totalCount === 1 ? 'writer' : 'writers'}`;
+      }
+    };
+
+    renderList(cachedWriters);
+
+    if (searchInput && !searchInput.dataset.bound) {
+      searchInput.dataset.bound = 'true';
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        const filtered = cachedWriters.filter(w =>
+          (w.username || '').toLowerCase().includes(query) ||
+          (w.bio || '').toLowerCase().includes(query)
+        );
+        renderList(filtered);
+      });
+    }
+  } catch (err) {
+    console.error('Error loading writers directory:', err);
+    if (counter) counter.textContent = 'Writers unavailable';
+    grid.innerHTML = renderErrorState({
+      title: 'Could not load writers directory',
+      message: 'The writers directory is currently unreachable. Please try again.',
+      retryBtnId: 'retryWritersDirectoryBtn'
+    });
+    document.getElementById('retryWritersDirectoryBtn')?.addEventListener('click', loadWritersDirectoryPage);
+  }
+}
+
+// ==========================================================================
 // 4. Dedicated Reading Page View
 // ==========================================================================
 async function openReadingPage(id) {
@@ -897,6 +980,13 @@ function setupGlobalActions() {
       return;
     }
 
+    // 4d-3. Open Dedicated Writers Directory
+    if (e.target.closest('[data-action="open-writers-directory"]')) {
+      e.preventDefault();
+      navigateTo('writers');
+      return;
+    }
+
     // 4e. Brand Logo Link
     if (e.target.closest('#brandLink')) {
       e.preventDefault();
@@ -978,23 +1068,36 @@ function setupModals() {
   // Close buttons on all modals
   document.querySelectorAll('.modal-close-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+      const parentBackdrop = btn.closest('.modal-backdrop');
+      if (parentBackdrop) {
+        parentBackdrop.classList.remove('open');
+      } else {
+        document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+      }
     });
   });
 
-  // Click on backdrop to close
+  // Click on backdrop to close (disabled for posting/writing modal so accidental taps never lose progress)
   document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
     backdrop.addEventListener('click', (e) => {
+      if (backdrop.id === 'writeModal' || backdrop.dataset.noBackdropClose === 'true') {
+        return;
+      }
       if (e.target === backdrop) {
         backdrop.classList.remove('open');
       }
     });
   });
 
-  // Escape key closes any open modal
+  // Escape key closes non-protected open modals (never auto-closes #writeModal)
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+        if (m.id === 'writeModal' || m.dataset.noBackdropClose === 'true') {
+          return;
+        }
+        m.classList.remove('open');
+      });
     }
   });
 }

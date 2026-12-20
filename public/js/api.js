@@ -71,6 +71,15 @@ export const API = {
     return data.discover || {};
   },
 
+  // Full Writers Directory (all registered writers)
+  async getAllWriters() {
+    const data = await requestJson(`${API_BASE}/discover/writers?all=true`);
+    return {
+      writers: data.writers || [],
+      total_count: Number(data.total_count ?? data.count ?? (data.writers || []).length)
+    };
+  },
+
   // Writings (Short stories and poetry)
   async getWritings(type = null) {
     const url = type ? `${API_BASE}/writings?type=${encodeURIComponent(type)}` : `${API_BASE}/writings`;

@@ -20,13 +20,14 @@ const getDiscoverOverview = async (req, res) => {
     }
     const currentUserId = req.user ? req.user.id : null;
 
-    const [shortStories, poetry, couplets, unfinishedStories, featuredWritings, writers] = await Promise.all([
+    const [shortStories, poetry, couplets, unfinishedStories, featuredWritings, writers, totalWritersCount] = await Promise.all([
       Writing.findRecent({ type: 'short_story', limit }),
       Writing.findRecent({ type: 'poetry', limit }),
       Writing.findRecent({ type: 'couplet', limit }),
       Story.findRecent(limit),
       Writing.findFeatured(limit),
-      User.getDiscoverableWriters(limit, currentUserId)
+      User.getDiscoverableWriters(limit, currentUserId),
+      User.countTotalWriters()
     ]);
 
     return res.status(200).json({
@@ -37,7 +38,8 @@ const getDiscoverOverview = async (req, res) => {
         recent_couplets: couplets,
         unfinished_stories: unfinishedStories,
         featured_writings: featuredWritings,
-        writers
+        writers,
+        total_writers_count: totalWritersCount
       }
     });
   } catch (err) {
@@ -185,16 +187,36 @@ const getFeaturedWritings = async (req, res) => {
  */
 const getWriters = async (req, res) => {
   try {
+    const fetchAll = req.query.all === 'true' || req.query.all === '1';
+    const currentUserId = req.user ? req.user.id : null;
+
+    if (fetchAll) {
+      const [writers, totalCount] = await Promise.all([
+        User.getDiscoverableWriters(null, null),
+        User.countTotalWriters()
+      ]);
+
+      return res.status(200).json({
+        success: true,
+        count: writers.length,
+        total_count: totalCount,
+        writers
+      });
+    }
+
     const { limit, error } = parsePagination(req.query, { defaultLimit: 10, maxLimit: 100 });
     if (error) {
       return res.status(400).json({ success: false, message: error });
     }
-    const currentUserId = req.user ? req.user.id : null;
-    const writers = await User.getDiscoverableWriters(limit, currentUserId);
+    const [writers, totalCount] = await Promise.all([
+      User.getDiscoverableWriters(limit, currentUserId),
+      User.countTotalWriters()
+    ]);
 
     return res.status(200).json({
       success: true,
       count: writers.length,
+      total_count: totalCount,
       writers
     });
   } catch (err) {

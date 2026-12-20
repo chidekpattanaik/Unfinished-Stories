@@ -355,27 +355,47 @@ class User {
   }
 
   /**
-   * Discover writers: returns users with their writings count and bio
+   * Count total registered writers on the platform
+   */
+  static async countTotalWriters() {
+    const row = await getRow(`SELECT COUNT(*) AS count FROM users`);
+    return Number(row?.count) || 0;
+  }
+
+  /**
+   * Discover writers: returns users with their writings count and bio.
+   * When limit is null, returns all matching registered writers without truncation.
    */
   static async getDiscoverableWriters(limit = 10, currentUserId = null) {
-    const writers = await getAllRows(
-      `SELECT 
-         u.id, 
-         u.username, 
-         u.bio, 
-         u.instagram_username,
-         u.created_at,
-         (SELECT COUNT(*) FROM writings w WHERE w.user_id = u.id AND w.type = 'short_story') AS short_stories_count,
-         (SELECT COUNT(*) FROM writings w WHERE w.user_id = u.id AND w.type = 'poetry') AS poems_count,
-         (SELECT COUNT(*) FROM writings w WHERE w.user_id = u.id AND w.type = 'couplet') AS couplets_count,
-         (SELECT COUNT(*) FROM stories s WHERE s.user_id = u.id) AS unfinished_stories_count,
-         (SELECT COUNT(*) FROM endings e WHERE e.user_id = u.id) AS endings_count
-       FROM users u
-       ${currentUserId ? 'WHERE u.id != ?' : ''}
-       ORDER BY u.created_at DESC
-       LIMIT ?`,
-      currentUserId ? [currentUserId, limit] : [limit]
-    );
+    const params = [];
+    let sql = `
+      SELECT 
+        u.id, 
+        u.username, 
+        u.bio, 
+        u.instagram_username,
+        u.created_at,
+        (SELECT COUNT(*) FROM writings w WHERE w.user_id = u.id AND w.type = 'short_story') AS short_stories_count,
+        (SELECT COUNT(*) FROM writings w WHERE w.user_id = u.id AND w.type = 'poetry') AS poems_count,
+        (SELECT COUNT(*) FROM writings w WHERE w.user_id = u.id AND w.type = 'couplet') AS couplets_count,
+        (SELECT COUNT(*) FROM stories s WHERE s.user_id = u.id) AS unfinished_stories_count,
+        (SELECT COUNT(*) FROM endings e WHERE e.user_id = u.id) AS endings_count
+      FROM users u
+    `;
+
+    if (currentUserId) {
+      sql += ` WHERE u.id != ?`;
+      params.push(currentUserId);
+    }
+
+    sql += ` ORDER BY u.created_at DESC`;
+
+    if (limit !== null && limit !== undefined) {
+      sql += ` LIMIT ?`;
+      params.push(limit);
+    }
+
+    const writers = await getAllRows(sql, params);
     return writers;
   }
 
