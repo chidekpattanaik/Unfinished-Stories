@@ -11,12 +11,11 @@
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  transition: all var(--transition-normal);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
   box-shadow: var(--shadow-sm);
 }
 
 .writing-card:hover {
-  transform: translateY(-4px);
   border-color: var(--accent-border);
   box-shadow: var(--shadow-md);
 }
@@ -89,7 +88,7 @@
 
 /* 1. Poetry Card */
 .card-poetry {
-  background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-elevated) 100%);
+  background-color: var(--bg-surface);
   border-left: 3px solid var(--badge-poem-text);
 }
 
@@ -104,7 +103,7 @@
 
 /* 1b. Couplet Card (Paired two-line verse unit) */
 .card-couplet {
-  background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-elevated) 100%);
+  background-color: var(--bg-surface);
   border-left: 3px solid var(--badge-couplet-text);
   cursor: pointer;
 }
@@ -204,30 +203,28 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: all var(--transition-normal);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   box-shadow: var(--shadow-sm);
 }
 
 .writer-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent);
+  border-color: var(--accent-border);
   box-shadow: var(--shadow-md);
 }
 
 .writer-card-avatar {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--accent) 0%, #E0A080 100%);
+  background-color: var(--accent);
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-serif);
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   font-weight: 700;
   margin-bottom: var(--space-3);
-  box-shadow: 0 4px 10px rgba(184, 93, 56, 0.2);
 }
 
 .writer-card-name {
