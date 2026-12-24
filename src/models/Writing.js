@@ -238,6 +238,14 @@ class Writing {
       return result.changes > 0;
     });
   }
+
+  /**
+   * Count total writings (short stories, poetry, couplets)
+   */
+  static async countTotal() {
+    const row = await getRow(`SELECT COUNT(*) AS count FROM writings`);
+    return Number(row?.count) || 0;
+  }
 }
 
 module.exports = Writing;

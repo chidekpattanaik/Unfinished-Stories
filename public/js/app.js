@@ -154,6 +154,11 @@ async function loadHomeFeed() {
   const unfinishedList = document.getElementById('unfinishedStoriesList');
   const writersList = document.getElementById('writersList');
 
+  const totalStoriesCountEl = document.getElementById('pulseStoriesCount');
+  const totalWritersCountEl = document.getElementById('pulseWritersCount');
+  if (totalStoriesCountEl) totalStoriesCountEl.textContent = '…';
+  if (totalWritersCountEl) totalWritersCountEl.textContent = '…';
+
   homeLoadedOnce = true;
 
   if (shortStoriesList) shortStoriesList.innerHTML = renderSkeletonCards(3);
@@ -178,7 +183,6 @@ async function loadHomeFeed() {
         shortStoriesList.innerHTML = shortStories.map(s => renderShortStoryCard(s)).join('');
       } else {
         shortStoriesList.innerHTML = renderEmptyState({
-          icon: '📖',
           title: 'No prose stories yet',
           message: 'The shelves are clear. Be the first to publish a prose tale!',
           actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="short_story">Write Prose</button>'
@@ -192,7 +196,6 @@ async function loadHomeFeed() {
         poetryList.innerHTML = poetry.map(p => renderPoetryCard(p)).join('');
       } else {
         poetryList.innerHTML = renderEmptyState({
-          icon: '🪶',
           title: 'The alcove is quiet',
           message: 'No poems published yet. Share your verse!',
           actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="poetry">Write Poetry</button>'
@@ -206,10 +209,9 @@ async function loadHomeFeed() {
         coupletsList.innerHTML = couplets.map(c => renderCoupletCard(c)).join('');
       } else {
         coupletsList.innerHTML = renderEmptyState({
-          icon: '✨',
           title: 'No couplets yet',
           message: 'Two paired lines hold an entire quiet truth. Pen the first couplet!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="couplet">✨ Pen a Couplet</button>'
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="couplet">Pen a Couplet</button>'
         });
       }
     }
@@ -220,7 +222,6 @@ async function loadHomeFeed() {
         unfinishedList.innerHTML = unfinished.map(u => renderUnfinishedCard(u)).join('');
       } else {
         unfinishedList.innerHTML = renderEmptyState({
-          icon: '⏳',
           title: 'No unfinished tales waiting',
           message: 'Begin an open story and invite fellow writers to write the ending.',
           actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="unfinished">+ Start an Unfinished Tale</button>'
@@ -247,7 +248,6 @@ async function loadHomeFeed() {
         `;
       } else {
         writersList.innerHTML = renderEmptyState({
-          icon: '🧭',
           title: 'No writers discovered yet',
           message: 'Be the first writer to join our literary community!',
           actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-register">Join Community</button>'
@@ -255,13 +255,16 @@ async function loadHomeFeed() {
       }
     }
 
-    // Update Pulse Counter
-    const totalStoriesCount = document.getElementById('pulseStoriesCount');
-    const totalWritersCount = document.getElementById('pulseWritersCount');
-    if (totalStoriesCount) totalStoriesCount.textContent = (shortStories.length + unfinished.length + poetry.length + couplets.length).toString();
-    if (totalWritersCount) totalWritersCount.textContent = totalWriters.toString();
+    // Update Community Statistics Strip using true DB totals
+    const totalPublished = Number(
+      discoverData.total_published_count ?? (shortStories.length + unfinished.length + poetry.length + couplets.length)
+    );
+    if (totalStoriesCountEl) totalStoriesCountEl.textContent = (Number.isFinite(totalPublished) ? totalPublished : 0).toString();
+    if (totalWritersCountEl) totalWritersCountEl.textContent = (Number.isFinite(totalWriters) ? totalWriters : 0).toString();
   } catch (err) {
     console.error('Error loading discover content:', err);
+    if (totalStoriesCountEl) totalStoriesCountEl.textContent = '—';
+    if (totalWritersCountEl) totalWritersCountEl.textContent = '—';
     const homeShelves = [
       { el: shortStoriesList, title: 'Could not load prose stories' },
       { el: poetryList, title: 'Could not load poetry' },
@@ -303,10 +306,9 @@ async function loadStoriesPage() {
     const renderList = (storiesToRender) => {
       if (!storiesToRender || storiesToRender.length === 0) {
         grid.innerHTML = renderEmptyState({
-          icon: '📖',
           title: 'No stories found',
           message: searchInput?.value ? 'No stories match your search query.' : 'No short stories on the shelf yet. Be the first to share one!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteStoryBtn" data-action="open-write" data-type="short_story">✍️ Write a Story</button>'
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteStoryBtn" data-action="open-write" data-type="short_story">Write a Story</button>'
         });
         if (counter) counter.textContent = 'Showing 0 stories';
       } else {
@@ -361,10 +363,9 @@ async function loadPoetryPage() {
     const renderList = (poemsToRender) => {
       if (!poemsToRender || poemsToRender.length === 0) {
         grid.innerHTML = renderEmptyState({
-          icon: '🪶',
           title: 'No verses found',
           message: searchInput?.value ? 'No poems match your search query.' : 'The alcove is quiet. Compose the very first poem!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWritePoemBtn" data-action="open-write" data-type="poetry">✦ Write Poetry</button>'
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWritePoemBtn" data-action="open-write" data-type="poetry">Write Poetry</button>'
         });
         if (counter) counter.textContent = 'Showing 0 poems';
       } else {
@@ -418,10 +419,9 @@ async function loadCoupletsPage() {
     const renderList = (coupletsToRender) => {
       if (!coupletsToRender || coupletsToRender.length === 0) {
         grid.innerHTML = renderEmptyState({
-          icon: '✨',
           title: 'No couplets found',
           message: searchInput?.value ? 'No couplets match your search query.' : 'No couplets published yet. Pair two poetic lines to begin!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteCoupletBtn" data-action="open-write" data-type="couplet">✨ Pen a Couplet</button>'
+          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteCoupletBtn" data-action="open-write" data-type="couplet">Pen a Couplet</button>'
         });
         if (counter) counter.textContent = 'Showing 0 couplets';
       } else {
@@ -583,7 +583,7 @@ export async function openCoupletFolio(id) {
 
             <header>
               <div class="book-cover-header couplet-cover-header">
-                <span class="book-genre-badge">✦ Two-Line Couplet</span>
+                <span class="book-genre-badge">Two-Line Couplet</span>
                 ${hasTitle ? `<h1 class="book-title couplet-book-title" dir="auto">${escapeHtml(writing.title)}</h1>` : ''}
                 <div class="book-author-line">
                   <span class="book-author-label">Penned by:</span>
@@ -726,7 +726,6 @@ async function loadUnfinishedPage() {
     const renderList = (storiesToRender) => {
       if (!storiesToRender || storiesToRender.length === 0) {
         grid.innerHTML = renderEmptyState({
-          icon: '⏳',
           title: 'No unfinished stories found',
           message: searchInput?.value ? 'No unfinished stories match your search query.' : 'No stories waiting for endings yet. Pick up the quill and begin an open tale!',
           actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteUnfinishedBtn" data-action="open-write" data-type="unfinished">+ Start an Unfinished Tale</button>'
@@ -789,7 +788,6 @@ async function loadWritersDirectoryPage() {
     const renderList = (writersToRender) => {
       if (!writersToRender || writersToRender.length === 0) {
         grid.innerHTML = renderEmptyState({
-          icon: '🧭',
           title: 'No writers found',
           message: searchInput?.value ? 'No writers match your search query.' : 'No registered writers yet. Be the first to join!',
           actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-register">Join Community</button>'

@@ -602,13 +602,13 @@ function renderWorkCard(item, profile, isSelf = false) {
     return `
       <article class="writing-card" data-id="${item.id}" data-kind="writing">
         <div class="card-header">
-          <span class="badge badge-story">✦ Short Story</span>
+          <span class="badge badge-story">Short Story</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
         </div>
         <h3 class="card-title" data-action="read-writing" data-id="${item.id}">${escapeHtml(item.title)}</h3>
         <p class="card-excerpt">${escapeHtml(item.content)}</p>
         <div class="card-footer">
-          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">☕ ${readTime} min read</span>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">${readTime} min read</span>
           <div style="display: flex; gap: 0.4rem; align-items: center;">
             ${isSelf ? `
               <button class="btn btn-outline btn-sm" data-action="edit-manuscript" data-kind="writing" data-type="short_story" data-id="${item.id}" title="Edit manuscript">
@@ -629,13 +629,13 @@ function renderWorkCard(item, profile, isSelf = false) {
     return `
       <article class="writing-card card-poetry" data-id="${item.id}" data-kind="poetry">
         <div class="card-header">
-          <span class="badge badge-poetry">✦ Poetry</span>
+          <span class="badge badge-poetry">Poetry</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
         </div>
         <h3 class="card-title" data-action="read-writing" data-id="${item.id}">${escapeHtml(item.title)}</h3>
         <div class="card-excerpt" style="font-style: italic;">${escapeHtml(item.content)}</div>
         <div class="card-footer">
-          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">🪶 Verse</span>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">Verse</span>
           <div style="display: flex; gap: 0.4rem; align-items: center;">
             ${isSelf ? `
               <button class="btn btn-outline btn-sm" data-action="edit-manuscript" data-kind="writing" data-type="poetry" data-id="${item.id}" title="Edit verse">
@@ -645,7 +645,7 @@ function renderWorkCard(item, profile, isSelf = false) {
                 🗑️
               </button>
             ` : ''}
-            <button class="btn btn-outline btn-sm" data-action="read-writing" data-id="${item.id}">Read Poem ✦</button>
+            <button class="btn btn-outline btn-sm" data-action="read-writing" data-id="${item.id}">Read Poem →</button>
           </div>
         </div>
       </article>
@@ -661,7 +661,7 @@ function renderWorkCard(item, profile, isSelf = false) {
     return `
       <article class="writing-card card-couplet" data-id="${item.id}" data-kind="couplet">
         <div class="card-header">
-          <span class="badge badge-couplet">✨ Couplet</span>
+          <span class="badge badge-couplet">Couplet</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
         </div>
         ${titleHtml}
@@ -670,7 +670,7 @@ function renderWorkCard(item, profile, isSelf = false) {
           <div class="couplet-line couplet-line-second">${escapeHtml(line2)}</div>
         </div>
         <div class="card-footer">
-          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">✨ 2 lines</span>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">2 lines</span>
           <div style="display: flex; gap: 0.4rem; align-items: center;">
             ${isSelf ? `
               <button class="btn btn-outline btn-sm" data-action="edit-manuscript" data-kind="writing" data-type="couplet" data-id="${item.id}" title="Edit couplet">
@@ -692,13 +692,13 @@ function renderWorkCard(item, profile, isSelf = false) {
     return `
       <article class="writing-card card-unfinished" data-id="${item.id}" data-kind="story">
         <div class="card-header">
-          <span class="badge badge-unfinished">⏳ Unfinished Tale</span>
+          <span class="badge badge-unfinished">Unfinished Tale</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
         </div>
         <h3 class="card-title" data-action="read-story" data-id="${item.id}">${escapeHtml(item.title)}</h3>
         <p class="card-excerpt">${escapeHtml(item.content)}</p>
         <div class="card-footer">
-          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">🔮 ${endingsCount} ${endingsCount === 1 ? 'continuation' : 'continuations'}</span>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">${endingsCount} ${endingsCount === 1 ? 'continuation' : 'continuations'}</span>
           <div style="display: flex; gap: 0.4rem; align-items: center;">
             ${isSelf ? `
               <button class="btn btn-outline btn-sm" data-action="edit-manuscript" data-kind="story" data-type="unfinished" data-id="${item.id}" title="Edit unfinished story">
@@ -708,7 +708,7 @@ function renderWorkCard(item, profile, isSelf = false) {
                 🗑️
               </button>
             ` : ''}
-            <button class="btn btn-primary btn-sm" data-action="read-story" data-id="${item.id}">Read &amp; Continue ✍️</button>
+            <button class="btn btn-primary btn-sm" data-action="read-story" data-id="${item.id}">Read &amp; Continue →</button>
           </div>
         </div>
       </article>
@@ -720,7 +720,7 @@ function renderWorkCard(item, profile, isSelf = false) {
       <article class="profile-continuation-card">
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-            <span class="badge badge-unfinished">🔮 Possible Future</span>
+            <span class="badge badge-unfinished">Possible Future</span>
             <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
           </div>
           <div class="continuation-story-ref">

@@ -189,6 +189,14 @@ class Story {
       return result.changes > 0;
     });
   }
+
+  /**
+   * Count total unfinished stories
+   */
+  static async countTotal() {
+    const row = await getRow(`SELECT COUNT(*) AS count FROM stories`);
+    return Number(row?.count) || 0;
+  }
 }
 
 module.exports = Story;

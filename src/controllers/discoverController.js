@@ -20,14 +20,16 @@ const getDiscoverOverview = async (req, res) => {
     }
     const currentUserId = req.user ? req.user.id : null;
 
-    const [shortStories, poetry, couplets, unfinishedStories, featuredWritings, writers, totalWritersCount] = await Promise.all([
+    const [shortStories, poetry, couplets, unfinishedStories, featuredWritings, writers, totalWritersCount, totalWritingsCount, totalStoriesCount] = await Promise.all([
       Writing.findRecent({ type: 'short_story', limit }),
       Writing.findRecent({ type: 'poetry', limit }),
       Writing.findRecent({ type: 'couplet', limit }),
       Story.findRecent(limit),
       Writing.findFeatured(limit),
       User.getDiscoverableWriters(limit, currentUserId),
-      User.countTotalWriters()
+      User.countTotalWriters(),
+      Writing.countTotal(),
+      Story.countTotal()
     ]);
 
     return res.status(200).json({
@@ -39,7 +41,8 @@ const getDiscoverOverview = async (req, res) => {
         unfinished_stories: unfinishedStories,
         featured_writings: featuredWritings,
         writers,
-        total_writers_count: totalWritersCount
+        total_writers_count: totalWritersCount,
+        total_published_count: totalWritingsCount + totalStoriesCount
       }
     });
   } catch (err) {
