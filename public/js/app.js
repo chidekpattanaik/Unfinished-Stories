@@ -185,7 +185,7 @@ async function loadHomeFeed() {
         shortStoriesList.innerHTML = renderEmptyState({
           title: 'No prose stories yet',
           message: 'The shelves are clear. Be the first to publish a prose tale!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="short_story">Write Prose</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" data-action="open-write" data-type="short_story">Write Prose →</button>'
         });
       }
     }
@@ -198,7 +198,7 @@ async function loadHomeFeed() {
         poetryList.innerHTML = renderEmptyState({
           title: 'The alcove is quiet',
           message: 'No poems published yet. Share your verse!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="poetry">Write Poetry</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" data-action="open-write" data-type="poetry">Write Poetry →</button>'
         });
       }
     }
@@ -211,7 +211,7 @@ async function loadHomeFeed() {
         coupletsList.innerHTML = renderEmptyState({
           title: 'No couplets yet',
           message: 'Two paired lines hold an entire quiet truth. Pen the first couplet!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="couplet">Pen a Couplet</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" data-action="open-write" data-type="couplet">Pen a Couplet →</button>'
         });
       }
     }
@@ -224,7 +224,7 @@ async function loadHomeFeed() {
         unfinishedList.innerHTML = renderEmptyState({
           title: 'No unfinished tales waiting',
           message: 'Begin an open story and invite fellow writers to write the ending.',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="unfinished">+ Start an Unfinished Tale</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" data-action="open-write" data-type="unfinished">Start an Unfinished Tale →</button>'
         });
       }
     }
@@ -250,7 +250,7 @@ async function loadHomeFeed() {
         writersList.innerHTML = renderEmptyState({
           title: 'No writers discovered yet',
           message: 'Be the first writer to join our literary community!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-register">Join Community</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" data-action="open-register">Join Community →</button>'
         });
       }
     }
@@ -308,7 +308,7 @@ async function loadStoriesPage() {
         grid.innerHTML = renderEmptyState({
           title: 'No stories found',
           message: searchInput?.value ? 'No stories match your search query.' : 'No short stories on the shelf yet. Be the first to share one!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteStoryBtn" data-action="open-write" data-type="short_story">Write a Story</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" id="emptyWriteStoryBtn" data-action="open-write" data-type="short_story">Write a Story →</button>'
         });
         if (counter) counter.textContent = 'Showing 0 stories';
       } else {
@@ -365,7 +365,7 @@ async function loadPoetryPage() {
         grid.innerHTML = renderEmptyState({
           title: 'No verses found',
           message: searchInput?.value ? 'No poems match your search query.' : 'The alcove is quiet. Compose the very first poem!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWritePoemBtn" data-action="open-write" data-type="poetry">Write Poetry</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" id="emptyWritePoemBtn" data-action="open-write" data-type="poetry">Write Poetry →</button>'
         });
         if (counter) counter.textContent = 'Showing 0 poems';
       } else {
@@ -421,7 +421,7 @@ async function loadCoupletsPage() {
         grid.innerHTML = renderEmptyState({
           title: 'No couplets found',
           message: searchInput?.value ? 'No couplets match your search query.' : 'No couplets published yet. Pair two poetic lines to begin!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteCoupletBtn" data-action="open-write" data-type="couplet">Pen a Couplet</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" id="emptyWriteCoupletBtn" data-action="open-write" data-type="couplet">Pen a Couplet →</button>'
         });
         if (counter) counter.textContent = 'Showing 0 couplets';
       } else {
@@ -728,7 +728,7 @@ async function loadUnfinishedPage() {
         grid.innerHTML = renderEmptyState({
           title: 'No unfinished stories found',
           message: searchInput?.value ? 'No unfinished stories match your search query.' : 'No stories waiting for endings yet. Pick up the quill and begin an open tale!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" id="emptyWriteUnfinishedBtn" data-action="open-write" data-type="unfinished">+ Start an Unfinished Tale</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" id="emptyWriteUnfinishedBtn" data-action="open-write" data-type="unfinished">Start an Unfinished Tale →</button>'
         });
         if (counter) counter.textContent = 'Showing 0 unfinished stories';
       } else {
@@ -790,7 +790,7 @@ async function loadWritersDirectoryPage() {
         grid.innerHTML = renderEmptyState({
           title: 'No writers found',
           message: searchInput?.value ? 'No writers match your search query.' : 'No registered writers yet. Be the first to join!',
-          actionBtnHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="open-register">Join Community</button>'
+          actionBtnHtml: '<button type="button" class="empty-state-link" data-action="open-register">Join Community →</button>'
         });
         if (counter) counter.textContent = 'Showing 0 writers';
       } else {

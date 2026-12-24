@@ -229,8 +229,8 @@ export function renderEmptyState({ icon = '', title = 'No items found', message 
   return `
     <div class="empty-state" style="grid-column: 1 / -1;">
       ${icon ? `<span class="empty-icon">${icon}</span>` : ''}
-      <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem;">${escapeHtml(title)}</h3>
-      <p style="margin-bottom: 1.25rem;">${escapeHtml(message)}</p>
+      <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem;">${escapeHtml(title)}</h3>
+      <p style="margin-bottom: 0.85rem;">${escapeHtml(message)}</p>
       ${actionBtnHtml}
     </div>
   `;
@@ -255,19 +255,23 @@ export function renderUnfinishedCard(story) {
   return `
     <article class="writing-card card-unfinished" data-id="${story.id}" data-kind="story">
       <div class="card-header">
-        <span class="badge badge-unfinished">Unfinished Tale</span>
-        <span class="endings-count-tag">
-          ${endingsCount === 0 ? 'Waiting for ending' : `${endingsCount} ${endingsCount === 1 ? 'ending' : 'endings'}`}
-        </span>
+        <span class="unfinished-status-label">Unfinished</span>
+        <button type="button" class="card-author-link" data-writer="${escapeHtml(story.author_username)}" title="View writer's profile">
+          by ${escapeHtml(story.author_username)}
+        </button>
       </div>
 
       <h3 class="card-title" data-action="read-story" data-id="${story.id}">${escapeHtml(story.title)}</h3>
       <p class="card-excerpt">${escapeHtml(story.content)}</p>
 
       <div class="card-footer">
-        <button type="button" class="card-author-link" data-writer="${escapeHtml(story.author_username)}" title="View writer's profile">
-          by ${escapeHtml(story.author_username)}
-        </button>
+        <div class="card-meta">
+          <span class="endings-count-tag">
+            ${endingsCount === 0 ? 'Waiting for ending' : `${endingsCount} ${endingsCount === 1 ? 'ending' : 'endings'}`}
+          </span>
+          <span>•</span>
+          <span>${dateFormatted}</span>
+        </div>
         <button type="button" class="card-read-link" data-action="read-story" data-id="${story.id}">
           Continue Story →
         </button>

@@ -219,17 +219,23 @@
   position: relative;
 }
 
+.unfinished-status-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
 .endings-count-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.6rem;
-  background-color: var(--badge-unfinished);
-  color: var(--badge-unfinished-text);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
+  padding: 0;
+  background-color: transparent;
+  color: var(--text-muted);
+  border-radius: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
 }
 
 /* 3. Writer Discovery Card */
