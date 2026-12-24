@@ -10,7 +10,7 @@ export function renderShortStoryCard(item) {
   return `
     <article class="writing-card" data-id="${item.id}" data-kind="writing">
       <div class="card-header">
-        <span class="badge badge-story">✦ Prose</span>
+        <span class="badge badge-story">Prose</span>
         <button class="author-pill" data-writer="${escapeHtml(item.author_username)}" title="View writer's profile">
           <span class="author-avatar">${item.author_username.charAt(0).toUpperCase()}</span>
           <span>${escapeHtml(item.author_username)}</span>
@@ -22,7 +22,7 @@ export function renderShortStoryCard(item) {
 
       <div class="card-footer">
         <div class="card-meta">
-          <span>☕ ${readTime} min read</span>
+          <span>${readTime} min read</span>
           <span>•</span>
           <span>${dateFormatted}</span>
         </div>
@@ -40,7 +40,7 @@ export function renderPoetryCard(item) {
   return `
     <article class="writing-card card-poetry" data-id="${item.id}" data-kind="poetry">
       <div class="card-header">
-        <span class="badge badge-poetry">✦ Poetry</span>
+        <span class="badge badge-poetry">Poetry</span>
         <button class="author-pill" data-writer="${escapeHtml(item.author_username)}" title="View writer's profile">
           <span class="author-avatar">${item.author_username.charAt(0).toUpperCase()}</span>
           <span>${escapeHtml(item.author_username)}</span>
@@ -52,7 +52,7 @@ export function renderPoetryCard(item) {
 
       <div class="card-footer">
         <div class="card-meta">
-          <span>🪶 Verse</span>
+          <span>Verse</span>
           <span>•</span>
           <span>${dateFormatted}</span>
         </div>
@@ -82,7 +82,7 @@ export function renderCoupletCard(item) {
   return `
     <article class="writing-card card-couplet" data-id="${item.id}" data-kind="couplet">
       <div class="card-header">
-        <span class="badge badge-couplet">✨ Couplet</span>
+        <span class="badge badge-couplet">Couplet</span>
         <button class="author-pill" data-writer="${escapeHtml(item.author_username)}" title="View writer's profile">
           <span class="author-avatar">${item.author_username.charAt(0).toUpperCase()}</span>
           <span>${escapeHtml(item.author_username)}</span>
@@ -98,7 +98,7 @@ export function renderCoupletCard(item) {
 
       <div class="card-footer">
         <div class="card-meta">
-          <span>✨ 2 lines</span>
+          <span>Two lines</span>
           <span>•</span>
           <span>${dateFormatted}</span>
         </div>
@@ -121,7 +121,7 @@ export function renderDedicatedCoupletCard(item) {
     <article class="couplet-card-dedicated" data-id="${item.id}" data-kind="couplet">
       <div class="poem-card-header" style="margin-bottom: var(--space-3);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; gap: 0.5rem; flex-wrap: wrap;">
-          <span class="badge badge-couplet">✨ Couplet</span>
+          <span class="badge badge-couplet">Couplet</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
         </div>
         ${titleHtml}
@@ -138,7 +138,7 @@ export function renderDedicatedCoupletCard(item) {
 
       <div class="poem-card-footer">
         <span style="font-family: var(--font-serif); font-style: italic; font-size: 0.85rem; color: var(--text-muted);">
-          ✨ Paired Two-Line Verse
+          Paired Two-Line Verse
         </span>
         <button class="btn btn-secondary btn-sm" data-action="open-couplet" data-id="${item.id}">
           View Folio →
@@ -155,7 +155,7 @@ export function renderDedicatedStoryCard(item) {
   return `
     <article class="story-card-dedicated" data-id="${item.id}">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-        <span class="badge badge-story">✦ Prose</span>
+        <span class="badge badge-story">Prose</span>
         <button class="author-pill" data-writer="${escapeHtml(item.author_username)}" title="View writer's profile">
           <span class="author-avatar">${item.author_username.charAt(0).toUpperCase()}</span>
           <span>${escapeHtml(item.author_username)}</span>
@@ -172,7 +172,7 @@ export function renderDedicatedStoryCard(item) {
 
       <div class="card-footer">
         <div class="card-meta">
-          <span>☕ ${readTime} min read</span>
+          <span>${readTime} min read</span>
           <span>•</span>
           <span>${dateFormatted}</span>
         </div>
@@ -191,7 +191,7 @@ export function renderDedicatedPoemCard(item) {
     <article class="poem-card-dedicated" data-id="${item.id}">
       <div class="poem-card-header">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-          <span class="badge badge-poetry">✦ Poetry</span>
+          <span class="badge badge-poetry">Poetry</span>
           <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${dateFormatted}</span>
         </div>
         <h3 class="poem-title-link" data-action="read-writing" data-id="${item.id}" dir="auto">
@@ -209,7 +209,7 @@ export function renderDedicatedPoemCard(item) {
 
       <div class="poem-card-footer">
         <span style="font-family: var(--font-serif); font-style: italic; font-size: 0.85rem; color: var(--text-muted);">
-          🪶 Stanzas &amp; Rhyme
+          Stanzas &amp; Verse
         </span>
         <button class="btn btn-secondary btn-sm" data-action="read-writing" data-id="${item.id}">
           Read Full Verse →
@@ -231,10 +231,10 @@ export function renderSkeletonCards(count = 3) {
   `).join('');
 }
 
-export function renderEmptyState({ icon = '📖', title = 'No items found', message = 'Check back soon or share your own words!', actionBtnHtml = '' } = {}) {
+export function renderEmptyState({ icon = '', title = 'No items found', message = 'Check back soon or share your own words!', actionBtnHtml = '' } = {}) {
   return `
     <div class="empty-state" style="grid-column: 1 / -1;">
-      <span class="empty-icon">${icon}</span>
+      ${icon ? `<span class="empty-icon">${icon}</span>` : ''}
       <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem;">${escapeHtml(title)}</h3>
       <p style="margin-bottom: 1.25rem;">${escapeHtml(message)}</p>
       ${actionBtnHtml}
@@ -245,11 +245,10 @@ export function renderEmptyState({ icon = '📖', title = 'No items found', mess
 export function renderErrorState({ title = 'Unable to open shelves', message = 'We could not reach the literary library. Please try again.', retryBtnId = 'retryBtn' } = {}) {
   return `
     <div class="error-state" style="grid-column: 1 / -1;">
-      <span class="error-icon">🕯️</span>
       <h3>${escapeHtml(title)}</h3>
       <p>${escapeHtml(message)}</p>
       <button class="btn btn-secondary btn-sm" id="${retryBtnId}">
-        ↻ Try Again
+        Try Again
       </button>
     </div>
   `;
@@ -262,7 +261,7 @@ export function renderUnfinishedCard(story) {
   return `
     <article class="writing-card card-unfinished" data-id="${story.id}" data-kind="story">
       <div class="card-header">
-        <span class="badge badge-unfinished">✦ Unfinished Tale</span>
+        <span class="badge badge-unfinished">Unfinished Tale</span>
         <span class="endings-count-tag">
           ${endingsCount === 0 ? 'Waiting for ending' : `${endingsCount} ${endingsCount === 1 ? 'ending' : 'endings'}`}
         </span>
@@ -297,10 +296,10 @@ export function renderWriterCard(writer) {
       <p class="writer-card-bio">${writer.bio ? escapeHtml(writer.bio) : 'Writing quiet thoughts in the digital corner.'}</p>
       
       <div class="writer-stats-row">
-        <span>📖 ${shortStories} stories</span>
-        <span>🪶 ${poems} poems</span>
-        <span>✨ ${couplets} couplets</span>
-        <span>⏳ ${unfinished} unfinished</span>
+        <span>${shortStories} stories</span>
+        <span>${poems} poems</span>
+        <span>${couplets} couplets</span>
+        <span>${unfinished} unfinished</span>
       </div>
 
       <button class="btn btn-secondary btn-sm" style="margin-top: 1rem; width: 100%;" data-writer="${escapeHtml(writer.username)}">

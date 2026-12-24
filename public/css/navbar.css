@@ -23,79 +23,50 @@
   gap: var(--space-4);
 }
 
-/* Brand Logo */
+/* Brand Masthead */
 .brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
   text-decoration: none;
   color: var(--text-primary);
   font-family: var(--font-serif);
-  font-size: var(--text-xl);
+  font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.brand-icon {
-  width: 36px;
-  height: 36px;
-  background-color: var(--accent);
-  color: #FFFFFF;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-}
-
-.brand-title {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
 .brand-name {
   color: var(--text-primary);
 }
 
-.brand-tag {
-  font-size: 0.65rem;
-  font-family: var(--font-mono);
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 600;
-}
-
-/* Nav Links */
+/* Nav Links — Clean text-based editorial navigation */
 .nav-links {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
   list-style: none;
 }
 
 .nav-item a {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.5rem 0.85rem;
+  padding: 0.35rem 0.15rem;
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-secondary);
-  border-radius: var(--radius-full);
+  border-bottom: 2px solid transparent;
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .nav-item a:hover {
   color: var(--text-primary);
-  background-color: var(--bg-subtle);
 }
 
 .nav-item.active a {
-  color: var(--accent);
-  background-color: var(--accent-subtle);
+  color: var(--text-primary);
+  border-bottom-color: var(--accent);
   font-weight: 600;
 }
 

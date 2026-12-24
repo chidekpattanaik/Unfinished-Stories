@@ -51,11 +51,12 @@
   gap: var(--space-4);
   flex-wrap: wrap;
   margin-bottom: var(--space-8);
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  padding: 0 0 var(--space-4);
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .search-input-wrapper {
@@ -99,7 +100,7 @@
   padding: 0.55rem 1rem 0.55rem 2.2rem;
   background-color: var(--bg-canvas);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   color: var(--text-primary);
   transition: all var(--transition-fast);
@@ -141,17 +142,16 @@
   position: relative;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast);
+  box-shadow: none;
 }
 
 .poem-card-dedicated:hover {
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-md);
 }
 
 .poem-card-header {

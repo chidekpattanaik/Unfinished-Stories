@@ -1,27 +1,34 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Hearth &amp; Folio — Cozy Literary Community &amp; Unfinished Stories</title>
-  <meta name="description" content="A warm, literary digital writing corner. Read short stories and poetry, discover thoughtful writers, and contribute your own endings to unfinished tales.">
+  <meta name="description"
+    content="A warm, literary digital writing corner. Read short stories and poetry, discover thoughtful writers, and contribute your own endings to unfinished tales.">
 
   <!-- Open Graph fallback (overridden by /share/* routes for specific content) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Hearth &amp; Folio">
   <meta property="og:title" content="The Hearth &amp; Folio — Cozy Literary Community">
-  <meta property="og:description" content="A warm, literary digital writing corner. Read short stories and poetry, discover thoughtful writers, and contribute your own endings to unfinished tales.">
+  <meta property="og:description"
+    content="A warm, literary digital writing corner. Read short stories and poetry, discover thoughtful writers, and contribute your own endings to unfinished tales.">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="The Hearth &amp; Folio">
-  <meta name="twitter:description" content="A warm, literary digital writing corner. Read short stories and poetry, discover thoughtful writers, and contribute your own endings to unfinished tales.">
+  <meta name="twitter:description"
+    content="A warm, literary digital writing corner. Read short stories and poetry, discover thoughtful writers, and contribute your own endings to unfinished tales.">
 
   <!-- Favicon placeholder with fountain pen glyph -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪶</text></svg>">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪶</text></svg>">
 
   <!-- Google Fonts: Warm Literary Serifs & Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Lora:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Lora:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet">
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="/css/variables.css">
@@ -34,41 +41,38 @@
   <link rel="stylesheet" href="/css/reader.css">
   <link rel="stylesheet" href="/css/profile.css">
 </head>
+
 <body>
 
   <!-- Site Navigation -->
   <header class="site-header">
     <div class="container">
       <nav class="navbar" aria-label="Main Navigation">
-        
-        <!-- Brand Logo -->
+
+        <!-- Brand Masthead -->
         <a href="#home" class="brand" id="brandLink">
-          <div class="brand-icon">🪶</div>
-          <div class="brand-title">
-            <span class="brand-name">Hearth &amp; Folio</span>
-            <span class="brand-tag">Literary Circle</span>
-          </div>
+          <span class="brand-name">Hearth &amp; Folio</span>
         </a>
 
         <!-- Navigation Links -->
         <ul class="nav-links" id="navLinks">
           <li class="nav-item active" data-route="home">
-            <a href="#home"><span>🏠 Home</span></a>
+            <a href="#home"><span>Home</span></a>
           </li>
           <li class="nav-item" data-route="prose">
-            <a href="#prose"><span>📖 Prose</span></a>
+            <a href="#prose"><span>Prose</span></a>
           </li>
           <li class="nav-item" data-route="poetry">
-            <a href="#poetry"><span>🪶 Poetry</span></a>
+            <a href="#poetry"><span>Poetry</span></a>
           </li>
           <li class="nav-item" data-route="couplets">
-            <a href="#couplets"><span>✨ Couplets</span></a>
+            <a href="#couplets"><span>Couplets</span></a>
           </li>
           <li class="nav-item" data-route="unfinished">
-            <a href="#unfinished"><span>⏳ Unfinished</span></a>
+            <a href="#unfinished"><span>Unfinished</span></a>
           </li>
           <li class="nav-item" data-route="discover">
-            <a href="#discover"><span>🧭 Writers</span></a>
+            <a href="#discover"><span>Writers</span></a>
           </li>
           <li class="nav-mobile-auth" id="navMobileAuth">
             <!-- Populated dynamically by auth.js for narrow mobile viewports -->
@@ -78,9 +82,9 @@
         <!-- Action Controls -->
         <div class="nav-actions">
           <button class="btn btn-primary btn-sm" id="navWriteBtn">
-            <span>✍️ Write</span>
+            <span>Write</span>
           </button>
-          
+
           <button class="theme-toggle-btn" id="themeToggle" aria-label="Switch theme" title="Switch Theme">
             🌙
           </button>
@@ -89,7 +93,8 @@
             <!-- Dynamic: Populated by auth.js -->
           </div>
 
-          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false"
+            aria-controls="navLinks">
             ☰
           </button>
         </div>
@@ -104,50 +109,38 @@
     <!-- VIEW 1: HOME PAGE -->
     <div class="app-view active" id="homeView">
 
-      <!-- Hero Section -->
+      <!-- Editorial Introduction -->
       <section class="hero-section" id="heroSection">
         <div class="container">
           <div class="hero-content">
-            
-            <div class="hero-badge">
-              <span class="hero-badge-sparkle">✦</span>
-              <span>A quiet sanctuary for words in progress</span>
-            </div>
 
             <h1 class="hero-title">
-              Where half-told tales meet their <em>missing endings</em>.
+              Where half-told tales meet their missing endings.
             </h1>
 
             <p class="hero-subtitle">
-              Step into a cozy writing community. Read completed short-form prose, wander through lyric poetry, or step into an unfinished tale waiting for your missing ending.
+              An independent literary journal and writing circle for short fiction, lyric poetry, couplets, and open stories finished by fellow readers.
             </p>
 
             <div class="hero-actions">
-              <a href="#writingAreasIntro" class="btn btn-primary btn-lg" id="exploreHeroBtn">
-                <span>📖 Explore Stories &amp; Verse</span>
-                <span>↓</span>
+              <a href="#writingAreasIntro" class="btn btn-primary" id="exploreHeroBtn">
+                <span>Explore Stories &amp; Verse</span>
               </a>
-              <button class="btn btn-secondary btn-lg" id="startWritingHeroBtn">
-                <span>✍️ Start Writing</span>
+              <button class="btn btn-outline" id="startWritingHeroBtn">
+                <span>Start Writing</span>
               </button>
             </div>
 
-            <!-- Community Pulse Ribbon -->
             <div class="community-pulse">
-              <div class="pulse-stat">
-                <span class="pulse-dot"></span>
-                <span>Community Status: <strong>Open Library</strong></span>
-              </div>
-              <span>•</span>
-              <div class="pulse-stat">
+              <span class="pulse-stat">
                 <span class="pulse-number" id="pulseStoriesCount">--</span>
-                <span>Stories &amp; Poems</span>
-              </div>
-              <span>•</span>
-              <div class="pulse-stat">
+                <span>published works</span>
+              </span>
+              <span>·</span>
+              <span class="pulse-stat">
                 <span class="pulse-number" id="pulseWritersCount">--</span>
-                <span>Writers Gathered</span>
-              </div>
+                <span>writers</span>
+              </span>
             </div>
 
           </div>
@@ -157,114 +150,67 @@
       <!-- Main Discovery Overview Section -->
       <div class="container" style="padding-bottom: 5rem;">
 
-        <!-- The Four Literary Corners Introduction Showcase -->
+        <!-- Four Literary Corners Index -->
         <section class="writing-areas-showcase" id="writingAreasIntro" aria-label="Writing Areas">
           <div class="showcase-header">
-            <span class="showcase-badge">✦ Four Literary Corners</span>
-            <h2 class="showcase-title">Explore Our Writing Areas</h2>
-            <p class="showcase-subtitle">
-              From complete narratives, lyric poems, and paired couplets to collaborative beginnings waiting for a co-author.
-            </p>
+            <div>
+              <h2 class="showcase-title">Writing Areas</h2>
+              <p class="showcase-subtitle">
+                Jump to a shelf below or open any section to read and contribute.
+              </p>
+            </div>
             <nav class="explore-jump-bar" aria-label="Jump to homepage writing sections">
-              <a href="#storiesSection" class="explore-jump-pill" data-scroll-section="storiesSection">📖 Prose</a>
-              <a href="#poetrySection" class="explore-jump-pill" data-scroll-section="poetrySection">🪶 Poetry</a>
-              <a href="#coupletsSection" class="explore-jump-pill" data-scroll-section="coupletsSection">✨ Couplets</a>
-              <a href="#storiesSection" class="explore-jump-pill" data-scroll-section="storiesSection">📚 Completed Stories</a>
-              <a href="#unfinishedSection" class="explore-jump-pill" data-scroll-section="unfinishedSection">⏳ Unfinished Stories</a>
-              <a href="#writersSection" class="explore-jump-pill" data-scroll-section="writersSection">🧭 Writers</a>
+              <a href="#storiesSection" class="explore-jump-pill" data-scroll-section="storiesSection">Prose</a>
+              <a href="#poetrySection" class="explore-jump-pill" data-scroll-section="poetrySection">Poetry</a>
+              <a href="#coupletsSection" class="explore-jump-pill" data-scroll-section="coupletsSection">Couplets</a>
+              <a href="#storiesSection" class="explore-jump-pill" data-scroll-section="storiesSection">Completed Stories</a>
+              <a href="#unfinishedSection" class="explore-jump-pill" data-scroll-section="unfinishedSection">Unfinished Stories</a>
+              <a href="#writersSection" class="explore-jump-pill" data-scroll-section="writersSection">Writers</a>
             </nav>
           </div>
 
           <div class="writing-areas-grid">
-            <!-- 1. PROSE -->
             <div class="area-card area-card-prose">
-              <div class="area-card-top">
-                <span class="area-number">01</span>
-                <span class="area-pill area-pill-prose">📖 Short Stories</span>
-              </div>
-              <div class="area-icon">📖</div>
               <h3 class="area-title">Prose</h3>
-              <p class="area-definition">Normal short-form written stories.</p>
               <p class="area-description">
-                Complete, self-contained narratives and quiet character vignettes. Crafted with care from first sentence to conclusion, designed for slow, comfortable reading.
+                Self-contained short stories and character studies written to be read page by page.
               </p>
-              <div class="area-traits">
-                <span class="trait-tag">☕ Standalone Stories</span>
-                <span class="trait-tag">📄 Paginated Leaves</span>
-              </div>
               <div class="area-actions">
                 <a href="#prose" class="area-btn area-btn-primary">Browse Prose →</a>
-                <button type="button" class="area-btn area-btn-ghost" data-action="open-write" data-type="short_story">✍️ Write Story</button>
+                <button type="button" class="area-btn area-btn-ghost" data-action="open-write" data-type="short_story">Write</button>
               </div>
             </div>
 
-            <!-- 2. POETRY -->
             <div class="area-card area-card-poetry">
-              <div class="area-card-top">
-                <span class="area-number">02</span>
-                <span class="area-pill area-pill-poetry">🪶 Verse &amp; Lyric</span>
-              </div>
-              <div class="area-icon">🪶</div>
               <h3 class="area-title">Poetry</h3>
-              <p class="area-definition">Poems, free verse, lyrics and multi-stanza verse.</p>
               <p class="area-description">
-                Free verse, rhyming stanzas, and evocative fragments pressed between digital pages. Preserves deliberate line breaks and stanza spacing with room to breathe.
+                Free verse, stanzas, and lyric pieces with deliberate line breaks and breathing room.
               </p>
-              <div class="area-traits">
-                <span class="trait-tag">🕯️ Stanzas &amp; Rhythm</span>
-                <span class="trait-tag">📜 Chapbook Leaves</span>
-              </div>
               <div class="area-actions">
-                <a href="#poetry" class="area-btn area-btn-primary">Wander Alcove →</a>
-                <button type="button" class="area-btn area-btn-ghost" data-action="open-write" data-type="poetry">✦ Pen a Verse</button>
+                <a href="#poetry" class="area-btn area-btn-primary">Browse Poetry →</a>
+                <button type="button" class="area-btn area-btn-ghost" data-action="open-write" data-type="poetry">Write</button>
               </div>
             </div>
 
-            <!-- 3. COUPLETS -->
             <div class="area-card area-card-couplet">
-              <div class="area-card-top">
-                <span class="area-number">03</span>
-                <span class="area-pill area-pill-couplet">✨ Two-Line Verse</span>
-              </div>
-              <div class="area-icon">✨</div>
               <h3 class="area-title">Couplets</h3>
-              <p class="area-definition">Poetic thoughts distilled into two paired lines.</p>
               <p class="area-description">
-                Two intentional lines connected in cadence, reflection, or quiet rhyme — presented together as one intact poetic unit, with or without a title.
+                Two paired lines connected in cadence or reflection, presented together as a single unit.
               </p>
-              <div class="area-traits">
-                <span class="trait-tag">🌗 Paired Lines</span>
-                <span class="trait-tag">🖋️ Optional Title</span>
-              </div>
               <div class="area-actions">
                 <a href="#couplets" class="area-btn area-btn-primary">Browse Couplets →</a>
-                <button type="button" class="area-btn area-btn-ghost" data-action="open-write" data-type="couplet">✨ Pen a Couplet</button>
+                <button type="button" class="area-btn area-btn-ghost" data-action="open-write" data-type="couplet">Write</button>
               </div>
             </div>
 
-            <!-- 4. UNFINISHED -->
             <div class="area-card area-card-unfinished">
-              <div class="area-card-top">
-                <span class="area-number">04</span>
-                <span class="area-pill area-pill-unfinished">⏳ Special Story Experience</span>
-              </div>
-              <div class="area-icon">⏳</div>
-              <h3 class="area-title">Unfinished</h3>
-              <p class="area-definition">Stories intentionally left open so other users can continue them.</p>
-              <div class="area-special-notice">
-                <span>✦</span>
-                <span><strong>Special Story Experience:</strong> Not an isolated third writing format, but a collaborative tale intentionally paused at a crossroads for others to continue.</span>
-              </div>
+              <h3 class="area-title">Unfinished Stories</h3>
               <p class="area-description">
-                Writers set the scene and leave off with <em>“— The scene pauses here —”</em>. Fellow readers pick up the thread to imagine continuations and write the missing endings.
+                Narratives paused at a turning point so other writers can imagine and pen their own endings.
               </p>
-              <div class="area-traits">
-                <span class="trait-tag">🤝 Shared Storytelling</span>
-                <span class="trait-tag">🌱 Branching Endings</span>
-              </div>
               <div class="area-actions">
                 <a href="#unfinished" class="area-btn area-btn-primary">Explore Tales →</a>
-                <button type="button" class="area-btn area-btn-ghost" data-action="open-write" data-type="unfinished">+ Start a Tale</button>
+                <button type="button" class="area-btn area-btn-ghost" data-action="open-write" data-type="unfinished">Start a Tale</button>
               </div>
             </div>
           </div>
@@ -274,8 +220,8 @@
         <section id="storiesSection" style="margin-bottom: 4.5rem; scroll-margin-top: 90px;">
           <div class="section-header">
             <div class="section-title-wrap">
-              <h2>📖 Prose Stories</h2>
-              <p class="section-subtitle">Complete, self-contained short stories crafted with care and quiet reflection.</p>
+              <h2>Prose Stories</h2>
+              <p class="section-subtitle">Complete short fiction and character studies.</p>
             </div>
             <a href="#prose" class="btn btn-outline btn-sm">
               View All Prose →
@@ -284,7 +230,6 @@
 
           <div class="grid-cards" id="shortStoriesList">
             <div class="empty-state">
-              <span class="empty-icon">📖</span>
               <p>Gathering short stories from the shelves...</p>
             </div>
           </div>
@@ -294,8 +239,8 @@
         <section id="poetrySection" style="margin-bottom: 4.5rem; scroll-margin-top: 90px;">
           <div class="section-header">
             <div class="section-title-wrap">
-              <h2>🪶 Poetry &amp; Verse</h2>
-              <p class="section-subtitle">Rhyme, free verse, lyric stanzas, and evocative fragments capturing momentary truths.</p>
+              <h2>Poetry &amp; Verse</h2>
+              <p class="section-subtitle">Free verse, stanzas, and lyric pieces.</p>
             </div>
             <a href="#poetry" class="btn btn-outline btn-sm">
               View All Poetry →
@@ -304,7 +249,6 @@
 
           <div class="grid-cards" id="poetryList">
             <div class="empty-state">
-              <span class="empty-icon">🪶</span>
               <p>Listening for whispered verses...</p>
             </div>
           </div>
@@ -314,22 +258,21 @@
         <section id="coupletsSection" style="margin-bottom: 4.5rem; scroll-margin-top: 90px;">
           <div class="section-header">
             <div class="section-title-wrap">
-              <h2>✨ Couplets</h2>
-              <p class="section-subtitle">Distilled into two paired lines of verse — an opening note and its resonant echo.</p>
+              <h2>Couplets</h2>
+              <p class="section-subtitle">Two paired lines — an opening note and its echo.</p>
             </div>
             <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
               <a href="#couplets" class="btn btn-outline btn-sm">
                 View All Couplets →
               </a>
               <button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="couplet">
-                + Pen a Couplet
+                Pen a Couplet
               </button>
             </div>
           </div>
 
           <div class="grid-cards" id="coupletsList">
             <div class="empty-state">
-              <span class="empty-icon">✨</span>
               <p>Gathering quiet couplets...</p>
             </div>
           </div>
@@ -339,25 +282,21 @@
         <section id="unfinishedSection" style="margin-bottom: 4.5rem; scroll-margin-top: 90px;">
           <div class="section-header">
             <div class="section-title-wrap">
-              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-                <h2>⏳ Unfinished Stories</h2>
-                <span class="badge badge-unfinished" style="font-size: 0.72rem;">Special Story Experience</span>
-              </div>
-              <p class="section-subtitle">Stories intentionally left open so other users can continue them and write the endings.</p>
+              <h2>Unfinished Stories</h2>
+              <p class="section-subtitle">Open narratives waiting for fellow writers to pen their endings.</p>
             </div>
             <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
               <a href="#unfinished" class="btn btn-outline btn-sm">
                 View All Unfinished →
               </a>
               <button type="button" class="btn btn-secondary btn-sm" id="newUnfinishedQuickBtn">
-                + Start an Unfinished Tale
+                Start an Unfinished Tale
               </button>
             </div>
           </div>
 
           <div class="grid-cards" id="unfinishedStoriesList">
             <div class="empty-state">
-              <span class="empty-icon">⏳</span>
               <p>Loading unfinished stories from the library...</p>
             </div>
           </div>
@@ -367,8 +306,8 @@
         <section id="writersSection" style="margin-bottom: 3rem; scroll-margin-top: 90px;">
           <div class="section-header">
             <div class="section-title-wrap">
-              <h2>🧭 Writers on Hearth &amp; Folio</h2>
-              <p class="section-subtitle">Meet the community voices shaping prose, poetry, couplets, and unfinished tales.</p>
+              <h2>Writers on Hearth &amp; Folio</h2>
+              <p class="section-subtitle">Meet the writers shaping prose, poetry, couplets, and unfinished tales.</p>
             </div>
           </div>
 
@@ -376,7 +315,8 @@
             <div class="writers-summary-card">
               <div class="writers-summary-info">
                 <span class="writers-summary-count">Gathering writers…</span>
-                <p class="writers-summary-desc">Explore every registered author on the platform and connect through their folio.</p>
+                <p class="writers-summary-desc">Explore every registered author on the platform and connect through
+                  their folio.</p>
               </div>
               <a href="#writers" class="btn btn-primary" data-action="open-writers-directory">Meet the Writers →</a>
             </div>
@@ -392,14 +332,12 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-story" style="font-size: 0.72rem;">Writing Area 01</span>
-              </div>
-              <h1><span>📖 Prose Stories Library</span></h1>
-              <p>Normal short-form written stories. Complete prose narratives, quiet character vignettes, and captivating fiction crafted for page-by-page reading.</p>
+              <span class="badge badge-story">Prose</span>
+              <h1><span>Prose Stories</span></h1>
+              <p>Complete short fiction and character studies crafted for page-by-page reading.</p>
             </div>
-            <button class="btn btn-primary btn-lg" id="storiesWriteBtn">
-              <span>✍️ Write Prose</span>
+            <button class="btn btn-primary" id="storiesWriteBtn">
+              <span>Write Prose</span>
             </button>
           </div>
         </div>
@@ -409,7 +347,7 @@
         <!-- Controls & Search -->
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
             <input type="text" id="storySearchInput" placeholder="Search prose stories by title or author...">
           </div>
           <span class="results-counter" id="storiesResultsCounter">Loading prose stories...</span>
@@ -428,14 +366,12 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-poetry" style="font-size: 0.72rem;">Writing Area 02</span>
-              </div>
-              <h1><span>🪶 The Poetry Alcove</span></h1>
-              <p>Poems, free verse, couplets and other poetic writing pressed between digital pages. Give each verse room to breathe.</p>
+              <span class="badge badge-poetry">Poetry</span>
+              <h1><span>Poetry</span></h1>
+              <p>Poems, free verse, and lyric stanzas pressed between digital pages with room to breathe.</p>
             </div>
-            <button class="btn btn-primary btn-lg" id="poetryWriteBtn">
-              <span>✦ Write Poetry</span>
+            <button class="btn btn-primary" id="poetryWriteBtn">
+              <span>Write Poetry</span>
             </button>
           </div>
         </div>
@@ -445,13 +381,13 @@
         <!-- Controls & Search -->
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="poetrySearchInput" placeholder="Search poems, couplets, or poets...">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="text" id="poetrySearchInput" placeholder="Search poems or poets...">
           </div>
           <span class="results-counter" id="poetryResultsCounter">Loading poetry...</span>
         </div>
 
-        <!-- Poetry Grid Container (Distinct Chapbook Visual Treatment) -->
+        <!-- Poetry Grid Container -->
         <div class="poetry-grid" id="allPoetryGrid">
           <!-- Dynamic Content -->
         </div>
@@ -464,14 +400,12 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-couplet" style="font-size: 0.72rem;">Writing Area 03 • Two-Line Verse</span>
-              </div>
-              <h1><span>✨ Couplets</span></h1>
-              <p>Two poetic lines balanced together — brief enough to hold in one breath, deep enough to linger after the page turns.</p>
+              <span class="badge badge-couplet">Two-Line Verse</span>
+              <h1><span>Couplets</span></h1>
+              <p>Two poetic lines balanced together — brief enough to hold in one breath, deep enough to linger.</p>
             </div>
-            <button class="btn btn-primary btn-lg" id="coupletsWriteBtn">
-              <span>+ Pen a Couplet</span>
+            <button class="btn btn-primary" id="coupletsWriteBtn">
+              <span>Pen a Couplet</span>
             </button>
           </div>
         </div>
@@ -481,7 +415,7 @@
         <!-- Controls & Search -->
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
             <input type="text" id="coupletSearchInput" placeholder="Search couplets by line, title, or poet...">
           </div>
           <span class="results-counter" id="coupletsResultsCounter">Loading couplets...</span>
@@ -500,14 +434,12 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-unfinished" style="font-size: 0.72rem;">Writing Area 03 • Special Story Experience</span>
-              </div>
-              <h1><span>⏳ Unfinished Stories</span></h1>
-              <p>Stories intentionally left open so other users can continue them. Read community openings, explore branching submitted endings, or pen the missing conclusion yourself.</p>
+              <span class="badge badge-unfinished">Collaborative Fiction</span>
+              <h1><span>Unfinished Stories</span></h1>
+              <p>Stories intentionally left open so fellow readers can continue them and write the missing endings.</p>
             </div>
-            <button class="btn btn-primary btn-lg" id="unfinishedWriteBtn">
-              <span>+ Start an Unfinished Tale</span>
+            <button class="btn btn-primary" id="unfinishedWriteBtn">
+              <span>Start an Unfinished Tale</span>
             </button>
           </div>
         </div>
@@ -517,7 +449,7 @@
         <!-- Controls & Search -->
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
             <input type="text" id="unfinishedSearchInput" placeholder="Search unfinished stories by title or author...">
           </div>
           <span class="results-counter" id="unfinishedResultsCounter">Loading unfinished stories...</span>
@@ -536,13 +468,11 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-story" id="writersDirectoryCountBadge" style="font-size: 0.72rem;">Community Circle</span>
-              </div>
-              <h1><span>🧭 Writers on Hearth &amp; Folio</span></h1>
-              <p>Every registered voice in our literary circle. Visit any writer's folio to read their works or send a companion request.</p>
+              <span class="badge badge-story" id="writersDirectoryCountBadge">Writers Directory</span>
+              <h1><span>Writers on Hearth &amp; Folio</span></h1>
+              <p>Every registered voice in our literary circle. Visit any writer's folio to read their works or connect.</p>
             </div>
-            <a href="#home" class="btn btn-outline btn-lg">
+            <a href="#home" class="btn btn-outline">
               <span>← Back to Home</span>
             </a>
           </div>
@@ -552,7 +482,7 @@
       <div class="container" style="padding-bottom: 5rem;">
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
             <input type="text" id="writerSearchInput" placeholder="Search writers by name or bio...">
           </div>
           <span class="results-counter" id="writersResultsCounter">Loading writers...</span>
@@ -581,12 +511,15 @@
   </main>
 
   <!-- Page Footer -->
-  <footer style="background-color: var(--bg-surface); border-top: 1px solid var(--border-color); padding: 3rem 0; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
+  <footer
+    style="background-color: var(--bg-surface); border-top: 1px solid var(--border-color); padding: 3rem 0; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
     <div class="container">
-      <div style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: 600;">
+      <div
+        style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: 600;">
         🪶 Hearth &amp; Folio
       </div>
-      <p style="font-family: var(--font-serif); font-style: italic; max-width: 480px; margin: 0 auto 1.5rem; color: var(--text-muted);">
+      <p
+        style="font-family: var(--font-serif); font-style: italic; max-width: 480px; margin: 0 auto 1.5rem; color: var(--text-muted);">
         "Words are lanterns we leave along the coastline for those walking through the mist."
       </p>
       <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
@@ -625,23 +558,26 @@
   </div>
 
   <!-- Writing Studio Modal (Create / Edit: Short Story, Poetry, Unfinished Tale) -->
-  <div class="modal-backdrop" id="writeModal" data-no-backdrop-close="true" role="dialog" aria-modal="true" aria-labelledby="writeStudioModalTitle">
+  <div class="modal-backdrop" id="writeModal" data-no-backdrop-close="true" role="dialog" aria-modal="true"
+    aria-labelledby="writeStudioModalTitle">
     <div class="modal-dialog modal-writing-studio">
       <div class="modal-header studio-modal-header">
         <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; min-width: 0;">
           <div class="brand-icon" style="font-size: 1.3rem;">🪶</div>
           <div>
-            <h3 class="modal-title" id="writeStudioModalTitle" style="font-size: 1.4rem; line-height: 1.2;">Folio Writing Desk</h3>
+            <h3 class="modal-title" id="writeStudioModalTitle" style="font-size: 1.4rem; line-height: 1.2;">Folio
+              Writing Desk</h3>
             <span class="studio-subtitle" id="studioSubtitle">A quiet space for words in progress</span>
           </div>
           <span class="badge writing-mode-badge" id="writeModeBadge">Drafting New Manuscript</span>
         </div>
-        <button type="button" class="modal-close-btn" id="closeWriteModalBtn" aria-label="Close writing studio">✕</button>
+        <button type="button" class="modal-close-btn" id="closeWriteModalBtn"
+          aria-label="Close writing studio">✕</button>
       </div>
 
       <div class="modal-body studio-modal-body">
         <form id="writeForm" style="display: flex; flex-direction: column; height: 100%;">
-          
+
           <!-- Hidden inputs for Edit mode tracking -->
           <input type="hidden" id="editManuscriptId" value="">
           <input type="hidden" id="editManuscriptKind" value="new">
@@ -652,19 +588,15 @@
             <label class="form-label" style="margin-bottom: 0.4rem;">Select Primary Writing Area</label>
             <div class="writing-type-selector" id="writingTypeSelector">
               <button type="button" class="type-pill-btn active" data-type="short_story" id="pillShortStory">
-                <span class="pill-icon">📖</span>
                 <span>Prose (Story)</span>
               </button>
               <button type="button" class="type-pill-btn" data-type="poetry" id="pillPoetry">
-                <span class="pill-icon">🪶</span>
                 <span>Poetry &amp; Verse</span>
               </button>
               <button type="button" class="type-pill-btn" data-type="couplet" id="pillCouplet">
-                <span class="pill-icon">✨</span>
                 <span>Couplet (2 Lines)</span>
               </button>
               <button type="button" class="type-pill-btn" data-type="unfinished" id="pillUnfinished">
-                <span class="pill-icon">⏳</span>
                 <span>Unfinished Tale</span>
               </button>
             </div>
@@ -672,37 +604,40 @@
 
           <!-- 2. Contextual Guidance Banners -->
           <div class="writing-guidance-banner guidance-story" id="guidanceStory">
-            <span class="guidance-icon">📖</span>
             <div class="guidance-text">
-              <strong>1. Prose:</strong> Normal short-form written stories. A complete, self-contained prose narrative or character vignette, rendered across paginated book leaves in the digital reader.
+              <strong>Prose:</strong> Normal short-form written stories. A complete, self-contained prose narrative
+              or character vignette, rendered across paginated book leaves in the digital reader.
             </div>
           </div>
 
           <div class="writing-guidance-banner guidance-poetry" id="guidancePoetry" style="display: none;">
-            <span class="guidance-icon">🪶</span>
             <div class="guidance-text">
-              <strong>2. Poetry:</strong> Poems, free verse, lyric stanzas, and multi-line verse. Line breaks, stanzas, and spacing are preserved verbatim with room to breathe.
+              <strong>Poetry:</strong> Poems, free verse, lyric stanzas, and multi-line verse. Line breaks, stanzas,
+              and spacing are preserved verbatim with room to breathe.
             </div>
           </div>
 
           <div class="writing-guidance-banner guidance-couplet" id="guidanceCouplet" style="display: none;">
-            <span class="guidance-icon">✨</span>
             <div class="guidance-text">
-              <strong>3. Couplet:</strong> Exactly two connected poetic lines. Title is optional; both lines are stored and presented together with your intentional punctuation preserved.
+              <strong>Couplet:</strong> Exactly two connected poetic lines. Title is optional; both lines are stored
+              and presented together with your intentional punctuation preserved.
             </div>
           </div>
 
           <div class="writing-guidance-banner guidance-unfinished" id="guidanceUnfinished" style="display: none;">
-            <span class="guidance-icon">⏳</span>
             <div class="guidance-text">
-              <strong>4. Unfinished (Special Story Experience):</strong> Stories intentionally left open so other users can continue them. Craft your scene up to a crossroads ending with <em>“— The scene pauses here —”</em>. Fellow community writers are invited to write independent continuations.
+              <strong>Unfinished Tale:</strong> Stories intentionally left open so other users
+              can continue them. Craft your scene up to a crossroads ending with <em>“— The scene pauses here —”</em>.
+              Fellow community writers are invited to write independent continuations.
             </div>
           </div>
 
           <!-- 3. Title Input Field -->
           <div class="form-group" style="margin-bottom: 0.85rem;">
-            <span class="studio-title-hint" id="writeTitleOptionalHint" style="display: none;">Optional Title — add an epigraph heading or leave blank</span>
-            <input type="text" class="studio-title-input" id="writeTitle" placeholder="Manuscript Title…" required autocomplete="off">
+            <span class="studio-title-hint" id="writeTitleOptionalHint" style="display: none;">Optional Title — add an
+              epigraph heading or leave blank</span>
+            <input type="text" class="studio-title-input" id="writeTitle" placeholder="Manuscript Title…" required
+              autocomplete="off">
           </div>
 
           <!-- 4. Studio Toolbar (Tabs, Formatting Aids, Live Counters) -->
@@ -710,10 +645,10 @@
             <!-- View Tabs: Write vs Folio Preview -->
             <div class="studio-view-tabs">
               <button type="button" class="studio-view-tab active" id="tabWriteBtn">
-                <span>✍️ Write</span>
+                <span>Write</span>
               </button>
               <button type="button" class="studio-view-tab" id="tabPreviewBtn">
-                <span>👁️ Folio Preview</span>
+                <span>Folio Preview</span>
               </button>
             </div>
 
@@ -722,7 +657,8 @@
               <span class="tools-label">Insert:</span>
               <button type="button" class="format-tool-btn" data-insert="—" title="Insert Em-dash (—)">—</button>
               <button type="button" class="format-tool-btn" data-insert="…" title="Insert Ellipsis (…)">…</button>
-              <button type="button" class="format-tool-btn" data-insert="“" data-close="”" title="Insert Quotes (“ ”)">“ ”</button>
+              <button type="button" class="format-tool-btn" data-insert="“" data-close="”" title="Insert Quotes (“ ”)">“
+                ”</button>
               <button type="button" class="format-tool-btn" data-insert="❧" title="Insert Fleuron (❧)">❧</button>
               <button type="button" class="format-tool-btn" data-insert="✦" title="Insert Star (✦)">✦</button>
             </div>
@@ -741,11 +677,8 @@
           <div class="studio-panes-wrapper">
             <!-- Write Pane -->
             <div class="studio-pane active" id="studioWritePane">
-              <textarea 
-                class="studio-textarea" 
-                id="writeContent" 
-                rows="14" 
-                placeholder="Pick up the quill… Begin your manuscript here. Words flow best when unhurried." 
+              <textarea class="studio-textarea" id="writeContent" rows="14"
+                placeholder="Pick up the quill… Begin your manuscript here. Words flow best when unhurried."
                 required></textarea>
 
               <div class="couplet-studio-group" id="coupletLinesGroup" style="display: none;">
@@ -754,11 +687,7 @@
                     <span>Line I — Opening cadence</span>
                     <span id="coupletLine1Hint">Required</span>
                   </label>
-                  <input
-                    type="text"
-                    class="couplet-studio-input"
-                    id="coupletLine1"
-                    placeholder="First poetic line…"
+                  <input type="text" class="couplet-studio-input" id="coupletLine1" placeholder="First poetic line…"
                     autocomplete="off">
                 </div>
                 <div class="couplet-studio-field">
@@ -766,11 +695,7 @@
                     <span>Line II — Echo or turn</span>
                     <span id="coupletLine2Hint">Required</span>
                   </label>
-                  <input
-                    type="text"
-                    class="couplet-studio-input"
-                    id="coupletLine2"
-                    placeholder="Second poetic line…"
+                  <input type="text" class="couplet-studio-input" id="coupletLine2" placeholder="Second poetic line…"
                     autocomplete="off">
                 </div>
                 <p class="couplet-studio-pair-hint">
@@ -790,14 +715,15 @@
           <!-- 6. Footer Controls: Delete / Cancel / Publish -->
           <div class="studio-footer">
             <div class="studio-footer-left">
-              <button type="button" class="btn btn-outline btn-sm btn-delete-manuscript" id="studioDeleteBtn" style="display: none; color: #c0392b; border-color: rgba(192,57,43,0.3);">
-                🗑️ Delete Manuscript
+              <button type="button" class="btn btn-outline btn-sm btn-delete-manuscript" id="studioDeleteBtn"
+                style="display: none; color: #c0392b; border-color: rgba(192,57,43,0.3);">
+                Delete Manuscript
               </button>
               <span class="studio-draft-status" id="studioDraftStatus">All changes live</span>
             </div>
             <div class="studio-footer-right">
               <button type="button" class="btn btn-secondary modal-close-btn" id="studioCancelBtn">Cancel</button>
-              <button type="submit" class="btn btn-primary" id="publishBtn">Publish Manuscript ✦</button>
+              <button type="submit" class="btn btn-primary" id="publishBtn">Publish Manuscript</button>
             </div>
           </div>
 
@@ -807,14 +733,17 @@
   </div>
 
   <!-- Authentication Modal (Sign In / Register) -->
-  <div class="modal-backdrop" id="authModal" data-mode="login" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="modal-backdrop" id="authModal" data-mode="login" role="dialog" aria-modal="true"
+    aria-labelledby="authModalTitle">
     <div class="modal-dialog" style="max-width: 440px;">
       <div class="modal-header">
         <h3 class="modal-title" id="authModalTitle" style="font-size: 1.5rem;">Welcome Back</h3>
         <button class="modal-close-btn" aria-label="Close modal">✕</button>
       </div>
       <div class="modal-body">
-        <div id="authError" style="display: none; padding: 0.65rem; background: rgba(184, 93, 56, 0.1); border: 1px solid var(--accent); color: var(--accent); border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1rem;"></div>
+        <div id="authError"
+          style="display: none; padding: 0.65rem; background: rgba(184, 93, 56, 0.1); border: 1px solid var(--accent); color: var(--accent); border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1rem;">
+        </div>
 
         <form id="authForm">
           <div class="form-group">
@@ -839,17 +768,20 @@
 
         <!-- Account Linking Confirmation (shown when Google email matches existing password account) -->
         <form id="authLinkForm" style="display: none;">
-          <p id="authLinkNotice" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.55;">
+          <p id="authLinkNotice"
+            style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.55;">
             An account with this email already exists. Confirm your current password to securely link Google Sign-In.
           </p>
           <div class="form-group">
             <label class="form-label" for="authLinkPassword">Current Password</label>
-            <input type="password" class="form-input" id="authLinkPassword" placeholder="Enter your existing password" autocomplete="current-password" required>
+            <input type="password" class="form-input" id="authLinkPassword" placeholder="Enter your existing password"
+              autocomplete="current-password" required>
           </div>
           <button type="submit" class="btn btn-primary" id="authLinkSubmitBtn" style="width: 100%; margin-top: 0.5rem;">
             Verify Password &amp; Link Google
           </button>
-          <button type="button" class="btn btn-ghost btn-sm" id="authLinkCancelBtn" style="width: 100%; margin-top: 0.5rem;">
+          <button type="button" class="btn btn-ghost btn-sm" id="authLinkCancelBtn"
+            style="width: 100%; margin-top: 0.5rem;">
             ← Back to Sign In
           </button>
         </form>
@@ -864,16 +796,21 @@
 
           <button type="button" class="btn-google-auth" id="googleAuthFallbackBtn">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+              <path fill="#4285F4"
+                d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97z" />
+              <path fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+              <path fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+              <path fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
             </svg>
             <span id="googleAuthBtnLabel">Continue with Google</span>
           </button>
         </div>
 
-        <div id="authSwitchContainer" style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+        <div id="authSwitchContainer"
+          style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-secondary);">
           <span id="authSwitchPrompt">New to the community?</span>
           <a href="#" id="authSwitchLink" style="font-weight: 600; margin-left: 0.25rem;">Join as a Writer</a>
         </div>
@@ -882,11 +819,13 @@
   </div>
 
   <!-- Notifications Modal (Friend Requests & Likes) -->
-  <div class="modal-backdrop" id="friendRequestsModal" role="dialog" aria-modal="true" aria-labelledby="friendRequestsModalTitle">
+  <div class="modal-backdrop" id="friendRequestsModal" role="dialog" aria-modal="true"
+    aria-labelledby="friendRequestsModalTitle">
     <div class="modal-dialog" style="max-width: 520px;">
       <div class="modal-header">
         <h3 class="modal-title" id="friendRequestsModalTitle" style="font-size: 1.45rem;">Notifications</h3>
-        <button type="button" class="modal-close-btn" id="closeFriendRequestsModalBtn" aria-label="Close modal">✕</button>
+        <button type="button" class="modal-close-btn" id="closeFriendRequestsModalBtn"
+          aria-label="Close modal">✕</button>
       </div>
       <div class="modal-body" id="friendRequestsModalBody">
         <!-- Populated dynamically by auth.js -->
@@ -921,18 +860,22 @@
   </div>
 
   <!-- Delete Account Confirmation Modal -->
-  <div class="modal-backdrop" id="deleteAccountModal" role="dialog" aria-modal="true" aria-labelledby="deleteAccountModalTitle">
+  <div class="modal-backdrop" id="deleteAccountModal" role="dialog" aria-modal="true"
+    aria-labelledby="deleteAccountModalTitle">
     <div class="modal-dialog" style="max-width: 480px;">
       <div class="modal-header">
         <h3 class="modal-title" id="deleteAccountModalTitle" style="font-size: 1.45rem;">Delete Account</h3>
-        <button type="button" class="modal-close-btn" id="closeDeleteAccountModalBtn" aria-label="Close modal">✕</button>
+        <button type="button" class="modal-close-btn" id="closeDeleteAccountModalBtn"
+          aria-label="Close modal">✕</button>
       </div>
       <form id="deleteAccountForm">
         <div class="modal-body">
           <div class="delete-account-warning">
             <strong>This action is permanent and cannot be undone.</strong>
             <p>
-              Deleting <span id="deleteAccountUsernameLabel" style="font-weight: 600;">your account</span> will permanently remove your writer profile, companion connections, short stories, poetry, couplets, unfinished tales, and continuations.
+              Deleting <span id="deleteAccountUsernameLabel" style="font-weight: 600;">your account</span> will
+              permanently remove your writer profile, companion connections, short stories, poetry, couplets, unfinished
+              tales, and continuations.
             </p>
           </div>
 
@@ -942,19 +885,13 @@
             <label class="form-label" for="deleteAccountConfirmInput">
               Type <strong style="font-family: var(--font-mono);">DELETE</strong> to confirm permanent deletion
             </label>
-            <input
-              type="text"
-              class="form-input"
-              id="deleteAccountConfirmInput"
-              placeholder="Type DELETE"
-              autocomplete="off"
-              spellcheck="false"
-              required
-            >
+            <input type="text" class="form-input" id="deleteAccountConfirmInput" placeholder="Type DELETE"
+              autocomplete="off" spellcheck="false" required>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary btn-sm modal-close-btn" id="cancelDeleteAccountBtn">Cancel</button>
+          <button type="button" class="btn btn-secondary btn-sm modal-close-btn"
+            id="cancelDeleteAccountBtn">Cancel</button>
           <button type="submit" class="btn btn-danger btn-sm" id="confirmDeleteAccountBtn" disabled>
             Permanently Delete Account
           </button>
@@ -969,4 +906,5 @@
   <!-- Client-side Logic (ES Modules) -->
   <script type="module" src="/js/app.js"></script>
 </body>
+
 </html>
