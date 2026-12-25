@@ -504,7 +504,6 @@ export async function openCoupletFolio(id) {
             <a href="#couplets" class="reader-shelf-link" id="readerBackLink"><span>← Back to Couplets</span></a>
           </nav>
           <div class="empty-state">
-            <span class="empty-icon">✨</span>
             <h3>Couplet Not Found</h3>
             <p>This couplet may have been removed by its author.</p>
           </div>
@@ -567,10 +566,10 @@ export async function openCoupletFolio(id) {
             ${isOwner ? `
               <div class="reader-divider-vert"></div>
               <button type="button" class="reader-btn" id="coupletFolioEditBtn" title="Edit this couplet" style="color: var(--accent); font-weight: 600;">
-                <span>✏️ Edit</span>
+                <span>Edit</span>
               </button>
               <button type="button" class="reader-btn" id="coupletFolioDeleteBtn" title="Delete this couplet" style="color: #c0392b;">
-                <span>🗑️ Delete</span>
+                <span>Delete</span>
               </button>
             ` : ''}
           </div>
@@ -768,7 +767,6 @@ async function loadUnfinishedPage() {
 async function loadWritersDirectoryPage() {
   const grid = document.getElementById('allWritersGrid');
   const counter = document.getElementById('writersResultsCounter');
-  const badge = document.getElementById('writersDirectoryCountBadge');
   const searchInput = document.getElementById('writerSearchInput');
 
   if (!grid) return;
@@ -780,10 +778,6 @@ async function loadWritersDirectoryPage() {
     const { writers, total_count } = await API.getAllWriters();
     cachedWriters = writers || [];
     const totalCount = Number(total_count ?? cachedWriters.length) || 0;
-
-    if (badge) {
-      badge.textContent = `${totalCount} ${totalCount === 1 ? 'Writer' : 'Writers'} Joined`;
-    }
 
     const renderList = (writersToRender) => {
       if (!writersToRender || writersToRender.length === 0) {

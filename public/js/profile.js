@@ -612,10 +612,10 @@ function renderWorkCard(item, profile, isSelf = false) {
           <div style="display: flex; gap: 0.4rem; align-items: center;">
             ${isSelf ? `
               <button class="btn btn-outline btn-sm" data-action="edit-manuscript" data-kind="writing" data-type="short_story" data-id="${item.id}" title="Edit manuscript">
-                ✏️ Edit
+                Edit
               </button>
               <button class="btn btn-outline btn-sm" data-action="delete-manuscript" data-kind="writing" data-type="short_story" data-id="${item.id}" title="Delete manuscript" style="color: #c0392b; border-color: rgba(192,57,43,0.3);">
-                🗑️
+                Delete
               </button>
             ` : ''}
             <button class="btn btn-outline btn-sm" data-action="read-writing" data-id="${item.id}">Read Story →</button>
@@ -639,10 +639,10 @@ function renderWorkCard(item, profile, isSelf = false) {
           <div style="display: flex; gap: 0.4rem; align-items: center;">
             ${isSelf ? `
               <button class="btn btn-outline btn-sm" data-action="edit-manuscript" data-kind="writing" data-type="poetry" data-id="${item.id}" title="Edit verse">
-                ✏️ Edit
+                Edit
               </button>
               <button class="btn btn-outline btn-sm" data-action="delete-manuscript" data-kind="writing" data-type="poetry" data-id="${item.id}" title="Delete verse" style="color: #c0392b; border-color: rgba(192,57,43,0.3);">
-                🗑️
+                Delete
               </button>
             ` : ''}
             <button class="btn btn-outline btn-sm" data-action="read-writing" data-id="${item.id}">Read Poem →</button>
@@ -674,10 +674,10 @@ function renderWorkCard(item, profile, isSelf = false) {
           <div style="display: flex; gap: 0.4rem; align-items: center;">
             ${isSelf ? `
               <button class="btn btn-outline btn-sm" data-action="edit-manuscript" data-kind="writing" data-type="couplet" data-id="${item.id}" title="Edit couplet">
-                ✏️ Edit
+                Edit
               </button>
               <button class="btn btn-outline btn-sm" data-action="delete-manuscript" data-kind="writing" data-type="couplet" data-id="${item.id}" title="Delete couplet" style="color: #c0392b; border-color: rgba(192,57,43,0.3);">
-                🗑️
+                Delete
               </button>
             ` : ''}
             <button class="btn btn-outline btn-sm" data-action="open-couplet" data-id="${item.id}">View Folio →</button>
@@ -702,10 +702,10 @@ function renderWorkCard(item, profile, isSelf = false) {
           <div style="display: flex; gap: 0.4rem; align-items: center;">
             ${isSelf ? `
               <button class="btn btn-outline btn-sm" data-action="edit-manuscript" data-kind="story" data-type="unfinished" data-id="${item.id}" title="Edit unfinished story">
-                ✏️ Edit
+                Edit
               </button>
               <button class="btn btn-outline btn-sm" data-action="delete-manuscript" data-kind="story" data-type="unfinished" data-id="${item.id}" title="Delete story" style="color: #c0392b; border-color: rgba(192,57,43,0.3);">
-                🗑️
+                Delete
               </button>
             ` : ''}
             <button class="btn btn-primary btn-sm" data-action="read-story" data-id="${item.id}">Read &amp; Continue →</button>
@@ -828,7 +828,7 @@ function bindWorkCardActions(container, profile) {
       try {
         const res = await API.updateEnding(storyId, endingId, newContent.trim());
         if (res.success || res.ending) {
-          showToast('Continuation updated successfully! ✦', 'success');
+          showToast('Continuation updated successfully.', 'success');
           openWriterProfilePage(profile.username);
         } else {
           showToast(res.message || 'Could not update continuation.', 'error');
@@ -980,14 +980,14 @@ function bindFriendshipBarEvents(profile, isSelf) {
         showToast(res.message || 'Could not send friend request.', 'error');
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = '<span>🤝 Add Friend</span>';
+          btn.innerHTML = '<span>Add Friend</span>';
         }
       }
     } catch (err) {
       showToast('Error connecting to server.', 'error');
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = '<span>🤝 Add Friend</span>';
+        btn.innerHTML = '<span>Add Friend</span>';
       }
     }
   });
@@ -1163,7 +1163,7 @@ function bindProfileEvents(profile, isSelf, friends, requests) {
           `;
           form.style.display = 'none';
           display.style.display = 'block';
-          showToast('Profile updated successfully! ✦', 'success');
+          showToast('Profile updated successfully.', 'success');
 
           if (profile.username !== previousUsername) {
             window.location.hash = `#writer/${encodeURIComponent(profile.username)}`;
@@ -1175,7 +1175,7 @@ function bindProfileEvents(profile, isSelf, friends, requests) {
         showToast('Error updating profile.', 'error');
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'Save Profile ✦';
+        saveBtn.textContent = 'Save Profile';
       }
     });
 
@@ -1201,7 +1201,7 @@ function bindFriendsShelfEvents(profile) {
       try {
         const res = await API.acceptFriendRequest(id);
         if (res.success) {
-          showToast('Companion welcomed to your circle! ✦', 'success');
+          showToast('Companion welcomed to your circle.', 'success');
           refreshPendingFriendRequests();
           openWriterProfilePage(profile.username);
         } else {

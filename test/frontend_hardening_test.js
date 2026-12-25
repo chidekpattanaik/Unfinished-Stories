@@ -154,10 +154,11 @@ async function run() {
   // ---------------------------------------------------------------------------
   // 1. HTML & Phase 3 Static Fixes
   // ---------------------------------------------------------------------------
-  await check('HTML has badge-poetry (no badge-poem), accessible menu button, and no inline openWriteModal onclicks', async () => {
+  await check('HTML has no badge-poem, components use badge-poetry, accessible menu button, and no inline openWriteModal onclicks', async () => {
     const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+    const componentsJs = fs.readFileSync(path.join(ROOT, 'public', 'js', 'components.js'), 'utf8');
     assert.ok(!html.includes('badge-poem'), 'badge-poem class should not remain');
-    assert.ok(html.includes('badge-poetry'), 'badge-poetry class should exist');
+    assert.ok(componentsJs.includes('badge-poetry'), 'badge-poetry class should exist in components.js');
     assert.ok(!html.includes('onclick="window.openWriteModal'), 'inline onclick openWriteModal should be removed');
 
     const menuBtn = document.getElementById('mobileMenuBtn');

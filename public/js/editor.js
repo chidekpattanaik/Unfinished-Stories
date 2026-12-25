@@ -209,7 +209,7 @@ export function initWritingStudio() {
         }
 
         if (res.success) {
-          showToast(res.message || 'Manuscript updated successfully! ✦', 'success');
+          showToast(res.message || 'Manuscript updated successfully.', 'success');
           closeWritingStudio();
 
           if (typeof studioSuccessCallback === 'function') {
@@ -238,7 +238,7 @@ export function initWritingStudio() {
         }
 
         if (res.success) {
-          showToast(res.message || 'Published successfully to the Hearth! ✦', 'success');
+          showToast(res.message || 'Published successfully to the Hearth.', 'success');
           closeWritingStudio();
           writeForm.reset();
           if (line1Input) line1Input.value = '';
@@ -267,7 +267,7 @@ export function initWritingStudio() {
       showToast('Server error while saving manuscript. Please try again.', 'error');
     } finally {
       publishBtn.disabled = false;
-      publishBtn.textContent = currentMode === 'edit' ? 'Save Changes ✦' : 'Publish Manuscript ✦';
+      publishBtn.textContent = currentMode === 'edit' ? 'Save Changes' : 'Publish Manuscript';
     }
   });
 }
@@ -349,7 +349,7 @@ export function openWritingStudio({
       modeBadge.textContent = effectiveType === 'couplet' ? '✏️ Editing Couplet' : '✏️ Editing Manuscript';
       modeBadge.classList.add('mode-edit');
     }
-    if (publishBtn) publishBtn.textContent = 'Save Changes ✦';
+    if (publishBtn) publishBtn.textContent = 'Save Changes';
     if (deleteBtn) deleteBtn.style.display = 'inline-flex';
 
   } else {
@@ -369,7 +369,7 @@ export function openWritingStudio({
       modeBadge.textContent = 'Drafting New Manuscript';
       modeBadge.classList.remove('mode-edit');
     }
-    if (publishBtn) publishBtn.textContent = 'Publish Manuscript ✦';
+    if (publishBtn) publishBtn.textContent = 'Publish Manuscript';
     if (deleteBtn) deleteBtn.style.display = 'none';
   }
 
@@ -510,10 +510,10 @@ function renderStudioPreview() {
   const currentUser = getCurrentUser();
   const authorName = currentUser?.username || 'Writer';
 
-  let genreBadge = '✦ Short Story';
-  if (type === 'poetry') genreBadge = '🪶 Poetry & Verse';
-  if (type === 'couplet') genreBadge = '✨ Two-Line Couplet';
-  if (type === 'unfinished') genreBadge = '⏳ Unfinished Story • Open Invitation';
+  let genreBadge = 'Short Story';
+  if (type === 'poetry') genreBadge = 'Poetry & Verse';
+  if (type === 'couplet') genreBadge = 'Two-Line Couplet';
+  if (type === 'unfinished') genreBadge = 'Unfinished Story • Open Invitation';
 
   let bodyHtml = '';
   if (type === 'couplet') {
@@ -552,7 +552,7 @@ function renderStudioPreview() {
         Fellow writers will be invited to pen independent continuations from this crossroads.
       </p>
       <button type="button" class="btn btn-primary btn-sm" disabled style="opacity: 0.75; cursor: default;">
-        Continue this story ✍️ (Community Action)
+        Continue this story (Community Action)
       </button>
     </div>
   ` : '';

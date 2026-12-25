@@ -167,7 +167,7 @@ export async function openLikersModal(contentType, contentId) {
     if (seq !== likersLoadSeq) return;
     body.innerHTML = `
       <div class="friend-requests-empty">
-        <span class="friend-requests-empty-icon">🕯️</span>
+        <span class="friend-requests-empty-icon"></span>
         <h4>Could not load likes</h4>
         <p>Please try again in a moment.</p>
         <button type="button" class="btn btn-secondary btn-sm" id="retryLikersModalBtn">↻ Try Again</button>

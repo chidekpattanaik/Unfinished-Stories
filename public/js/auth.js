@@ -264,7 +264,7 @@ export async function initAuth() {
         const res = await API.linkGoogleAccount(pendingGoogleLink.linkToken, pwInput?.value || '');
         if (res.success && res.token) {
           if (pwInput) pwInput.value = '';
-          completeAuthenticatedSession(res, 'Google Sign-In linked to your account! ✦');
+          completeAuthenticatedSession(res, 'Google Sign-In linked to your account.');
         } else if (errorBox) {
           errorBox.textContent = res.message || 'Could not link Google account.';
           errorBox.style.display = 'block';
@@ -474,7 +474,7 @@ function renderFriendRequestsModalBody() {
   if (friendRequestsError && pendingFriendRequests.length === 0 && likeNotifications.length === 0) {
     body.innerHTML = `
       <div class="friend-requests-empty">
-        <span class="friend-requests-empty-icon">🕯️</span>
+        <span class="friend-requests-empty-icon"></span>
         <h4>Could not load notifications</h4>
         <p>Your notifications are temporarily unreachable.</p>
         <button type="button" class="btn btn-secondary btn-sm" id="retryFriendRequestsModalBtn">↻ Try Again</button>
@@ -662,7 +662,7 @@ function bindFriendRequestsModalEvents() {
         updateFriendRequestBadge();
         renderFriendRequestsModalBody();
         showToast(
-          isAccept ? 'Companion welcomed to your circle! ✦' : 'Friend request declined.',
+          isAccept ? 'Companion welcomed to your circle.' : 'Friend request declined.',
           isAccept ? 'success' : 'info'
         );
         window.dispatchEvent(new CustomEvent('friends:change', {

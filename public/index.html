@@ -67,8 +67,8 @@
           <li class="nav-item" data-route="unfinished">
             <a href="#unfinished"><span>Unfinished</span></a>
           </li>
-          <li class="nav-item" data-route="discover">
-            <a href="#discover"><span>Writers</span></a>
+          <li class="nav-item" data-route="writers">
+            <a href="#writers"><span>Writers</span></a>
           </li>
           <li class="nav-mobile-auth" id="navMobileAuth">
             <!-- Populated dynamically by auth.js for narrow mobile viewports -->
@@ -242,15 +242,17 @@
               <p class="section-subtitle">Complete, self-contained short stories crafted with care and quiet reflection.</p>
             </div>
             <div class="section-actions">
-              <a href="#prose" class="btn btn-outline btn-sm">
+              <a href="#prose" class="section-view-all-link">
                 View All Prose →
               </a>
+              <button type="button" class="section-create-link" data-action="open-write" data-type="short_story">
+                + Write Prose
+              </button>
             </div>
           </div>
 
           <div class="grid-cards" id="shortStoriesList">
             <div class="empty-state">
-              <span class="empty-icon">📖</span>
               <p>Gathering short stories from the shelves...</p>
             </div>
           </div>
@@ -264,15 +266,17 @@
               <p class="section-subtitle">Rhyme, free verse, lyric stanzas, and evocative fragments capturing momentary truths.</p>
             </div>
             <div class="section-actions">
-              <a href="#poetry" class="btn btn-outline btn-sm">
+              <a href="#poetry" class="section-view-all-link">
                 View All Poetry →
               </a>
+              <button type="button" class="section-create-link" data-action="open-write" data-type="poetry">
+                + Write Poetry
+              </button>
             </div>
           </div>
 
           <div class="grid-cards" id="poetryList">
             <div class="empty-state">
-              <span class="empty-icon">🪶</span>
               <p>Listening for whispered verses...</p>
             </div>
           </div>
@@ -286,10 +290,10 @@
               <p class="section-subtitle">Distilled into two paired lines of verse — an opening note and its resonant echo.</p>
             </div>
             <div class="section-actions">
-              <a href="#couplets" class="btn btn-outline btn-sm">
+              <a href="#couplets" class="section-view-all-link">
                 View All Couplets →
               </a>
-              <button type="button" class="btn btn-primary btn-sm" data-action="open-write" data-type="couplet">
+              <button type="button" class="section-create-link" data-action="open-write" data-type="couplet">
                 + Pen a Couplet
               </button>
             </div>
@@ -297,7 +301,6 @@
 
           <div class="grid-cards" id="coupletsList">
             <div class="empty-state">
-              <span class="empty-icon">✨</span>
               <p>Gathering quiet couplets...</p>
             </div>
           </div>
@@ -311,10 +314,10 @@
               <p class="section-subtitle">Stories intentionally left open so other users can continue them and write the endings.</p>
             </div>
             <div class="section-actions">
-              <a href="#unfinished" class="btn btn-outline btn-sm">
+              <a href="#unfinished" class="section-view-all-link">
                 View All Unfinished →
               </a>
-              <button type="button" class="btn btn-secondary btn-sm" id="newUnfinishedQuickBtn">
+              <button type="button" class="section-create-link" id="newUnfinishedQuickBtn">
                 + Start an Unfinished Tale
               </button>
             </div>
@@ -322,7 +325,6 @@
 
           <div class="grid-cards" id="unfinishedStoriesList">
             <div class="empty-state">
-              <span class="empty-icon">⏳</span>
               <p>Loading unfinished stories from the library...</p>
             </div>
           </div>
@@ -357,9 +359,6 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-story" style="font-size: 0.72rem;">Writing Area 01</span>
-              </div>
               <h1><span>Prose Stories Library</span></h1>
               <p>Normal short-form written stories. Complete prose narratives, quiet character vignettes, and captivating fiction crafted for page-by-page reading.</p>
             </div>
@@ -374,7 +373,7 @@
         <!-- Controls & Search -->
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon">⌕</span>
             <input type="text" id="storySearchInput" placeholder="Search prose stories by title or author...">
           </div>
           <span class="results-counter" id="storiesResultsCounter">Loading prose stories...</span>
@@ -393,9 +392,6 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-poetry" style="font-size: 0.72rem;">Writing Area 02</span>
-              </div>
               <h1><span>The Poetry Alcove</span></h1>
               <p>Poems, free verse, couplets and other poetic writing pressed between digital pages. Give each verse room to breathe.</p>
             </div>
@@ -410,7 +406,7 @@
         <!-- Controls & Search -->
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon">⌕</span>
             <input type="text" id="poetrySearchInput" placeholder="Search poems, couplets, or poets...">
           </div>
           <span class="results-counter" id="poetryResultsCounter">Loading poetry...</span>
@@ -429,9 +425,6 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-couplet" style="font-size: 0.72rem;">Writing Area 03 • Two-Line Verse</span>
-              </div>
               <h1><span>Couplets</span></h1>
               <p>Two poetic lines balanced together — brief enough to hold in one breath, deep enough to linger after the page turns.</p>
             </div>
@@ -446,7 +439,7 @@
         <!-- Controls & Search -->
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon">⌕</span>
             <input type="text" id="coupletSearchInput" placeholder="Search couplets by line, title, or poet...">
           </div>
           <span class="results-counter" id="coupletsResultsCounter">Loading couplets...</span>
@@ -465,9 +458,6 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-unfinished" style="font-size: 0.72rem;">Writing Area 03 • Special Story Experience</span>
-              </div>
               <h1><span>Unfinished Stories</span></h1>
               <p>Stories intentionally left open so other users can continue them. Read community openings, explore branching submitted endings, or pen the missing conclusion yourself.</p>
             </div>
@@ -482,7 +472,7 @@
         <!-- Controls & Search -->
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon">⌕</span>
             <input type="text" id="unfinishedSearchInput" placeholder="Search unfinished stories by title or author...">
           </div>
           <span class="results-counter" id="unfinishedResultsCounter">Loading unfinished stories...</span>
@@ -501,15 +491,10 @@
         <div class="container">
           <div class="page-banner-content">
             <div class="page-banner-text">
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                <span class="badge badge-story" id="writersDirectoryCountBadge" style="font-size: 0.72rem;">Community Circle</span>
-              </div>
               <h1><span>Writers on Hearth &amp; Folio</span></h1>
               <p>Every registered voice in our literary circle. Visit any writer's folio to read their works or send a companion request.</p>
             </div>
-            <a href="#home" class="btn btn-outline btn-lg">
-              <span>← Back to Home</span>
-            </a>
+            <a href="#home" class="section-view-all-link">← Back to Home</a>
           </div>
         </div>
       </div>
@@ -517,7 +502,7 @@
       <div class="container" style="padding-bottom: 5rem;">
         <div class="page-controls-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon">⌕</span>
             <input type="text" id="writerSearchInput" placeholder="Search writers by name or bio...">
           </div>
           <span class="results-counter" id="writersResultsCounter">Loading writers...</span>
@@ -549,7 +534,7 @@
   <footer style="background-color: var(--bg-surface); border-top: 1px solid var(--border-color); padding: 3rem 0; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
     <div class="container">
       <div style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: 600;">
-        🪶 Hearth &amp; Folio
+        Hearth &amp; Folio
       </div>
       <p style="font-family: var(--font-serif); font-style: italic; max-width: 480px; margin: 0 auto 1.5rem; color: var(--text-muted);">
         "Words are lanterns we leave along the coastline for those walking through the mist."
