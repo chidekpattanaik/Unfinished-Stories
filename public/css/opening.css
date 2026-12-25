@@ -1,0 +1,317 @@
+/* ==========================================================================
+   Hearth & Folio — Cinematic Literary Opening Sequence
+   Full-screen (100vw x 100vh) aged parchment, natural handwritten script,
+   falling ink drop, and organic fibrous ink-blot reveal into the homepage
+   ========================================================================== */
+
+html.opening-active,
+body.opening-active {
+  overflow: hidden !important;
+  height: 100%;
+}
+
+.opening-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 9500;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.28s ease;
+}
+
+.opening-overlay.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Full-viewport SVG defs container so 100% mask rects match 100vw x 100vh */
+.opening-mask-defs {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Full-Viewport Parchment Stage (unmasked during Scene 1 & 2, masked in Scene 3) */
+.opening-book-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: opacity;
+  animation: openingParchmentSettle 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.opening-overlay.is-ink-revealing .opening-book-stage {
+  -webkit-mask: url(#openingInkRevealMask);
+  mask: url(#openingInkRevealMask);
+}
+
+@keyframes openingParchmentSettle {
+  from {
+    opacity: 0.94;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Full-Screen Aged Cream Parchment */
+.opening-parchment {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: #f3e8d2;
+  background-image:
+    radial-gradient(ellipse 78% 72% at 48% 45%, rgba(255, 250, 238, 0.72) 0%, rgba(236, 220, 189, 0.48) 58%, rgba(194, 168, 128, 0.62) 100%),
+    linear-gradient(90deg, rgba(72, 48, 28, 0.24) 0%, rgba(72, 48, 28, 0.07) 2.5%, transparent 7%, transparent 94%, rgba(110, 78, 48, 0.14) 100%);
+  box-shadow:
+    inset 0 0 90px rgba(126, 90, 52, 0.24),
+    inset 1px 0 0 rgba(255, 250, 240, 0.5);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+/* Subtle organic paper grain overlay */
+.opening-parchment-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.22;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* Warm desk-lamp light vignette */
+.opening-lamp-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 46% 42%, rgba(255, 245, 222, 0.36) 0%, transparent 64%);
+  pointer-events: none;
+}
+
+/* Subtle left spine shadow */
+.opening-spine-crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(20px, 3vw, 42px);
+  background: linear-gradient(90deg, rgba(58, 38, 22, 0.42) 0%, rgba(88, 58, 34, 0.16) 48%, transparent 100%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Natural Handwritten Title Stage */
+.opening-writing-stage {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 92vw;
+  text-align: center;
+}
+
+.opening-title-line {
+  position: relative;
+  display: inline-block;
+  font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(3rem, 8.2vw, 6.4rem);
+  line-height: 1.12;
+  letter-spacing: 0.012em;
+  color: #1f1209;
+  text-shadow: 0 0 0.7px rgba(31, 18, 9, 0.32);
+  white-space: nowrap;
+  user-select: none;
+  padding: 0.1em 0.15em;
+}
+
+.opening-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(calc(var(--char-dy, 0px) + 1.5px)) rotate(var(--char-rot, 0deg));
+  transition: opacity 0.07s ease-out, transform 0.12s ease-out;
+}
+
+.opening-char.is-written {
+  opacity: 1;
+  transform: translateY(var(--char-dy, 0px)) rotate(var(--char-rot, 0deg));
+}
+
+.opening-char-space {
+  width: 0.28em;
+}
+
+/* Subtle ink underline */
+.opening-underline {
+  width: 64%;
+  height: 2px;
+  margin-top: 0.2rem;
+  background: linear-gradient(90deg, transparent 0%, rgba(64, 39, 21, 0.52) 18%, rgba(64, 39, 21, 0.48) 82%, transparent 100%);
+  transform: scaleX(0) rotate(-0.4deg);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.opening-underline.is-drawn {
+  transform: scaleX(1) rotate(-0.4deg);
+}
+
+/* Subtle imprint caption under the handwriting */
+.opening-imprint {
+  margin-top: 1rem;
+  font-family: var(--font-serif);
+  font-size: clamp(0.8rem, 1.35vw, 0.96rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(58, 37, 22, 0.76);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  user-select: none;
+}
+
+.opening-imprint.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Falling Ink Droplet from Feather Nib */
+.opening-ink-drop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 15px;
+  margin-left: -5.5px;
+  margin-top: -4px;
+  z-index: 9540;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 38% 35%, #3f2616 0%, #1c1008 68%, #0f0804 100%);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  box-shadow: 0 3px 6px rgba(18, 10, 5, 0.35);
+  transform: scale(0.2);
+  will-change: transform, opacity;
+}
+
+.opening-ink-drop.is-forming {
+  opacity: 1;
+  transform: scale(1);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+}
+
+.opening-ink-drop.is-falling {
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.55, 0.05, 0.85, 0.35), opacity 0.08s ease 0.18s;
+}
+
+/* Wet Ink Rim & Fibre Bleed Overlay (sits above the mask boundary) */
+.opening-ink-rim-svg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 9520;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.opening-ink-rim-svg.is-active {
+  opacity: 1;
+}
+
+/* Feather Quill */
+.opening-quill-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 9550;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  will-change: transform, opacity;
+}
+
+.opening-quill-anchor.is-visible {
+  opacity: 1;
+}
+
+.opening-quill-body {
+  position: relative;
+  width: clamp(115px, 16vw, 195px);
+  height: clamp(148px, 20vw, 250px);
+  transform-origin: 7.1% 98.9%;
+  transform: translate(-7.1%, -98.9%) rotate(3deg);
+  filter: drop-shadow(10px 16px 12px rgba(34, 21, 12, 0.32));
+  transition: transform 0.22s ease-out, filter 0.22s ease-out;
+}
+
+.opening-quill-anchor.is-lifted .opening-quill-body {
+  transform: translate(-5%, calc(-98.9% - 18px)) rotate(12deg) scale(1.02);
+  filter: drop-shadow(16px 28px 18px rgba(34, 21, 12, 0.2));
+}
+
+/* Skip Intro Control */
+.opening-skip-btn {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 1.75rem);
+  z-index: 9600;
+  background: rgba(28, 20, 15, 0.78);
+  border: 1px solid rgba(217, 149, 115, 0.38);
+  border-radius: 9999px;
+  padding: 0.5rem 1.1rem;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #f3e8d2;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.25s ease;
+}
+
+.opening-skip-btn:hover,
+.opening-skip-btn:focus-visible {
+  background: rgba(44, 32, 24, 0.94);
+  border-color: #d99573;
+  color: #ffffff;
+  outline: none;
+}
+
+/* Mobile refinements */
+@media (max-width: 640px) {
+  .opening-title-line {
+    font-size: clamp(2.35rem, 11vw, 3.6rem);
+    white-space: normal;
+    line-height: 1.1;
+  }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .opening-book-stage {
+    animation: none !important;
+    transition: opacity 0.2s ease !important;
+  }
+}

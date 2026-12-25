@@ -25,6 +25,7 @@ import { openBookReader, openUnfinishedStoryReader } from './reader.js';
 import { openWriterProfilePage } from './profile.js';
 import { initWritingStudio, openWritingStudio, executeManuscriptDeletion } from './editor.js';
 import { handleLikeToggle, bindLikersTrigger } from './likes.js';
+import { initOpeningSequence } from './openingSequence.js';
 
 // Cache for search/filtering
 let cachedStories = [];
@@ -37,6 +38,9 @@ let activeCoupletFolioId = null;
 let coupletFolioLoadSeq = 0;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  // 0. Start once-per-session literary opening sequence (non-blocking)
+  initOpeningSequence();
+
   // 1. Initialize Theme & Auth
   initTheme();
   await initAuth();
