@@ -75,29 +75,10 @@ export function initWritingStudio() {
   // 3. Typographical Insert Tools
   const formatButtons = document.querySelectorAll('.format-tool-btn');
   const textarea = document.getElementById('writeContent');
-  const line1Input = document.getElementById('coupletLine1');
-  const line2Input = document.getElementById('coupletLine2');
-
-  [line1Input, line2Input].forEach(input => {
-    if (!input) return;
-    input.addEventListener('focus', () => {
-      activeCoupletInput = input;
-    });
-    input.addEventListener('input', () => {
-      if (/[\r\n]/.test(input.value)) {
-        input.value = input.value.replace(/[\r\n]+/g, ' ');
-      }
-      updateStudioStats();
-      if (previewPane && previewPane.style.display !== 'none') {
-        renderStudioPreview();
-      }
-    });
-  });
 
   formatButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      const currentType = document.getElementById('selectedWritingType')?.value || 'short_story';
-      const targetEl = currentType === 'couplet' ? (activeCoupletInput || line1Input) : textarea;
+      const targetEl = textarea;
       if (!targetEl) return;
 
       const insertText = btn.dataset.insert || '';
@@ -159,9 +140,7 @@ export function initWritingStudio() {
     const title = titleInput?.value.trim() || '';
     const type = document.getElementById('selectedWritingType')?.value || 'short_story';
     const isCouplet = type === 'couplet';
-    const line1 = line1Input?.value.trim() || '';
-    const line2 = line2Input?.value.trim() || '';
-    const content = isCouplet ? `${line1}\n${line2}` : (textarea?.value.trim() || '');
+    const content = textarea?.value.trim() || '';
     const id = document.getElementById('editManuscriptId')?.value;
     const kind = document.getElementById('editManuscriptKind')?.value;
     const publishBtn = document.getElementById('publishBtn');
@@ -172,23 +151,8 @@ export function initWritingStudio() {
       return;
     }
 
-    if (isCouplet) {
-      if (!line1) {
-        showToast('Please write the first line of your couplet.', 'error');
-        line1Input?.focus();
-        return;
-      }
-      if (!line2) {
-        showToast('Please write the second line of your couplet.', 'error');
-        line2Input?.focus();
-        return;
-      }
-      if (/[\r\n]/.test(line1) || /[\r\n]/.test(line2)) {
-        showToast('A couplet must have exactly two lines — keep each input on a single line.', 'error');
-        return;
-      }
-    } else if (!content) {
-      showToast('Please write some content before publishing.', 'error');
+    if (!content) {
+      showToast(isCouplet ? 'Please write your couplet before publishing.' : 'Please write some content before publishing.', 'error');
       textarea?.focus();
       return;
     }
@@ -197,7 +161,7 @@ export function initWritingStudio() {
     publishBtn.textContent = currentMode === 'edit' ? 'Saving changes…' : 'Publishing…';
 
     try {
-      const coupletExtra = isCouplet ? { line1, line2 } : {};
+      const coupletExtra = {};
 
       if (currentMode === 'edit' && id) {
         // --- EDIT EXISTING MANUSCRIPT ---
@@ -241,8 +205,6 @@ export function initWritingStudio() {
           showToast(res.message || 'Published successfully to the Hearth.', 'success');
           closeWritingStudio();
           writeForm.reset();
-          if (line1Input) line1Input.value = '';
-          if (line2Input) line2Input.value = '';
 
           if (typeof studioSuccessCallback === 'function') {
             studioSuccessCallback(res);
@@ -305,8 +267,6 @@ export function openWritingStudio({
   const publishBtn = document.getElementById('publishBtn');
   const deleteBtn = document.getElementById('studioDeleteBtn');
 
-  activeCoupletInput = line1Input || null;
-
   // Reset view tab to Write pane
   document.getElementById('tabWriteBtn')?.click();
 
@@ -326,27 +286,18 @@ export function openWritingStudio({
     if (kindInput) kindInput.value = effectiveKind;
     if (titleInput) titleInput.value = manuscript.title || '';
 
-    if (effectiveType === 'couplet') {
-      const [l1, l2] = parseCoupletLines(manuscript.content);
-      if (line1Input) line1Input.value = l1;
-      if (line2Input) line2Input.value = l2;
-      if (textarea) textarea.value = '';
-    } else {
-      if (textarea) textarea.value = manuscript.content || '';
-      if (line1Input) line1Input.value = '';
-      if (line2Input) line2Input.value = '';
-    }
+    if (textarea) textarea.value = manuscript.content || '';
 
     setWritingType(effectiveType);
 
-    if (modalTitle) modalTitle.textContent = effectiveType === 'couplet' ? 'Edit Couplet' : 'Edit Manuscript';
+    if (modalTitle) modalTitle.textContent = effectiveType === 'couplet' ? 'Edit Couplet' : 'Edit Writing';
     if (modalSubtitle) {
       modalSubtitle.textContent = manuscript.title
-        ? `Polishing “${manuscript.title}”`
-        : 'Polishing your couplet';
+        ? `“${manuscript.title}”`
+        : '';
     }
     if (modeBadge) {
-      modeBadge.textContent = effectiveType === 'couplet' ? '✏️ Editing Couplet' : '✏️ Editing Manuscript';
+      modeBadge.textContent = 'Editing';
       modeBadge.classList.add('mode-edit');
     }
     if (publishBtn) publishBtn.textContent = 'Save Changes';
@@ -358,28 +309,22 @@ export function openWritingStudio({
     if (kindInput) kindInput.value = 'new';
     if (titleInput) titleInput.value = '';
     if (textarea) textarea.value = '';
-    if (line1Input) line1Input.value = '';
-    if (line2Input) line2Input.value = '';
 
     setWritingType(type);
 
-    if (modalTitle) modalTitle.textContent = 'Folio Writing Desk';
-    if (modalSubtitle) modalSubtitle.textContent = 'A quiet space for words in progress';
+    if (modalTitle) modalTitle.textContent = 'New Writing';
+    if (modalSubtitle) modalSubtitle.textContent = '';
     if (modeBadge) {
-      modeBadge.textContent = 'Drafting New Manuscript';
+      modeBadge.textContent = 'New draft';
       modeBadge.classList.remove('mode-edit');
     }
-    if (publishBtn) publishBtn.textContent = 'Publish Manuscript';
+    if (publishBtn) publishBtn.textContent = 'Publish';
     if (deleteBtn) deleteBtn.style.display = 'none';
   }
 
   updateStudioStats();
   modal?.classList.add('open');
-  if ((document.getElementById('selectedWritingType')?.value || type) === 'couplet') {
-    line1Input?.focus();
-  } else {
-    titleInput?.focus();
-  }
+  titleInput?.focus();
 }
 
 /**
@@ -427,11 +372,8 @@ function setWritingType(type) {
   if (titleOptionalHint) titleOptionalHint.style.display = isCouplet ? 'block' : 'none';
   if (titleInput) titleInput.required = !isCouplet;
   if (contentInput) {
-    contentInput.style.display = isCouplet ? 'none' : 'block';
-    contentInput.required = !isCouplet;
-  }
-  if (coupletGroup) {
-    coupletGroup.style.display = isCouplet ? 'flex' : 'none';
+    contentInput.style.display = 'block';
+    contentInput.required = true;
   }
 
   if (type === 'unfinished') {
@@ -441,10 +383,11 @@ function setWritingType(type) {
     if (titleInput && !titleInput.value) titleInput.placeholder = 'Title of Verse…';
     if (contentInput && !contentInput.value) contentInput.placeholder = 'Write your verse here.\nLine breaks and stanza spacing\nare preserved exactly as typed…';
   } else if (type === 'couplet') {
-    if (titleInput && !titleInput.value) titleInput.placeholder = 'Optional Couplet Title…';
+    if (titleInput && !titleInput.value) titleInput.placeholder = 'Optional title…';
+    if (contentInput) contentInput.placeholder = 'Let your lines find their rhythm…';
   } else {
-    if (titleInput && !titleInput.value) titleInput.placeholder = 'Manuscript Title…';
-    if (contentInput && !contentInput.value) contentInput.placeholder = 'Begin your prose narrative here. Words flow best when unhurried...';
+    if (titleInput && !titleInput.value) titleInput.placeholder = 'Title…';
+    if (contentInput && !contentInput.value) contentInput.placeholder = 'Begin your prose narrative here. Words flow best when unhurried…';
   }
 
   updateStudioStats();
@@ -455,14 +398,10 @@ function setWritingType(type) {
  */
 function updateStudioStats() {
   const type = document.getElementById('selectedWritingType')?.value || 'short_story';
-  const line1 = document.getElementById('coupletLine1')?.value || '';
-  const line2 = document.getElementById('coupletLine2')?.value || '';
-  const content = type === 'couplet'
-    ? [line1, line2].filter(Boolean).join('\n')
-    : (document.getElementById('writeContent')?.value || '');
+  const content = document.getElementById('writeContent')?.value || '';
 
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
-  const chars = type === 'couplet' ? (line1.length + line2.length) : content.length;
+  const chars = content.length;
 
   const wordEl = document.getElementById('statWordCount');
   const charEl = document.getElementById('statCharCount');
@@ -472,9 +411,6 @@ function updateStudioStats() {
     if (type === 'poetry') {
       const stanzas = content.split(/\n\s*\n/).filter(s => s.trim().length > 0).length;
       wordEl.textContent = `${words} words • ${stanzas} ${stanzas === 1 ? 'stanza' : 'stanzas'}`;
-    } else if (type === 'couplet') {
-      const filledLines = (line1.trim() ? 1 : 0) + (line2.trim() ? 1 : 0);
-      wordEl.textContent = `${filledLines}/2 lines • ${words} ${words === 1 ? 'word' : 'words'}`;
     } else {
       wordEl.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
     }
@@ -504,23 +440,23 @@ function renderStudioPreview() {
   const type = document.getElementById('selectedWritingType')?.value || 'short_story';
   const rawTitle = document.getElementById('writeTitle')?.value.trim() || '';
   const title = rawTitle || (type === 'couplet' ? '' : 'Untitled Manuscript');
-  const content = document.getElementById('writeContent')?.value.trim() || 'No manuscript text entered yet…';
-  const line1 = document.getElementById('coupletLine1')?.value.trim() || 'First poetic line…';
-  const line2 = document.getElementById('coupletLine2')?.value.trim() || 'Second poetic line…';
+  const content = document.getElementById('writeContent')?.value.trim() || 'No text entered yet…';
   const currentUser = getCurrentUser();
   const authorName = currentUser?.username || 'Writer';
 
   let genreBadge = 'Short Story';
   if (type === 'poetry') genreBadge = 'Poetry & Verse';
-  if (type === 'couplet') genreBadge = 'Two-Line Couplet';
+  if (type === 'couplet') genreBadge = 'Couplet';
   if (type === 'unfinished') genreBadge = 'Unfinished Story • Open Invitation';
 
   let bodyHtml = '';
   if (type === 'couplet') {
+    const coupletLines = content.split(/\r?\n/).filter(l => l.trim().length > 0);
     bodyHtml = `
       <div class="preview-couplet">
-        <div class="preview-couplet-line preview-couplet-line-1">${escapeHtml(line1)}</div>
-        <div class="preview-couplet-line preview-couplet-line-2">${escapeHtml(line2)}</div>
+        ${coupletLines.map((l, idx) =>
+          `<div class="preview-couplet-line ${idx === 1 ? 'preview-couplet-line-2' : 'preview-couplet-line-1'}">${escapeHtml(l)}</div>`
+        ).join('')}
       </div>
     `;
   } else if (type === 'poetry') {

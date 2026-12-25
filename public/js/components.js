@@ -63,16 +63,26 @@ export function renderPoetryCard(item) {
 }
 
 export function parseCoupletLines(content) {
-  const parts = String(content || '').trim().split(/\r?\n/);
-  return [
-    (parts[0] || '').trim(),
-    (parts[1] || '').trim()
-  ];
+  return String(content || '').trim().split(/\r?\n/).map(l => l.trim());
+}
+
+function renderCoupletLinesMarkup(lines, lineClass = 'couplet-line', firstClass = 'couplet-line-first', secondClass = 'couplet-line-second') {
+  const nonEmpty = lines.filter(l => l.length > 0);
+  if (nonEmpty.length === 2) {
+    return `
+      <div class="${lineClass} ${firstClass}" dir="auto">${escapeHtml(nonEmpty[0])}</div>
+      <div class="${lineClass} ${secondClass}" dir="auto">${escapeHtml(nonEmpty[1])}</div>
+    `;
+  }
+  return nonEmpty.map((line, idx) =>
+    `<div class="${lineClass}${idx === 1 ? ` ${secondClass}` : ` ${firstClass}`}" dir="auto">${escapeHtml(line)}</div>`
+  ).join('');
 }
 
 export function renderCoupletCard(item) {
   const dateFormatted = formatDate(item.created_at);
-  const [line1, line2] = parseCoupletLines(item.content);
+  const lines = parseCoupletLines(item.content);
+  const lineCount = lines.filter(l => l.length > 0).length;
   const titleHtml = item.title && item.title.trim()
     ? `<h3 class="couplet-title-optional" data-action="open-couplet" data-id="${item.id}" dir="auto">${escapeHtml(item.title)}</h3>`
     : '';
@@ -89,13 +99,12 @@ export function renderCoupletCard(item) {
       ${titleHtml}
 
       <div class="couplet-stanza" data-action="open-couplet" data-id="${item.id}">
-        <div class="couplet-line couplet-line-first" dir="auto">${escapeHtml(line1)}</div>
-        <div class="couplet-line couplet-line-second" dir="auto">${escapeHtml(line2)}</div>
+        ${renderCoupletLinesMarkup(lines)}
       </div>
 
       <div class="card-footer">
         <div class="card-meta">
-          <span>Two lines</span>
+          <span>${lineCount === 1 ? '1 line' : `${lineCount} lines`}</span>
           <span>•</span>
           <span>${dateFormatted}</span>
         </div>
@@ -109,7 +118,7 @@ export function renderCoupletCard(item) {
 
 export function renderDedicatedCoupletCard(item) {
   const dateFormatted = formatDate(item.created_at);
-  const [line1, line2] = parseCoupletLines(item.content);
+  const lines = parseCoupletLines(item.content);
   const titleHtml = item.title && item.title.trim()
     ? `<h3 class="couplet-title-optional" data-action="open-couplet" data-id="${item.id}" dir="auto">${escapeHtml(item.title)}</h3>`
     : '';
@@ -128,13 +137,12 @@ export function renderDedicatedCoupletCard(item) {
       </div>
 
       <div class="couplet-stanza" data-action="open-couplet" data-id="${item.id}">
-        <div class="couplet-line couplet-line-first" dir="auto">${escapeHtml(line1)}</div>
-        <div class="couplet-line couplet-line-second" dir="auto">${escapeHtml(line2)}</div>
+        ${renderCoupletLinesMarkup(lines)}
       </div>
 
       <div class="poem-card-footer">
         <span style="font-family: var(--font-serif); font-style: italic; font-size: 0.85rem; color: var(--text-muted);">
-          Paired Two-Line Verse
+          Couplet
         </span>
         <button type="button" class="card-read-link" data-action="open-couplet" data-id="${item.id}">
           View Folio →

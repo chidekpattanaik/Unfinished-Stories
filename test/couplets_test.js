@@ -83,11 +83,14 @@ async function testLegacySchemaMigration() {
   check(!validWithPunct.error && validWithPunct.lines.length === 2, 'validateCoupletPayload accepts 2 lines and preserves punctuation');
   check(validWithPunct.content === 'Half-lit lanterns sway—\nwhile tide-lines murmur, “stay.”', 'Normalized content joins 2 lines verbatim');
 
-  const invalidThreeLines = validateCoupletPayload({ content: 'Line 1\nLine 2\nLine 3' });
-  check(Boolean(invalidThreeLines.error), 'validateCoupletPayload rejects 3 lines');
+  const validThreeLines = validateCoupletPayload({ content: 'Line 1\nLine 2\nLine 3' });
+  check(!validThreeLines.error && validThreeLines.lines.length === 3, 'validateCoupletPayload accepts 3 lines without truncation');
 
-  const invalidBlankMiddle = validateCoupletPayload({ content: 'Line 1\n\nLine 2' });
-  check(Boolean(invalidBlankMiddle.error), 'validateCoupletPayload rejects blank separator line');
+  const validOneLine = validateCoupletPayload({ content: 'A single quiet line' });
+  check(!validOneLine.error && validOneLine.lines.length === 1, 'validateCoupletPayload accepts 1 line');
+
+  const invalidEmpty = validateCoupletPayload({ content: '   \n   ' });
+  check(Boolean(invalidEmpty.error), 'validateCoupletPayload rejects empty/whitespace-only couplet');
 }
 
 async function runTests() {
@@ -172,12 +175,11 @@ async function runTests() {
     const titledData = await titledCoupletRes.json();
     check(titledCoupletRes.status === 201 && titledData.writing?.title === 'Midnight Ledger', 'Titled couplet created (201)');
 
-    // Invalid couplets
+    // Empty/whitespace-only couplets rejected
     for (const [label, payload] of [
-      ['1 line only', { type: 'couplet', content: 'Only one poetic line' }],
-      ['3 lines content', { type: 'couplet', content: 'Line 1\nLine 2\nLine 3' }],
-      ['blank second line', { type: 'couplet', line1: 'First line', line2: '   ' }],
-      ['newline smuggled into line1', { type: 'couplet', line1: 'Line A\nLine B', line2: 'Line C' }]
+      ['empty content', { type: 'couplet', content: '   ' }],
+      ['missing content', { type: 'couplet' }],
+      ['blank line1 and line2', { type: 'couplet', line1: '  ', line2: '   ' }]
     ]) {
       const badRes = await fetch(`${BASE_URL}/api/writings`, {
         method: 'POST',
@@ -237,12 +239,28 @@ async function runTests() {
     });
     check(bobDelete.status === 403, 'Non-owner delete rejected with 403 Forbidden');
 
-    const aliceBadEdit = await fetch(`${BASE_URL}/api/writings/${coupletId}`, {
+    const aliceOneLineEdit = await fetch(`${BASE_URL}/api/writings/${coupletId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${regAlice.token}` },
       body: JSON.stringify({ content: 'Reduced to one line' })
     });
-    check(aliceBadEdit.status === 400, 'Owner edit to 1 line rejected with 400');
+    const oneLineEditData = await aliceOneLineEdit.json();
+    check(aliceOneLineEdit.status === 200 && oneLineEditData.writing?.content === 'Reduced to one line', 'Owner can edit couplet to 1 line (200)');
+
+    const aliceThreeLineEdit = await fetch(`${BASE_URL}/api/writings/${coupletId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${regAlice.token}` },
+      body: JSON.stringify({ content: 'Line one\nLine two\nLine three' })
+    });
+    const threeLineEditData = await aliceThreeLineEdit.json();
+    check(aliceThreeLineEdit.status === 200 && threeLineEditData.writing?.content === 'Line one\nLine two\nLine three', 'Owner can edit couplet to 3 lines without truncation (200)');
+
+    const aliceEmptyEdit = await fetch(`${BASE_URL}/api/writings/${coupletId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${regAlice.token}` },
+      body: JSON.stringify({ content: '   ' })
+    });
+    check(aliceEmptyEdit.status === 400, 'Owner edit to empty couplet rejected with 400');
 
     const aliceEdit = await fetch(`${BASE_URL}/api/writings/${coupletId}`, {
       method: 'PUT',
@@ -273,12 +291,11 @@ async function runTests() {
       'id="coupletsView"',
       'id="allCoupletsGrid"',
       'id="pillCouplet"',
-      'id="coupletLinesGroup"',
-      'id="coupletLine1"',
-      'id="coupletLine2"'
+      'id="writeContent"'
     ]) {
       check(html.includes(requiredId), `public/index.html includes ${requiredId}`);
     }
+    check(!html.includes('id="coupletLine1"') && !html.includes('id="coupletLine2"'), 'Forced 2-line couplet inputs removed from public/index.html');
 
     global.window = global.window || {};
     global.document = global.document || { getElementById: () => null };

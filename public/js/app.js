@@ -602,8 +602,9 @@ export async function openCoupletFolio(id) {
 
             <main class="book-page-body couplet-book-body">
               <div class="couplet-folio-lines">
-                <div class="couplet-folio-line couplet-folio-line-first" dir="auto">${escapeHtml(line1)}</div>
-                <div class="couplet-folio-line couplet-folio-line-second" dir="auto">${escapeHtml(line2)}</div>
+                ${parseCoupletLines(writing.content).filter(l => l.length > 0).map((line, idx) =>
+                  `<div class="couplet-folio-line ${idx === 1 ? 'couplet-folio-line-second' : 'couplet-folio-line-first'}" dir="auto">${escapeHtml(line)}</div>`
+                ).join('')}
               </div>
             </main>
 

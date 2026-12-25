@@ -53,51 +53,41 @@ function parsePagination(query = {}, { defaultLimit = 50, maxLimit = 100 } = {})
 }
 
 /**
- * Validate and normalize a couplet payload (from line1/line2 or newline-separated content).
- * Preserves intentional punctuation and internal formatting while enforcing strictly two non-empty lines.
+ * Validate and normalize a couplet payload (from multiline content or legacy line1/line2).
+ * Allows 1, 2, or more lines and preserves intentional line breaks and punctuation.
  */
 function validateCoupletPayload({ line1, line2, content } = {}) {
-  const hasExplicitLines = line1 !== undefined || line2 !== undefined;
-
-  if (hasExplicitLines) {
-    if (typeof line1 !== 'string' || typeof line2 !== 'string') {
-      return { error: 'A couplet requires both line 1 and line 2 as text.' };
-    }
-    const clean1 = line1.trim();
-    const clean2 = line2.trim();
-    if (!clean1 || !clean2) {
-      return { error: 'A couplet must consist of two non-empty poetic lines.' };
-    }
-    if (/[\r\n]/.test(clean1) || /[\r\n]/.test(clean2)) {
-      return { error: 'Each couplet field must contain a single poetic line (exactly two lines total).' };
-    }
+  if (typeof content === 'string' && content.trim()) {
+    const normalized = content.replace(/\r\n/g, '\n').trim();
+    const lines = normalized.split('\n').map(l => l.trimEnd());
     return {
-      lines: [clean1, clean2],
-      content: `${clean1}\n${clean2}`,
+      lines,
+      content: normalized,
       error: null
     };
   }
 
-  if (typeof content !== 'string' || !content.trim()) {
-    return { error: 'A couplet must consist of exactly two poetic lines.' };
+  const hasExplicitLines = line1 !== undefined || line2 !== undefined;
+  if (hasExplicitLines) {
+    if ((line1 !== undefined && typeof line1 !== 'string') || (line2 !== undefined && typeof line2 !== 'string')) {
+      return { error: 'Couplet text must be a string.' };
+    }
+    const parts = [line1, line2]
+      .filter(v => typeof v === 'string')
+      .map(v => v.replace(/\r\n/g, '\n').trim())
+      .filter(Boolean);
+    if (parts.length === 0) {
+      return { error: 'Please write your couplet before publishing.' };
+    }
+    const normalized = parts.join('\n');
+    return {
+      lines: normalized.split('\n'),
+      content: normalized,
+      error: null
+    };
   }
 
-  const rawLines = content.trim().split(/\r?\n/);
-  if (rawLines.length !== 2) {
-    return { error: 'A couplet must consist of exactly two poetic lines.' };
-  }
-
-  const clean1 = rawLines[0].trim();
-  const clean2 = rawLines[1].trim();
-  if (!clean1 || !clean2) {
-    return { error: 'Both lines of a couplet must contain text.' };
-  }
-
-  return {
-    lines: [clean1, clean2],
-    content: `${clean1}\n${clean2}`,
-    error: null
-  };
+  return { error: 'Please write your couplet before publishing.' };
 }
 
 /**

@@ -579,13 +579,10 @@
   <div class="modal-backdrop" id="writeModal" data-no-backdrop-close="true" role="dialog" aria-modal="true" aria-labelledby="writeStudioModalTitle">
     <div class="modal-dialog modal-writing-studio">
       <div class="modal-header studio-modal-header">
-        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; min-width: 0;">
-          <div class="brand-icon" style="font-size: 1.3rem;">🪶</div>
-          <div>
-            <h3 class="modal-title" id="writeStudioModalTitle" style="font-size: 1.4rem; line-height: 1.2;">Folio Writing Desk</h3>
-            <span class="studio-subtitle" id="studioSubtitle">A quiet space for words in progress</span>
-          </div>
-          <span class="badge writing-mode-badge" id="writeModeBadge">Drafting New Manuscript</span>
+        <div style="display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; min-width: 0;">
+          <h3 class="modal-title" id="writeStudioModalTitle" style="font-size: 1.4rem; line-height: 1.2;">New Writing</h3>
+          <span class="studio-subtitle" id="studioSubtitle"></span>
+          <span class="writing-mode-badge" id="writeModeBadge">New draft</span>
         </div>
         <button type="button" class="modal-close-btn" id="closeWriteModalBtn" aria-label="Close writing studio">✕</button>
       </div>
@@ -598,18 +595,17 @@
           <input type="hidden" id="editManuscriptKind" value="new">
           <input type="hidden" id="selectedWritingType" value="short_story">
 
-          <!-- 1. Form of Writing Selector (Pills) -->
+          <!-- 1. Form of Writing Selector -->
           <div class="form-group" style="margin-bottom: 0.85rem;">
-            <label class="form-label" style="margin-bottom: 0.4rem;">Select Primary Writing Area</label>
-            <div class="writing-type-selector" id="writingTypeSelector">
+            <div class="writing-type-selector" id="writingTypeSelector" role="tablist" aria-label="Writing category">
               <button type="button" class="type-pill-btn active" data-type="short_story" id="pillShortStory">
-                <span>Prose (Story)</span>
+                <span>Prose</span>
               </button>
               <button type="button" class="type-pill-btn" data-type="poetry" id="pillPoetry">
                 <span>Poetry &amp; Verse</span>
               </button>
               <button type="button" class="type-pill-btn" data-type="couplet" id="pillCouplet">
-                <span>Couplet (2 Lines)</span>
+                <span>Couplet</span>
               </button>
               <button type="button" class="type-pill-btn" data-type="unfinished" id="pillUnfinished">
                 <span>Unfinished Tale</span>
@@ -617,38 +613,38 @@
             </div>
           </div>
 
-          <!-- 2. Contextual Guidance Banners -->
+          <!-- 2. Contextual Guidance Notes -->
           <div class="writing-guidance-banner guidance-story" id="guidanceStory">
             <div class="guidance-text">
-              <strong>Prose:</strong> Normal short-form written stories. A complete, self-contained prose narrative or character vignette, rendered across paginated book leaves in the digital reader.
+              Complete short-form prose, read page by page.
             </div>
           </div>
 
           <div class="writing-guidance-banner guidance-poetry" id="guidancePoetry" style="display: none;">
             <div class="guidance-text">
-              <strong>Poetry:</strong> Poems, free verse, lyric stanzas, and multi-line verse. Line breaks, stanzas, and spacing are preserved verbatim with room to breathe.
+              Line breaks and stanza spacing are preserved as typed.
             </div>
           </div>
 
           <div class="writing-guidance-banner guidance-couplet" id="guidanceCouplet" style="display: none;">
             <div class="guidance-text">
-              <strong>Couplet:</strong> Exactly two connected poetic lines. Title is optional; both lines are stored and presented together with your intentional punctuation preserved.
+              Brief or paired verse. Title is optional; line breaks and punctuation are preserved.
             </div>
           </div>
 
           <div class="writing-guidance-banner guidance-unfinished" id="guidanceUnfinished" style="display: none;">
             <div class="guidance-text">
-              <strong>Unfinished Tale:</strong> Stories intentionally left open so other users can continue them. Craft your scene up to a crossroads ending with <em>“— The scene pauses here —”</em>. Fellow community writers are invited to write independent continuations.
+              Leave your scene open at a crossroads so other readers can write an ending.
             </div>
           </div>
 
           <!-- 3. Title Input Field -->
-          <div class="form-group" style="margin-bottom: 0.85rem;">
-            <span class="studio-title-hint" id="writeTitleOptionalHint" style="display: none;">Optional Title — add an epigraph heading or leave blank</span>
-            <input type="text" class="studio-title-input" id="writeTitle" placeholder="Manuscript Title…" required autocomplete="off">
+          <div class="form-group" style="margin-bottom: 0.65rem;">
+            <span class="studio-title-hint" id="writeTitleOptionalHint" style="display: none;">Optional title</span>
+            <input type="text" class="studio-title-input" id="writeTitle" placeholder="Title…" required autocomplete="off">
           </div>
 
-          <!-- 4. Studio Toolbar (Tabs, Formatting Aids, Live Counters) -->
+          <!-- 4. Studio Toolbar (Tabs, Compact Punctuation, Understated Counters) -->
           <div class="studio-toolbar">
             <!-- View Tabs: Write vs Folio Preview -->
             <div class="studio-view-tabs">
@@ -656,26 +652,24 @@
                 <span>Write</span>
               </button>
               <button type="button" class="studio-view-tab" id="tabPreviewBtn">
-                <span>Folio Preview</span>
+                <span>Preview</span>
               </button>
             </div>
 
-            <!-- Quick Literary Typographical Tools -->
-            <div class="studio-format-tools" id="studioFormatTools">
-              <span class="tools-label">Insert:</span>
+            <!-- Compact Literary Typographical Tools -->
+            <div class="studio-format-tools" id="studioFormatTools" aria-label="Insert punctuation">
               <button type="button" class="format-tool-btn" data-insert="—" title="Insert Em-dash (—)">—</button>
               <button type="button" class="format-tool-btn" data-insert="…" title="Insert Ellipsis (…)">…</button>
               <button type="button" class="format-tool-btn" data-insert="“" data-close="”" title="Insert Quotes (“ ”)">“ ”</button>
               <button type="button" class="format-tool-btn" data-insert="❧" title="Insert Fleuron (❧)">❧</button>
-              <button type="button" class="format-tool-btn" data-insert="✦" title="Insert Star (✦)">✦</button>
             </div>
 
             <!-- Live Word & Read Time Counter -->
             <div class="studio-stats" id="studioStatsBar">
               <span id="statWordCount">0 words</span>
-              <span class="stat-sep">•</span>
+              <span class="stat-sep">·</span>
               <span id="statCharCount">0 chars</span>
-              <span class="stat-sep">•</span>
+              <span class="stat-sep">·</span>
               <span id="statReadTime">~1 min read</span>
             </div>
           </div>
@@ -688,38 +682,8 @@
                 class="studio-textarea" 
                 id="writeContent" 
                 rows="14" 
-                placeholder="Pick up the quill… Begin your manuscript here. Words flow best when unhurried." 
+                placeholder="Begin writing here…" 
                 required></textarea>
-
-              <div class="couplet-studio-group" id="coupletLinesGroup" style="display: none;">
-                <div class="couplet-studio-field">
-                  <label class="couplet-studio-line-label" for="coupletLine1">
-                    <span>Line I — Opening cadence</span>
-                    <span id="coupletLine1Hint">Required</span>
-                  </label>
-                  <input
-                    type="text"
-                    class="couplet-studio-input"
-                    id="coupletLine1"
-                    placeholder="First poetic line…"
-                    autocomplete="off">
-                </div>
-                <div class="couplet-studio-field">
-                  <label class="couplet-studio-line-label" for="coupletLine2">
-                    <span>Line II — Echo or turn</span>
-                    <span id="coupletLine2Hint">Required</span>
-                  </label>
-                  <input
-                    type="text"
-                    class="couplet-studio-input"
-                    id="coupletLine2"
-                    placeholder="Second poetic line…"
-                    autocomplete="off">
-                </div>
-                <p class="couplet-studio-pair-hint">
-                  Both lines remain paired verbatim with your punctuation preserved.
-                </p>
-              </div>
             </div>
 
             <!-- Live Folio Preview Pane -->
@@ -736,11 +700,11 @@
               <button type="button" class="btn btn-outline btn-sm btn-delete-manuscript" id="studioDeleteBtn" style="display: none; color: #c0392b; border-color: rgba(192,57,43,0.3);">
                 Delete Manuscript
               </button>
-              <span class="studio-draft-status" id="studioDraftStatus">All changes live</span>
+              <span class="studio-draft-status" id="studioDraftStatus"></span>
             </div>
             <div class="studio-footer-right">
               <button type="button" class="btn btn-secondary modal-close-btn" id="studioCancelBtn">Cancel</button>
-              <button type="submit" class="btn btn-primary" id="publishBtn">Publish Manuscript</button>
+              <button type="submit" class="btn btn-primary" id="publishBtn">Publish</button>
             </div>
           </div>
 
